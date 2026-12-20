@@ -168,6 +168,22 @@ Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Contributors
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/avioprotocol">
+        <img src="https://github.com/avioprotocol.png?size=120" width="80" alt="@avioprotocol"><br>
+        <sub><b>@avioprotocol</b></sub>
+      </a><br>
+      <sub>Creator & maintainer</sub>
+    </td>
+  </tr>
+</table>
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Community
 
 - Website: [www.avioprotocol.xyz](https://www.avioprotocol.xyz)
