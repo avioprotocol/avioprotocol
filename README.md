@@ -182,8 +182,6 @@ Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
   </tr>
 </table>
 
-Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## Community
 
 - Website: [www.avioprotocol.xyz](https://www.avioprotocol.xyz)
