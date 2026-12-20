@@ -23,7 +23,7 @@ export function pubkey(v, label = 'address') {
   return v;
 }
 // exact decimal formatting of an integer amount (no float rounding)
-function units(raw, decimals) {
+export function units(raw, decimals) {
   const neg = BigInt(raw) < 0n, v = (neg ? -BigInt(raw) : BigInt(raw)).toString().padStart(decimals + 1, '0');
   const out = decimals ? `${v.slice(0, -decimals)}.${v.slice(-decimals)}`.replace(/\.?0+$/, '') : v;
   return (neg ? '-' : '') + (out || '0');

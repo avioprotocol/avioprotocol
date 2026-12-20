@@ -1,0 +1,11 @@
+name: Feature request
+description: A new tool, network or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What would you like?, description: "Example prompts help: what would you ask your AI?" }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why is it useful? }

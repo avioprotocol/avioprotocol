@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /mcp
 
-Sitemap: https://avioprotocol.xyz/sitemap.xml
+Sitemap: https://www.avioprotocol.xyz/sitemap.xml

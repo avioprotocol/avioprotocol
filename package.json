@@ -1,21 +1,23 @@
 {
   "name": "avio-protocol",
   "version": "0.1.0",
-  "description": "Avio Protocol: read-only MCP gateway to Base, BNB Chain, Robinhood Chain, Ink, Elysium and Solana",
+  "description": "Avio Protocol: one read-only MCP endpoint between AI and Base, BNB Chain, Robinhood Chain, Ink and Solana",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "build:pages": "python3 scripts/build-pages.py"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/avioprotocol/avioprotocol.git"
+    "url": "https://github.com/avioprotocol/avioprotocol"
   },
   "license": "UNLICENSED",
   "bugs": {
     "url": "https://github.com/avioprotocol/avioprotocol/issues"
   },
-  "homepage": "https://github.com/avioprotocol/avioprotocol#readme",
+  "homepage": "https://www.avioprotocol.xyz",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
     "express": "^5.3.0",
@@ -26,5 +28,17 @@
   "engines": {
     "node": ">=20"
   },
-  "private": true
+  "private": true,
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "blockchain",
+    "ai",
+    "base",
+    "bnb",
+    "robinhood-chain",
+    "ink",
+    "solana",
+    "web3"
+  ]
 }

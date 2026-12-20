@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security issue
+    url: https://github.com/avioprotocol/avioprotocol/security/policy
+    about: Please report vulnerabilities privately.
+  - name: Website
+    url: https://www.avioprotocol.xyz
+    about: Docs, setup guides and the MCP endpoint.

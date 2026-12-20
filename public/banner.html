@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Avio Protocol — banner</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body{overflow:hidden}
+  .b{position:fixed;left:64px;top:50%;transform:translateY(-50%);z-index:5;width:620px}
+  .b .mark img{width:40px;height:40px}.b .mark b{font-size:16px}
+  .b h1{font-family:var(--display);font-weight:500;font-size:62px;line-height:1.02;letter-spacing:-.025em;margin-top:34px}
+  .b h1 span{background:linear-gradient(95deg,var(--deep),var(--acc) 45%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .b p{margin-top:18px;color:var(--ink2);font-size:18px}
+  .b .chips{margin-top:26px}.b .chips span{font-size:12px;padding:7px 12px}
+  .b .url{margin-top:28px;font-family:var(--mono);font-size:14px;color:var(--acc2)}
+</style></head>
+<body class="home">
+<canvas id="scene" data-shape="0"></canvas><div class="shade"></div>
+<div class="b">
+  <div class="mark"><img src="img/logo.svg" alt=""><b>AVIO<span>·</span>PROTOCOL</b></div>
+  <h1>One endpoint between<br><span>AI and every chain.</span></h1>
+  <p>Read-only MCP gateway · simulate before you sign · zero custody</p>
+  <div class="chips"><span>Base</span><span>BNB Chain</span><span>Robinhood Chain</span><span>Ink</span><span>Solana</span></div>
+  <div class="url">www.avioprotocol.xyz/mcp</div>
+</div>
+<script src="js/scene.js"></script>
+</body></html>

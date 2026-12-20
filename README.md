@@ -1,94 +1,178 @@
-# Avio Protocol
+<p align="center">
+  <a href="https://www.avioprotocol.xyz"><img src="docs/images/banner.jpg" alt="Avio Protocol — one endpoint between AI and every chain" width="100%"></a>
+</p>
 
-Satu endpoint MCP antara AI (Claude, ChatGPT, Cursor, VS Code, Zed) dan lima blockchain:
-**Base, BNB Chain, Robinhood Chain, Ink, Solana**.
-Server ini hanya membaca (read-only): tidak menyimpan private key, dan tidak bisa menandatangani atau mengirim transaksi.
+<p align="center">
+  <a href="https://www.avioprotocol.xyz"><img alt="Website" src="https://img.shields.io/badge/website-avioprotocol.xyz-7c3aed?style=flat-square"></a>
+  <a href="https://x.com/avioprotocol"><img alt="X" src="https://img.shields.io/badge/X-@avioprotocol-000000?style=flat-square&logo=x"></a>
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-Streamable%20HTTP-a78bfa?style=flat-square">
+  <img alt="Tools" src="https://img.shields.io/badge/tools-13%20read--only-8b5cf6?style=flat-square">
+  <img alt="Networks" src="https://img.shields.io/badge/networks-5-c4b5fd?style=flat-square">
+  <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A520-5b21b6?style=flat-square&logo=node.js&logoColor=white">
+</p>
 
-Proyek ini menyajikan dua hal:
-- `/mcp`: endpoint MCP (Streamable HTTP, stateless, JSON-RPC lewat POST)
-- `/`: situs web dari folder `public/`
+<p align="center">
+  <b><a href="https://www.avioprotocol.xyz">Website</a></b> ·
+  <b><a href="docs/getting-started.md">Get started</a></b> ·
+  <b><a href="docs/tools.md">Tools</a></b> ·
+  <b><a href="docs/README.md">Docs</a></b> ·
+  <b><a href="https://x.com/avioprotocol">X / Twitter</a></b>
+</p>
 
-Di Vercel, `public/` disajikan sebagai file statis dan `/mcp` dijalankan oleh serverless function `api/mcp.js`.
-Untuk lokal, `npm start` menjalankan keduanya dalam satu server Express.
+---
 
-## Menjalankan
+**Avio Protocol** gives any AI client a single endpoint to five blockchains — **Base, BNB Chain, Robinhood Chain, Ink and Solana**.
+Ask in plain words; your AI queries live chain state, dry-runs transactions before you sign, and checks what a token's
+owner can do. Avio holds **no keys**: every signature stays in your own wallet.
 
-```bash
-npm install
-npm start
+```
+https://www.avioprotocol.xyz/mcp
 ```
 
-Buka http://localhost:3000. Endpoint lokalnya adalah http://localhost:3000/mcp.
+No account. No API key. Nothing to install.
 
-Uji cepat dengan curl:
+## Highlights
 
-```bash
-curl -s http://localhost:3000/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_block","arguments":{"network":"robinhood"}}}'
-```
+- 🔎 **Read the chain** — balances, tokens, blocks, transactions, event logs, storage and contract calls, live from a node.
+- 🧪 **Simulate before you sign** — success or the exact revert reason, gas and fee, on current state.
+- 🛡️ **Know a token before you buy** — mint, pause, blacklist, fee, limit and upgrade powers, following proxies to the real code.
+- 🔌 **Works with your AI** — Claude, Claude Code, ChatGPT, Cursor, VS Code, Zed: anything that speaks MCP.
+- 🔐 **Zero custody** — no wallet on the server, no tool can send, nothing is stored.
 
-## Jaringan
+## Quick start
 
-| id | Jaringan | Chain ID | RPC default |
-|---|---|---|---|
-| `base` | Base | 8453 | mainnet.base.org |
-| `bnb` | BNB Chain | 56 | bsc-dataseed.bnbchain.org |
-| `robinhood` | Robinhood Chain | 4663 | rpc.mainnet.chain.robinhood.com |
-| `ink` | Ink | 57073 | rpc-gel.inkonchain.com |
-| `solana` | Solana | — | api.mainnet-beta.solana.com |
-
-Setiap RPC bisa diganti lewat variabel lingkungan (`RPC_BASE`, `RPC_BNB`, dst., lihat `.env.example`).
-Untuk produksi, pakai RPC dari provider (Alchemy, QuickNode, Ankr) karena node publik membatasi jumlah request.
-Node publik resmi Base dan BNB menolak `eth_getLogs`, jadi `get_logs` di kedua jaringan itu otomatis memakai node PublicNode
-(`base-rpc.publicnode.com`, `bsc-rpc.publicnode.com`). Kalau `RPC_BASE`/`RPC_BNB` diisi, semua query memakai RPC itu.
-
-## Tool (13)
-
-`list_networks`, `get_balance`, `get_token_balance`, `get_token_info`, `get_block`, `get_transaction`,
-`inspect_address`, `get_logs`, `read_storage`, `call_contract`, `simulate_transaction`, `get_gas_price`,
-`audit_admin_powers`. Daftar lengkap dan contoh prompt ada di `public/product.html`.
-
-## Deploy ke Vercel
-
-1. Push repo ini ke GitHub (sudah).
-2. Di Vercel: **Add New → Project**, pilih repo `avioprotocol`.
-3. Framework Preset: **Other**. Biarkan Build Command kosong; Output Directory sudah diatur `public` lewat `vercel.json`.
-4. (Opsional, disarankan) **Settings → Environment Variables**: isi `RPC_BASE`, `RPC_BNB`, dst. dengan URL RPC provider.
-5. Deploy.
-
-### Menghubungkan domain avioprotocol.xyz
-
-1. Di project Vercel: **Settings → Domains → Add**, masukkan `avioprotocol.xyz`.
-   Saat ditanya, tambahkan juga `www.avioprotocol.xyz` sebagai redirect ke `avioprotocol.xyz`.
-2. Vercel menampilkan record DNS yang harus dibuat. Masukkan persis seperti yang ditampilkan di panel DNS tempat Anda membeli domain.
-   Biasanya: record **A** untuk `@` (domain utama) dan record **CNAME** untuk `www`.
-   Cara lain: ganti nameserver domain ke nameserver Vercel, lalu Vercel mengatur DNS-nya sendiri.
-3. Tunggu sampai status domain di Vercel menjadi **Valid Configuration**. SSL (https) dibuat otomatis.
-
-Setelah itu endpoint MCP-nya adalah `https://avioprotocol.xyz/mcp`, sama dengan yang sudah tertulis di `public/js/config.js`.
-URL kanonik, `sitemap.xml`, dan `robots.txt` juga sudah memakai domain ini.
-
-Catatan Vercel:
-- Batas waktu function diatur 30 detik (`api/mcp.js`). Di paket Hobby, batas maksimal mengikuti ketentuan Vercel.
-- Rate limit bawaan (`RATE_LIMIT_PER_MIN`) dihitung per instance function, jadi hanya perlindungan kasar. Untuk perlindungan sungguhan, aktifkan Firewall / rate limiting di dashboard Vercel.
-
-Alternatif di luar Vercel (Docker, Railway, Render, VPS):
+**Claude Code**
 
 ```bash
-docker build -t avio .
-docker run -p 3000:3000 --env-file .env avio
+claude mcp add --transport http avio https://www.avioprotocol.xyz/mcp
 ```
 
-## Struktur
+**Cursor** — `.cursor/mcp.json`
 
-| Path | Isi |
+```json
+{ "mcpServers": { "avio": { "url": "https://www.avioprotocol.xyz/mcp" } } }
+```
+
+**VS Code** — `.vscode/mcp.json`
+
+```json
+{ "servers": { "avio": { "type": "http", "url": "https://www.avioprotocol.xyz/mcp" } } }
+```
+
+Claude apps, ChatGPT and others: [docs/connect-clients.md](docs/connect-clients.md).
+
+Then ask:
+
+> *What is the latest block on Robinhood Chain?*
+> *Can the owner of this token on Base mint more or freeze my balance?*
+> *Would sending 50 USDC from my wallet go through right now, and what would it cost?*
+
+## See it work
+
+<p align="center"><img src="docs/images/demo-audit.png" alt="audit_admin_powers on USDC (Base), real output" width="820"></p>
+
+<sub>A real call to <code>audit_admin_powers</code> on USDC (Base): Avio follows the proxy to the implementation and finds the mint, pause, blacklist and upgrade functions.</sub>
+
+## Tools
+
+| Tool | What it does |
 |---|---|
-| `api/mcp.js` | Serverless function Vercel untuk `/mcp` |
-| `vercel.json` | Konfigurasi Vercel: folder `public`, rewrite `/mcp` |
-| `src/mcp.js` | Handler MCP bersama: CORS, rate limit, transport stateless |
-| `src/server.js` | Server Express untuk lokal/Docker: `/mcp` + file statis |
-| `src/tools.js` | Definisi ke-13 tool MCP |
-| `src/networks.js` | Konfigurasi lima jaringan |
-| `src/evm.js` | Fungsi baca untuk jaringan EVM (viem) |
-| `src/solana.js` | Fungsi baca untuk Solana (JSON-RPC langsung) |
-| `public/` | Situs web (lihat `public/js/config.js` untuk endpoint, akun X, contract address token) |
+| `list_networks` | The five networks, with chain IDs, native currency and explorer |
+| `get_balance` | Native balance: ETH, BNB or SOL |
+| `get_token_balance` | ERC-20 or SPL token balance of a holder |
+| `get_token_info` | Name, symbol, supply, burned amount, owner — or Solana mint/freeze authority |
+| `get_block` | Latest or given block / slot: hash, time, age, transactions |
+| `get_transaction` | Status, fee and token transfers of a transaction |
+| `inspect_address` | Wallet or contract? Proxy and implementation |
+| `get_logs` | Decoded event logs over up to 2,000 blocks (EVM) |
+| `read_storage` | Raw storage slot (EVM) |
+| `call_contract` | Read-only contract call, decoded (EVM) |
+| `simulate_transaction` | Dry-run: success or revert reason, gas, fee |
+| `get_gas_price` | Gas price, or Solana priority fees |
+| `audit_admin_powers` | Mint, pause, blacklist, fee, limit and upgrade powers |
+
+Full reference with parameters and **real mainnet output**: [docs/tools.md](docs/tools.md).
+
+## Networks
+
+| Network | id | Chain ID | Gas |
+|---|---|---|---|
+| Base | `base` | 8453 | ETH |
+| BNB Chain | `bnb` | 56 | BNB |
+| Robinhood Chain | `robinhood` | 4663 | ETH |
+| Ink | `ink` | 57073 | ETH |
+| Solana | `solana` | — | SOL |
+
+## Claude skill
+
+[`skills/avio-protocol/SKILL.md`](skills/avio-protocol/SKILL.md) teaches Claude to use Avio well: answer from the chain,
+simulate before suggesting a signature, check a token before recommending it, and link to the explorer.
+
+## The website
+
+<table>
+  <tr>
+    <td><img src="docs/images/site-hero.jpg" alt="Home"></td>
+    <td><img src="docs/images/site-live.jpg" alt="Live chapter"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/site-connect.jpg" alt="Connect chapter"></td>
+    <td><img src="docs/images/site-tools.jpg" alt="Tools page"></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/images/site-mobile.jpg" alt="Mobile" width="260"></p>
+
+A dependency-free site in [`public/`](public): a scroll-driven particle scene that forms the Avio logo, and setup guides
+for every major AI client. Live at **[www.avioprotocol.xyz](https://www.avioprotocol.xyz)**.
+
+## How it works
+
+<p align="center"><img src="docs/images/architecture.png" alt="Architecture" width="900"></p>
+
+A stateless MCP server (official TypeScript SDK) runs as a Vercel function at `/mcp`. Each request gets a fresh server;
+EVM reads go through [viem](https://viem.sh), Solana through plain JSON-RPC. More in [docs/architecture.md](docs/architecture.md).
+
+## Run your own
+
+```bash
+git clone https://github.com/avioprotocol/avioprotocol.git
+cd avioprotocol
+npm install
+npm start        # site on :3000, MCP on :3000/mcp
+npm test         # offline test suite
+```
+
+Deploy to Vercel in one click-through, or use the Dockerfile: [docs/deploy.md](docs/deploy.md).
+
+## Documentation
+
+[Getting started](docs/getting-started.md) ·
+[Connect clients](docs/connect-clients.md) ·
+[Tools](docs/tools.md) ·
+[Networks](docs/networks.md) ·
+[Security](docs/security.md) ·
+[Architecture](docs/architecture.md) ·
+[Deploy](docs/deploy.md) ·
+[Development](docs/development.md) ·
+[FAQ](docs/faq.md) ·
+[Roadmap](docs/roadmap.md)
+
+## Security
+
+Avio never holds keys and cannot send transactions. Simulations are snapshots; always verify in your wallet.
+Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Community
+
+- Website: [www.avioprotocol.xyz](https://www.avioprotocol.xyz)
+- X / Twitter: [@avioprotocol](https://x.com/avioprotocol)
+- Email: [hello@avioprotocol.xyz](mailto:hello@avioprotocol.xyz)
+
+## License
+
+Copyright © 2026 Avio Protocol. All rights reserved.

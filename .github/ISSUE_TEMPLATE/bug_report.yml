@@ -1,0 +1,22 @@
+name: Bug report
+description: A tool returned something wrong, or the site misbehaves
+labels: [bug]
+body:
+  - type: input
+    id: tool
+    attributes: { label: Tool, placeholder: get_token_info }
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options: [base, bnb, robinhood, ink, solana, not network-specific]
+  - type: textarea
+    id: args
+    attributes: { label: Arguments you used, render: json }
+  - type: textarea
+    id: got
+    attributes: { label: What you got }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
