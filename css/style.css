@@ -192,4 +192,4 @@ code,pre{font-family:var(--mono)}
 .h .g{white-space:nowrap}
 .ch0{width:min(720px,calc(100vw - 2*var(--gut)))}
 .ch0 .h{font-size:clamp(40px,6.2vw,92px)}
-@media (max-width:900px){.ch{top:60%}}
+@media (max-width:900px){.ch{top:63%}}

@@ -75,14 +75,8 @@
 
   // each formation maps particle (fraction f, randoms a b c, time tm) -> o = [x, y, z]
   var SHAPES = [
-    // 00 — flight: two swept wings around a bright core
-    function (o, f, a, b, c, tm) {
-      if (f < 0.18) return ball(o, a, b, 0.16 + c * 0.05, 0, 0.05, 0);
-      var s = a * 2 - 1, k = Math.abs(s);
-      o[0] = s * 1.35;
-      o[1] = 0.12 - k * 0.62 + Math.sin(tm * 1.3 + k * 4) * 0.06 * k + (c - 0.5) * 0.06;
-      o[2] = (b - 0.5) * 0.7 * (1 - k * 0.8) - k * 0.35;
-    },
+    // 00 — intro: the Avio logo
+    function (o, f, a, b, c, tm) { logo(o, a, b, c, tm); },
     // 01 — read: a chain of blocks with data flowing along it
     function (o, f, a, b, c, tm) {
       var n = 5;
@@ -139,6 +133,7 @@
   var A = [0, 0, 0, -1], B = [0, 0, 0, -1];
   function smooth(v) { return v * v * (3 - 2 * v); }
   var LAST = SHAPES.length - 1;
+  var IS_LOGO = [true, false, false, false, false, true]; // chapters drawn as the logo
   var rot = 0, prev = 0;
 
   function frame(now) {
@@ -147,8 +142,8 @@
     px += (mx - px) * 0.05; py += (my - py) * 0.05;
     var i0 = Math.floor(t), i1 = Math.min(i0 + 1, LAST), k = smooth(t - i0);
     var swing = Math.sin(k * Math.PI) * 0.35;
-    // how much of the logo is showing: the logo faces the viewer instead of spinning
-    var wL = smooth(Math.max(0, Math.min(1, t - (LAST - 1))));
+    // how much of the logo is showing (intro and last chapter): the logo faces the viewer instead of spinning
+    var wL = (IS_LOGO[i0] ? 1 - k : 0) + (IS_LOGO[i1] ? k : 0);
     rot += dt * 0.14 * (1 - wL);
     if (wL > 0) { var face = Math.round(rot / TAU) * TAU; rot += (face - rot) * 0.06 * wL; }
 
