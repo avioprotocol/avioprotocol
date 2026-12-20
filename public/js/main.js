@@ -24,6 +24,7 @@
       ['build.html#developers', 'Developers', 'Call the endpoint from code']] }
   ];
   var X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg>';
+  var GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
   var MARK = '<a class="mark" href="index.html" aria-label="Avio Protocol home"><img src="img/logo.svg" alt=""><b>AVIO<span>·</span>PROTOCOL</b></a>';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -39,14 +40,18 @@
           m.l.map(function (x) { return '<a href="' + x[0] + '"><b>' + x[1] + '</b><i>' + x[2] + '</i></a>'; }).join('') +
           '</div></div></div>';
       }).join('') +
-      '<a class="xbtn fr" href="' + esc(cfg.x) + '" target="_blank" rel="noopener">' + X_ICON + '<span>' + esc(cfg.xHandle) + '</span></a>' +
+      '<div class="soc">' +
+      '<a class="ico fr" href="' + esc(cfg.x) + '" target="_blank" rel="noopener" aria-label="Avio Protocol on X" title="X">' + X_ICON + '</a>' +
+      '<a class="ico fr" href="' + esc(cfg.github) + '" target="_blank" rel="noopener" aria-label="Avio Protocol on GitHub" title="GitHub">' + GH_ICON + '</a>' +
+      '</div>' +
       '<button type="button" class="mbtn fr" id="mbtn" aria-expanded="false" aria-controls="mob">Menu</button>' +
       '</nav></div>';
     var mob = document.createElement('div');
     mob.id = 'mob'; mob.hidden = true;
     mob.innerHTML = '<a href="index.html">Home</a>' + MENU.map(function (m) {
       return '<a href="' + m.h + '">' + m.t + '<small>' + m.d + '</small></a>';
-    }).join('') + '<a href="' + esc(cfg.x) + '" target="_blank" rel="noopener">@' + esc(cfg.xHandle) + '</a>';
+    }).join('') + '<a href="' + esc(cfg.x) + '" target="_blank" rel="noopener">X<small>@' + esc(cfg.xHandle) + '</small></a>' +
+      '<a href="' + esc(cfg.github) + '" target="_blank" rel="noopener">GitHub<small>avioprotocol/avioprotocol</small></a>';
     document.body.appendChild(mob);
     var mb = document.getElementById('mbtn');
     mb.addEventListener('click', function () {
@@ -66,6 +71,7 @@
       '<p>One gateway between AI and every chain.</p>' +
       '<div data-cp="endpoint"></div><div data-cp="token"></div>' +
       '<a class="l" href="' + esc(cfg.x) + '" target="_blank" rel="noopener">@' + esc(cfg.xHandle) + ' on X</a>' +
+      '<a class="l" href="' + esc(cfg.github) + '" target="_blank" rel="noopener">Source code on GitHub</a>' +
       '<a class="l" href="mailto:' + esc(cfg.email) + '">' + esc(cfg.email) + '</a></div>' +
       '<div class="cols">' + MENU.map(function (m) {
         return '<div><span>' + m.t + '</span>' + m.l.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div>';

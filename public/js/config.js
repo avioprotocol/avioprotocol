@@ -5,6 +5,7 @@ window.AVIO = {
   // social + contact
   x: 'https://x.com/avioprotocol',
   xHandle: 'avioprotocol',
+  github: 'https://github.com/avioprotocol/avioprotocol',
   email: 'hello@avioprotocol.xyz',
   // token contract address; leave empty to show "coming soon"
   tokenCA: '',
