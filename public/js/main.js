@@ -82,6 +82,8 @@
   /* ---------- copy fields: endpoint + token CA ---------- */
   [].forEach.call(document.querySelectorAll('[data-cp]'), function (el) {
     var kind = el.getAttribute('data-cp'), label, val, shown;
+    // no contract address yet: hide the token field entirely
+    if (kind === 'token' && !cfg.tokenCA) { el.remove(); return; }
     if (kind === 'endpoint') { label = 'Endpoint · MCP'; val = cfg.endpoint; }
     else { label = '$AVIO · CA · ' + (cfg.tokenChain || ''); val = cfg.tokenCA; }
     shown = val || 'Coming soon';

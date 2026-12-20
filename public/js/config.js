@@ -7,7 +7,7 @@ window.AVIO = {
   xHandle: 'avioprotocol',
   github: 'https://github.com/avioprotocol/avioprotocol',
   email: 'hello@avioprotocol.xyz',
-  // token contract address; leave empty to show "coming soon"
+  // token contract address; leave empty to hide the token field on the site
   tokenCA: '',
   tokenChain: 'Robinhood Chain'
 };
