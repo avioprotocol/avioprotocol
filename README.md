@@ -34,11 +34,11 @@ No account. No API key. Nothing to install.
 
 ## Highlights
 
-- 🔎 **Read the chain** — balances, tokens, blocks, transactions, event logs, storage and contract calls, live from a node.
-- 🧪 **Simulate before you sign** — success or the exact revert reason, gas and fee, on current state.
-- 🛡️ **Know a token before you buy** — mint, pause, blacklist, fee, limit and upgrade powers, following proxies to the real code.
-- 🔌 **Works with your AI** — Claude, Claude Code, ChatGPT, Cursor, VS Code, Zed: anything that speaks MCP.
-- 🔐 **Zero custody** — no wallet on the server, no tool can send, nothing is stored.
+- **Read the chain** — balances, tokens, blocks, transactions, event logs, storage and contract calls, live from a node.
+- **Simulate before you sign** — success or the exact revert reason, gas and fee, on current state.
+- **Know a token before you buy** — mint, pause, blacklist, fee, limit and upgrade powers, following proxies to the real code.
+- **Works with your AI** — Claude, Claude Code, ChatGPT, Cursor, VS Code, Zed: anything that speaks MCP.
+- **Zero custody** — no wallet on the server, no tool can send, nothing is stored.
 
 ## Quick start
 
