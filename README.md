@@ -4,9 +4,12 @@ Satu endpoint MCP antara AI (Claude, ChatGPT, Cursor, VS Code, Zed) dan enam blo
 **Base, BNB Chain, Robinhood Chain, Ink, Elysium, Solana**.
 Server ini hanya membaca (read-only): tidak menyimpan private key, dan tidak bisa menandatangani atau mengirim transaksi.
 
-Satu server Node.js menyajikan dua hal:
+Proyek ini menyajikan dua hal:
 - `/mcp`: endpoint MCP (Streamable HTTP, stateless, JSON-RPC lewat POST)
 - `/`: situs web dari folder `public/`
+
+Di Vercel, `public/` disajikan sebagai file statis dan `/mcp` dijalankan oleh serverless function `api/mcp.js`.
+Untuk lokal, `npm start` menjalankan keduanya dalam satu server Express.
 
 ## Menjalankan
 
@@ -45,22 +48,34 @@ Node publik Base dan BNB juga menolak `eth_getLogs`, jadi `get_logs` di kedua ja
 `inspect_address`, `get_logs`, `read_storage`, `call_contract`, `simulate_transaction`, `get_gas_price`,
 `audit_admin_powers`. Daftar lengkap dan contoh prompt ada di `public/product.html`.
 
-## Deploy
+## Deploy ke Vercel
 
-Bisa di platform apa pun yang menjalankan Node 20+ atau Docker (Railway, Render, Fly.io, VPS):
+1. Push repo ini ke GitHub (sudah).
+2. Di Vercel: **Add New → Project**, pilih repo `avioprotocol`.
+3. Framework Preset: **Other**. Biarkan Build Command kosong; Output Directory sudah diatur `public` lewat `vercel.json`.
+4. (Opsional, disarankan) **Settings → Environment Variables**: isi `RPC_BASE`, `RPC_BNB`, dst. dengan URL RPC provider.
+5. Deploy. Endpoint MCP Anda: `https://<domain-anda>/mcp`.
+6. Ubah `endpoint` di `public/js/config.js` ke URL itu, lalu push lagi.
+
+Catatan Vercel:
+- Batas waktu function diatur 30 detik (`api/mcp.js`). Di paket Hobby, batas maksimal mengikuti ketentuan Vercel.
+- Rate limit bawaan (`RATE_LIMIT_PER_MIN`) dihitung per instance function, jadi hanya perlindungan kasar. Untuk perlindungan sungguhan, aktifkan Firewall / rate limiting di dashboard Vercel.
+
+Alternatif di luar Vercel (Docker, Railway, Render, VPS):
 
 ```bash
 docker build -t avio .
 docker run -p 3000:3000 --env-file .env avio
 ```
 
-Setelah online di domain Anda, ubah `endpoint` di `public/js/config.js` (misalnya `https://avioprotocol.xyz/mcp`).
-
 ## Struktur
 
 | Path | Isi |
 |---|---|
-| `src/server.js` | Server Express: `/mcp`, CORS, rate limit, file statis |
+| `api/mcp.js` | Serverless function Vercel untuk `/mcp` |
+| `vercel.json` | Konfigurasi Vercel: folder `public`, rewrite `/mcp` |
+| `src/mcp.js` | Handler MCP bersama: CORS, rate limit, transport stateless |
+| `src/server.js` | Server Express untuk lokal/Docker: `/mcp` + file statis |
 | `src/tools.js` | Definisi ke-13 tool MCP |
 | `src/networks.js` | Konfigurasi enam jaringan |
 | `src/evm.js` | Fungsi baca untuk jaringan EVM (viem) |
