@@ -54,8 +54,19 @@ Node publik Base dan BNB juga menolak `eth_getLogs`, jadi `get_logs` di kedua ja
 2. Di Vercel: **Add New → Project**, pilih repo `avioprotocol`.
 3. Framework Preset: **Other**. Biarkan Build Command kosong; Output Directory sudah diatur `public` lewat `vercel.json`.
 4. (Opsional, disarankan) **Settings → Environment Variables**: isi `RPC_BASE`, `RPC_BNB`, dst. dengan URL RPC provider.
-5. Deploy. Endpoint MCP Anda: `https://<domain-anda>/mcp`.
-6. Ubah `endpoint` di `public/js/config.js` ke URL itu, lalu push lagi.
+5. Deploy.
+
+### Menghubungkan domain avioprotocol.xyz
+
+1. Di project Vercel: **Settings → Domains → Add**, masukkan `avioprotocol.xyz`.
+   Saat ditanya, tambahkan juga `www.avioprotocol.xyz` sebagai redirect ke `avioprotocol.xyz`.
+2. Vercel menampilkan record DNS yang harus dibuat. Masukkan persis seperti yang ditampilkan di panel DNS tempat Anda membeli domain.
+   Biasanya: record **A** untuk `@` (domain utama) dan record **CNAME** untuk `www`.
+   Cara lain: ganti nameserver domain ke nameserver Vercel, lalu Vercel mengatur DNS-nya sendiri.
+3. Tunggu sampai status domain di Vercel menjadi **Valid Configuration**. SSL (https) dibuat otomatis.
+
+Setelah itu endpoint MCP-nya adalah `https://avioprotocol.xyz/mcp`, sama dengan yang sudah tertulis di `public/js/config.js`.
+URL kanonik, `sitemap.xml`, dan `robots.txt` juga sudah memakai domain ini.
 
 Catatan Vercel:
 - Batas waktu function diatur 30 detik (`api/mcp.js`). Di paket Hobby, batas maksimal mengikuti ketentuan Vercel.
