@@ -1,4 +1,4 @@
-// The six networks Avio Protocol serves. Every RPC URL can be overridden with an
+// The five networks Avio Protocol serves. Every RPC URL can be overridden with an
 // environment variable (e.g. RPC_BASE=https://...) to use a private provider.
 
 export const NETWORKS = {
@@ -6,12 +6,15 @@ export const NETWORKS = {
     id: 'base', name: 'Base', kind: 'evm', chainId: 8453,
     currency: { symbol: 'ETH', decimals: 18 },
     rpc: process.env.RPC_BASE || 'https://mainnet.base.org',
+    // the official public node refuses eth_getLogs, so log queries use a node that allows them
+    logsRpc: process.env.RPC_BASE || 'https://base-rpc.publicnode.com',
     explorer: 'https://basescan.org',
   },
   bnb: {
     id: 'bnb', name: 'BNB Chain', kind: 'evm', chainId: 56,
     currency: { symbol: 'BNB', decimals: 18 },
     rpc: process.env.RPC_BNB || 'https://bsc-dataseed.bnbchain.org',
+    logsRpc: process.env.RPC_BNB || 'https://bsc-rpc.publicnode.com',
     explorer: 'https://bscscan.com',
   },
   robinhood: {
@@ -25,12 +28,6 @@ export const NETWORKS = {
     currency: { symbol: 'ETH', decimals: 18 },
     rpc: process.env.RPC_INK || 'https://rpc-gel.inkonchain.com',
     explorer: 'https://explorer.inkonchain.com',
-  },
-  elysium: {
-    id: 'elysium', name: 'Elysium', kind: 'evm', chainId: 1339,
-    currency: { symbol: 'ELY', decimals: 18 },
-    rpc: process.env.RPC_ELYSIUM || 'https://rpc.elysiumchain.tech',
-    explorer: 'https://elysiumscan.com',
   },
   solana: {
     id: 'solana', name: 'Solana', kind: 'solana', chainId: null,

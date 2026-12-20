@@ -1,4 +1,4 @@
-// Read-only helpers for EVM networks (Base, BNB Chain, Robinhood Chain, Ink, Elysium).
+// Read-only helpers for EVM networks (Base, BNB Chain, Robinhood Chain, Ink).
 // Nothing here can sign or send a transaction: there is no key anywhere in this server.
 import {
   createPublicClient, http, defineChain, isAddress, getAddress, formatUnits, parseUnits,
@@ -8,16 +8,24 @@ import {
 import { explorerLink } from './networks.js';
 
 const clients = new Map();
+function makeClient(net, url) {
+  const chain = defineChain({
+    id: net.chainId, name: net.name,
+    nativeCurrency: { name: net.currency.symbol, symbol: net.currency.symbol, decimals: net.currency.decimals },
+    rpcUrls: { default: { http: [url] } },
+  });
+  return createPublicClient({ chain, transport: http(url, { timeout: 15_000, retryCount: 1 }) });
+}
 function client(net) {
-  if (!clients.has(net.id)) {
-    const chain = defineChain({
-      id: net.chainId, name: net.name,
-      nativeCurrency: { name: net.currency.symbol, symbol: net.currency.symbol, decimals: net.currency.decimals },
-      rpcUrls: { default: { http: [net.rpc] } },
-    });
-    clients.set(net.id, createPublicClient({ chain, transport: http(net.rpc, { timeout: 15_000, retryCount: 1 }) }));
-  }
+  if (!clients.has(net.id)) clients.set(net.id, makeClient(net, net.rpc));
   return clients.get(net.id);
+}
+// some public nodes refuse eth_getLogs; those networks name a separate node for logs
+function logsClient(net) {
+  if (!net.logsRpc || net.logsRpc === net.rpc) return client(net);
+  const key = net.id + ':logs';
+  if (!clients.has(key)) clients.set(key, makeClient(net, net.logsRpc));
+  return clients.get(key);
 }
 
 export function addr(a, label = 'address') {
@@ -131,27 +139,37 @@ export async function transaction(net, hash) {
 }
 
 export async function logs(net, { address, fromBlock, toBlock, event }) {
-  const c = client(net), a = addr(address, 'contract address');
+  const c = logsClient(net), a = addr(address, 'contract address');
   // leave a small margin under the head: load-balanced public nodes can lag a block or two behind each other
   const latest = await c.getBlockNumber();
   const to = toBlock == null ? (latest > 2n ? latest - 2n : latest) : BigInt(toBlock);
-  const from = fromBlock == null ? (to > 1000n ? to - 1000n : 0n) : BigInt(fromBlock);
+  let from = fromBlock == null ? (to > 1000n ? to - 1000n : 0n) : BigInt(fromBlock);
   if (to < from) throw new Error('toBlock must be greater than or equal to fromBlock.');
   if (to - from > 2000n) throw new Error('Block range too large: query at most 2,000 blocks per call.');
   const ev = event ? parseAbiItem(event.startsWith('event ') ? event : `event ${event}`) : undefined;
+  const asked = from;
   let items;
-  try {
-    items = await c.getLogs({ address: a, event: ev, fromBlock: from, toBlock: to });
-  } catch (e) {
-    const why = String(e?.details || e?.shortMessage || e?.message || e);
-    if (/limit|not (supported|allowed)|forbidden|exceed/i.test(why)) {
-      throw new Error(`The RPC node for ${net.name} refused the log query (${why}). Public ${net.name} nodes often block eth_getLogs; ` +
-        `set RPC_${net.id.toUpperCase()} to a provider URL (Alchemy, QuickNode, Ankr…) to enable it.`);
+  // busy contracts can exceed a node's result cap: keep the newest blocks and shrink the range
+  for (let tries = 0; ; tries++) {
+    try {
+      items = await c.getLogs({ address: a, event: ev, fromBlock: from, toBlock: to });
+      break;
+    } catch (e) {
+      const why = String(e?.details || e?.shortMessage || e?.message || e);
+      if (/max results|too many|exceed.*(range|results|logs)|response size|limit.*results/i.test(why) && to > from && tries < 5) {
+        from = to - (to - from) / 4n;
+        continue;
+      }
+      if (/limit|not (supported|allowed)|forbidden|exceed/i.test(why)) {
+        throw new Error(`The RPC node for ${net.name} refused the log query (${why}). ` +
+          `Set RPC_${net.id.toUpperCase()} to a provider URL (Alchemy, QuickNode, Ankr…) to enable it.`);
+      }
+      throw e;
     }
-    throw e;
   }
   return {
     network: net.id, address: a, fromBlock: from.toString(), toBlock: to.toString(),
+    ...(from !== asked ? { narrowed: `Too many logs in the requested range; showing blocks ${from}-${to} only.` } : {}),
     count: items.length, truncated: items.length > 100,
     logs: items.slice(-100).map((l) => ({
       block: l.blockNumber?.toString(), tx: l.transactionHash, event: l.eventName ?? null,

@@ -9,7 +9,7 @@
     { t: 'Product', h: 'product.html', d: 'What the gateway does and what your AI can ask it.', l: [
       ['product.html#how', 'How it works', 'From a question to live chain data'],
       ['product.html#tools', 'Tools', 'Every tool, with example prompts'],
-      ['product.html#networks', 'Networks', 'Six chains, one endpoint']] },
+      ['product.html#networks', 'Networks', 'Five chains, one endpoint']] },
     { t: 'Connect', h: 'clients.html', d: 'Setup for the AI apps you already use.', l: [
       ['clients.html#claude', 'Claude', 'Claude apps and Claude Code'],
       ['clients.html#editors', 'Cursor & VS Code', 'One small config file'],

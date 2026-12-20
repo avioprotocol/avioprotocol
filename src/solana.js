@@ -119,9 +119,17 @@ export async function code(net, address) {
 // simulate a base64-encoded transaction (as produced by a wallet or dApp) without signing it
 export async function simulate(net, txBase64) {
   if (!txBase64) throw new Error('For Solana, pass the unsigned transaction as base64 in "transaction".');
-  const r = await rpc(net, 'simulateTransaction', [txBase64, {
-    encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed',
-  }]);
+  let r;
+  try {
+    r = await rpc(net, 'simulateTransaction', [txBase64, {
+      encoding: 'base64', sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed',
+    }]);
+  } catch (e) {
+    if (/deserialize|invalid.*(base64|transaction)/i.test(e.message)) {
+      throw new Error('That is not a valid Solana transaction. Pass the full serialized transaction (unsigned is fine) as base64.');
+    }
+    throw e;
+  }
   const v = r.value;
   return {
     network: net.id, success: !v.err, error: v.err ?? null, computeUnits: v.unitsConsumed ?? null,

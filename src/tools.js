@@ -36,7 +36,7 @@ export function registerTools(server) {
     })));
 
   tool('get_balance', 'Native balance',
-    'Native coin balance of an address (ETH on Base, Robinhood Chain and Ink; BNB; ELY on Elysium; SOL on Solana).',
+    'Native coin balance of an address (ETH on Base, Robinhood Chain and Ink; BNB on BNB Chain; SOL on Solana).',
     { network, address: z.string().describe('Wallet or contract address (0x… for EVM, base58 for Solana).') },
     ({ network: n, address }) => { const net = pick(n); return (net.kind === 'evm' ? evm : solana).balance(net, address); });
 

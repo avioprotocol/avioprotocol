@@ -1,7 +1,7 @@
 # Avio Protocol
 
-Satu endpoint MCP antara AI (Claude, ChatGPT, Cursor, VS Code, Zed) dan enam blockchain:
-**Base, BNB Chain, Robinhood Chain, Ink, Elysium, Solana**.
+Satu endpoint MCP antara AI (Claude, ChatGPT, Cursor, VS Code, Zed) dan lima blockchain:
+**Base, BNB Chain, Robinhood Chain, Ink, Solana**.
 Server ini hanya membaca (read-only): tidak menyimpan private key, dan tidak bisa menandatangani atau mengirim transaksi.
 
 Proyek ini menyajikan dua hal:
@@ -35,12 +35,12 @@ curl -s http://localhost:3000/mcp -H 'Content-Type: application/json' -H 'Accept
 | `bnb` | BNB Chain | 56 | bsc-dataseed.bnbchain.org |
 | `robinhood` | Robinhood Chain | 4663 | rpc.mainnet.chain.robinhood.com |
 | `ink` | Ink | 57073 | rpc-gel.inkonchain.com |
-| `elysium` | Elysium | 1339 | rpc.elysiumchain.tech |
 | `solana` | Solana | — | api.mainnet-beta.solana.com |
 
 Setiap RPC bisa diganti lewat variabel lingkungan (`RPC_BASE`, `RPC_BNB`, dst., lihat `.env.example`).
 Untuk produksi, pakai RPC dari provider (Alchemy, QuickNode, Ankr) karena node publik membatasi jumlah request.
-Node publik Base dan BNB juga menolak `eth_getLogs`, jadi `get_logs` di kedua jaringan itu perlu RPC provider.
+Node publik resmi Base dan BNB menolak `eth_getLogs`, jadi `get_logs` di kedua jaringan itu otomatis memakai node PublicNode
+(`base-rpc.publicnode.com`, `bsc-rpc.publicnode.com`). Kalau `RPC_BASE`/`RPC_BNB` diisi, semua query memakai RPC itu.
 
 ## Tool (13)
 
@@ -88,7 +88,7 @@ docker run -p 3000:3000 --env-file .env avio
 | `src/mcp.js` | Handler MCP bersama: CORS, rate limit, transport stateless |
 | `src/server.js` | Server Express untuk lokal/Docker: `/mcp` + file statis |
 | `src/tools.js` | Definisi ke-13 tool MCP |
-| `src/networks.js` | Konfigurasi enam jaringan |
+| `src/networks.js` | Konfigurasi lima jaringan |
 | `src/evm.js` | Fungsi baca untuk jaringan EVM (viem) |
 | `src/solana.js` | Fungsi baca untuk Solana (JSON-RPC langsung) |
 | `public/` | Situs web (lihat `public/js/config.js` untuk endpoint, akun X, contract address token) |
