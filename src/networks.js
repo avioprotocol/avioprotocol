@@ -1,5 +1,4 @@
-// The five networks Avio Protocol serves. Robinhood Chain is the home network:
-// it is listed first and used whenever a request names no network. Every RPC URL can be overridden with an
+// The five networks Avio Protocol serves, in the order they are listed. Every RPC URL can be overridden with an
 // environment variable (e.g. RPC_BASE=https://...) to use a private provider.
 
 export const NETWORKS = {
@@ -38,7 +37,6 @@ export const NETWORKS = {
   },
 };
 
-export const DEFAULT_NETWORK = 'robinhood';
 export const NETWORK_IDS = Object.keys(NETWORKS);
 export const EVM_IDS = NETWORK_IDS.filter((k) => NETWORKS[k].kind === 'evm');
 
@@ -50,7 +48,7 @@ const ALIASES = {
 };
 
 export function getNetwork(name) {
-  const key = String(name || DEFAULT_NETWORK).trim().toLowerCase();
+  const key = String(name || '').trim().toLowerCase();
   const id = NETWORKS[key] ? key : ALIASES[key];
   if (!id) throw new Error(`Unknown network "${name}". Use one of: ${NETWORK_IDS.join(', ')}.`);
   return NETWORKS[id];

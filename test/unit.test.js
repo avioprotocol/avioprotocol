@@ -26,11 +26,6 @@ test('serves exactly five networks with the expected chain IDs', () => {
   assert.equal(NETWORKS.ink.chainId, 57073);
 });
 
-test('Robinhood Chain is the default network', () => {
-  assert.equal(getNetwork().id, 'robinhood');
-  assert.equal(getNetwork('').id, 'robinhood');
-});
-
 test('network names accept common aliases', () => {
   assert.equal(getNetwork('BSC').id, 'bnb');
   assert.equal(getNetwork('Robinhood Chain').id, 'robinhood');
@@ -69,7 +64,6 @@ test('list_networks works without touching the network', async () => {
   const nets = JSON.parse(r.content[0].text);
   assert.equal(nets.length, 5);
   assert.equal(nets[0].id, 'robinhood');
-  assert.equal(nets[0].default, true);
   await c.close();
 });
 

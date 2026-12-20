@@ -13,7 +13,7 @@ const CORS = {
 function buildServer() {
   const server = new McpServer(
     { name: 'avio-protocol', title: 'Avio Protocol', version: '0.1.0' },
-    { instructions: 'Read-only blockchain gateway for Robinhood Chain (the default network), Base, BNB Chain, Ink and Solana. ' +
+    { instructions: 'Read-only blockchain gateway for Robinhood Chain, Base, BNB Chain, Ink and Solana. ' +
         'It holds no keys and cannot sign or send transactions. Use simulate_transaction before suggesting the user sign anything.' },
   );
   registerTools(server);

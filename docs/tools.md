@@ -3,8 +3,7 @@
 Avio Protocol exposes **13 tools** over MCP. Every tool is read-only: none of them can sign or send a transaction.
 Your AI client picks the right tool by itself; you only ask in plain words.
 
-Networks: `robinhood` (default), `base`, `bnb`, `ink`, `solana` (aliases like `bsc`, `sol`, `robinhood chain` also work).
-**If you leave out `network`, Robinhood Chain is used.**
+Networks: `robinhood`, `base`, `bnb`, `ink`, `solana` (aliases like `bsc`, `sol`, `robinhood chain` also work).
 
 The example outputs below are **real responses** from mainnet, captured on 2026-12-20 when these docs were generated.
 
@@ -28,7 +27,7 @@ The example outputs below are **real responses** from mainnet, captured on 2026-
 
 ## `list_networks`
 
-Lists the blockchains Avio Protocol can query, with chain IDs, native currency and explorer. Robinhood Chain is the default network.
+Lists the blockchains Avio Protocol can query, with chain IDs, native currency and explorer.
 
 **Try asking:** “Which networks can you reach?”
 
@@ -50,8 +49,7 @@ _No parameters._
     "type": "evm",
     "chainId": 4663,
     "currency": "ETH",
-    "explorer": "https://robinhoodchain.blockscout.com",
-    "default": true
+    "explorer": "https://robinhoodchain.blockscout.com"
   },
   {
     "id": "base",
@@ -94,11 +92,11 @@ _No parameters._
 
 Native coin balance of an address (ETH on Robinhood Chain, Base and Ink; BNB on BNB Chain; SOL on Solana).
 
-**Try asking:** “How much ETH is in this wallet on Robinhood Chain?”
+**Try asking:** “How much ETH is in this wallet on Base?”
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `address` | string | yes | Wallet or contract address (0x… for EVM, base58 for Solana). |
 
 **Example call**
@@ -133,7 +131,7 @@ Balance of an ERC-20 token (EVM) or SPL token (Solana) held by an address, with 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `token` | string | yes | Token contract address (EVM) or mint address (Solana). |
 | `holder` | string | yes | Holder wallet address. |
 
@@ -167,11 +165,11 @@ Balance of an ERC-20 token (EVM) or SPL token (Solana) held by an address, with 
 
 Name, symbol, decimals, total supply, burned amount and owner of an ERC-20 token; or supply, decimals and mint/freeze authorities of an SPL token.
 
-**Try asking:** “What is the total supply of this Robinhood Chain token?”
+**Try asking:** “What is the total supply of this token?”
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `token` | string | yes | Token contract or mint address. |
 
 **Example call**
@@ -192,7 +190,7 @@ Name, symbol, decimals, total supply, burned amount and owner of an ERC-20 token
   "name": "USD Coin",
   "symbol": "USDC",
   "decimals": 6,
-  "totalSupply": "4161806124.510817",
+  "totalSupply": "4161793851.075992",
   "burned": "26282.838137",
   "owner": "0x3ABd6f64A422225E61E435baE41db12096106df7",
   "ownerRenounced": false,
@@ -210,13 +208,15 @@ A block (or Solana slot): number, hash, time, age and transaction count. Omit nu
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `number` | integer \| string | no | Block number or Solana slot. Omit for latest. |
 
 **Example call**
 
 ```json
-{}
+{
+  "network": "robinhood"
+}
 ```
 
 **Example result**
@@ -224,15 +224,15 @@ A block (or Solana slot): number, hash, time, age and transaction count. Omit nu
 ```json
 {
   "network": "robinhood",
-  "number": "142424056",
-  "hash": "0xcd1ccfc81c3ae7f0ddc5bacfecebb5bb63c37f516fa0688591ea008ac1afe625",
-  "time": "2026-12-20T06:10:13.000Z",
+  "number": "142427180",
+  "hash": "0xf855f65dba02aa0ec7ef6fda4b930a469f3c17c5357f74307aa16c431e56822f",
+  "time": "2026-12-20T06:16:19.000Z",
   "ageSeconds": 1,
-  "transactions": 10,
-  "gasUsed": "518131",
+  "transactions": 2,
+  "gasUsed": "41558",
   "gasLimit": "1125899906842624",
-  "baseFeeGwei": "0.02004",
-  "explorer": "https://robinhoodchain.blockscout.com/block/142424056"
+  "baseFeeGwei": "0.020052",
+  "explorer": "https://robinhoodchain.blockscout.com/block/142427180"
 }
 ```
 
@@ -246,7 +246,7 @@ A transaction with its status, fee and token transfers. EVM: 0x hash. Solana: ba
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `hash` | string | yes | Transaction hash or Solana signature. |
 
 **Example call**
@@ -254,7 +254,7 @@ A transaction with its status, fee and token transfers. EVM: 0x hash. Solana: ba
 ```json
 {
   "network": "base",
-  "hash": "0xd6c54593b7f02107218911774b04eb4175ffaadabf171b1a3502dbc62236ce56"
+  "hash": "0x447700ea08ee603666c69f4f86940c457c2394a2f8128490c90d0829182a3f8e"
 }
 ```
 
@@ -263,19 +263,35 @@ A transaction with its status, fee and token transfers. EVM: 0x hash. Solana: ba
 ```json
 {
   "network": "base",
-  "hash": "0xd6c54593b7f02107218911774b04eb4175ffaadabf171b1a3502dbc62236ce56",
-  "from": "0x0856b885ac4161fa3af956cd86b7536ba21b482e",
-  "to": "0xd87b4308b88290fc98c17d402bb49d98b97b4411",
+  "hash": "0x447700ea08ee603666c69f4f86940c457c2394a2f8128490c90d0829182a3f8e",
+  "from": "0x3f29e306cedbc189a72b768271c399377586f07a",
+  "to": "0xc012af65eb721d16d5fb051545928a31313cf3af",
   "contractCreated": null,
   "value": "0 ETH",
-  "status": "reverted",
-  "block": "72783187",
-  "method": "0x6a827562",
-  "explorer": "https://basescan.org/tx/0xd6c54593b7f02107218911774b04eb4175ffaadabf171b1a3502dbc62236ce56",
-  "gasUsed": "29103",
-  "fee": "0.000000145544103 ETH",
-  "logCount": 0,
-  "tokenTransfers": []
+  "status": "success",
+  "block": "72785018",
+  "method": "0xca2b5dbe",
+  "explorer": "https://basescan.org/tx/0x447700ea08ee603666c69f4f86940c457c2394a2f8128490c90d0829182a3f8e",
+  "gasUsed": "374239",
+  "fee": "0.000002245434 ETH",
+  "logCount": 9,
+  "tokenTransfers": [
+    {
+      "token": "0x9f5ab0c158e91a5d998500bcacf7ecb2b8c6202c",
+      "symbol": "s4mAAVE0",
+      "from": "0xe07389e7d8CC921A820278F473143c5fA92b9254",
+      "to": "0x0000000000000000000000000000000000000000",
+      "amount": "0.003034"
+    },
+    {
+      "token": "0x4e65fe4dba92790696d040ac24aa414708f5c0ab",
+      "symbol": "aBasUSDC",
+      "from": "0x9F5Ab0c158e91A5d998500BcACF7EcB2b8C6202C",
+      "to": "0x0000000000000000000000000000000000000000",
+      "amount": "0.003515"
+    }
+  ],
+  "…": "more transfers omitted in this example"
 }
 ```
 
@@ -289,7 +305,7 @@ Whether an address is a wallet or a contract/program. EVM: bytecode size and EIP
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `address` | string | yes |  |
 
 **Example call**
@@ -327,7 +343,7 @@ Event logs emitted by a contract over a block range (at most 2,000 blocks; defau
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | EVM network id: robinhood, base, bnb, ink. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | EVM network id: robinhood, base, bnb, ink. |
 | `address` | string | yes | Contract address. |
 | `fromBlock` | integer \| string | no |  |
 | `toBlock` | integer \| string | no |  |
@@ -349,29 +365,29 @@ Event logs emitted by a contract over a block range (at most 2,000 blocks; defau
 {
   "network": "ink",
   "address": "0x4200000000000000000000000000000000000006",
-  "fromBlock": "64247600",
-  "toBlock": "64248600",
-  "count": 809,
+  "fromBlock": "64247966",
+  "toBlock": "64248966",
+  "count": 910,
   "truncated": true,
   "logs": [
     {
-      "block": "64248597",
-      "tx": "0x3a487853df2c697d0e7d91f18fa890d2e8e5d309ff4d4107b6579891cfd5f862",
+      "block": "64248960",
+      "tx": "0xfb0ce824d56de1add6e80b26617e9ca43c2904801de95c783a9615a3367b838f",
       "event": "Transfer",
       "args": {
         "from": "0x63469B9532E95C3a269D3070A31cf9f5c23204e7",
-        "to": "0xe401FF701957E62DF09b9a6fd555Dbd4Ef3d828a",
-        "value": "49999999999999999942"
+        "to": "0xa32B99005c135546033944e407c53B290b5e3582",
+        "value": "1220112595682113"
       }
     },
     {
-      "block": "64248599",
-      "tx": "0x5592ecdc89c30596335720526d925710dc6e9c4151500ce64f51e1ab77072f83",
+      "block": "64248966",
+      "tx": "0x0d830cc8529fb4f75036fa3e2c9493a8dfe684cf83874b079cbbcbbf1d170146",
       "event": "Transfer",
       "args": {
-        "from": "0xe401FF701957E62DF09b9a6fd555Dbd4Ef3d828a",
-        "to": "0x63469B9532E95C3a269D3070A31cf9f5c23204e7",
-        "value": "49999999999999999943"
+        "from": "0x63469B9532E95C3a269D3070A31cf9f5c23204e7",
+        "to": "0xa32B99005c135546033944e407c53B290b5e3582",
+        "value": "1220137559860706"
       }
     }
   ],
@@ -389,7 +405,7 @@ Reads a raw 32-byte storage slot of a contract. EVM only.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | EVM network id: robinhood, base, bnb, ink. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | EVM network id: robinhood, base, bnb, ink. |
 | `address` | string | yes |  |
 | `slot` | string | yes | Slot as a number or 0x hex. |
 
@@ -424,7 +440,7 @@ Calls a view/pure function and decodes the result. Signature example: "balanceOf
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | EVM network id: robinhood, base, bnb, ink. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | EVM network id: robinhood, base, bnb, ink. |
 | `address` | string | yes | Contract address. |
 | `signature` | string | yes | Function signature with return types. |
 | `args` | array | no | Arguments in order. Big numbers as strings. |
@@ -466,7 +482,7 @@ Dry-runs a transaction on current state without signing or sending it. Returns s
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `from` | string | no |  |
 | `to` | string | no |  |
 | `value` | string | no | Native amount in whole units, e.g. "0.05". |
@@ -517,7 +533,7 @@ Current gas price (EVM, in gwei) or recent priority fees (Solana).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 
 **Example call**
 
@@ -546,7 +562,7 @@ Quick risk check of a token or contract: looks for mint, pause, blacklist, fee, 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | no | Network id: robinhood, base, bnb, ink, solana. Defaults to robinhood (Robinhood Chain). |
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
 | `address` | string | yes | Contract or mint address. |
 
 **Example call**

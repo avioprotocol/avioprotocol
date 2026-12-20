@@ -1,10 +1,8 @@
 # Networks
 
-**Robinhood Chain is the home network.** It is listed first, and every tool uses it when the request names no network.
-
 | id | Network | Type | Chain ID | Gas token | Explorer |
 |---|---|---|---|---|---|
-| `robinhood` | **Robinhood Chain** (default) | EVM (Arbitrum Orbit) | 4663 | ETH | [robinhoodchain.blockscout.com](https://robinhoodchain.blockscout.com) |
+| `robinhood` | Robinhood Chain | EVM (Arbitrum Orbit) | 4663 | ETH | [robinhoodchain.blockscout.com](https://robinhoodchain.blockscout.com) |
 | `base` | Base | EVM (OP Stack) | 8453 | ETH | [basescan.org](https://basescan.org) |
 | `bnb` | BNB Chain | EVM | 56 | BNB | [bscscan.com](https://bscscan.com) |
 | `ink` | Ink | EVM (OP Stack) | 57073 | ETH | [explorer.inkonchain.com](https://explorer.inkonchain.com) |

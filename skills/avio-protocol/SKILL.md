@@ -1,12 +1,12 @@
 ---
 name: avio-protocol
-description: Answer blockchain questions with live on-chain data through the Avio Protocol MCP server (Robinhood Chain by default, plus Base, BNB Chain, Ink, Solana). Use when the user asks about wallet or token balances, transactions, blocks, contract state or events, gas, whether a transaction would succeed, or whether a token's owner can mint, pause, blacklist or upgrade it.
+description: Answer blockchain questions with live on-chain data through the Avio Protocol MCP server (Robinhood Chain, Base, BNB Chain, Ink, Solana). Use when the user asks about wallet or token balances, transactions, blocks, contract state or events, gas, whether a transaction would succeed, or whether a token's owner can mint, pause, blacklist or upgrade it.
 ---
 
 # Avio Protocol — on-chain answers for AI
 
-Avio Protocol is a read-only MCP server at `https://www.avioprotocol.xyz/mcp`. It is built for **Robinhood Chain (`robinhood`)**,
-the default network, and also reaches **Base (`base`), BNB Chain (`bnb`), Ink (`ink`) and Solana (`solana`)**. It holds no keys: nothing it does can move funds.
+Avio Protocol is a read-only MCP server at `https://www.avioprotocol.xyz/mcp`. It reaches **Robinhood Chain (`robinhood`), Base (`base`),
+BNB Chain (`bnb`), Ink (`ink`) and Solana (`solana`)**. It holds no keys: nothing it does can move funds.
 
 If the Avio tools are not available in this session, tell the user how to connect:
 
@@ -22,8 +22,7 @@ claude mcp add --transport http avio https://www.avioprotocol.xyz/mcp
    `simulate_transaction` and report success or the revert reason, plus the estimated fee.
 4. **Check a token before recommending it.** Run `audit_admin_powers` (and `get_token_info`) and say plainly which
    powers the owner keeps. It is a heuristic, not an audit — say so.
-5. **Robinhood Chain is the default.** If the user names no chain, tools use Robinhood Chain. If the address or
-   context suggests another chain (a base58 address means Solana), pass `network` explicitly.
+5. **Name the network.** If the user did not say which chain, ask, or call `list_networks` and check the likely ones.
 6. **Show your source.** Include the `explorer` link from tool results so the user can verify.
 
 ## Which tool to use

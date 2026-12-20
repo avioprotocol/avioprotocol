@@ -72,9 +72,9 @@ def page(fn,meta,sections,nxt):
 
 TOOLS=[
 ('list_networks','Lists the five networks Avio can reach, with chain ID, native currency and explorer.','“Which networks can you reach?”'),
-('get_balance','Native balance of any address: ETH, BNB or SOL.','“How much ETH is in this wallet on Robinhood Chain?”'),
+('get_balance','Native balance of any address: ETH, BNB or SOL.','“How much ETH is in this wallet on Base?”'),
 ('get_token_balance','ERC-20 or SPL token balance of a holder, with symbol and decimals.','“How much USDC does 0x9f…a21 hold on Base?”'),
-('get_token_info','Name, symbol, supply, burned amount and owner; for Solana, mint and freeze authority.','“What is the total supply of this Robinhood Chain token?”'),
+('get_token_info','Name, symbol, supply, burned amount and owner; for Solana, mint and freeze authority.','“What is the total supply of this token?”'),
 ('get_block','Latest or given block (or Solana slot): hash, time, age, transactions.','“What is the latest block on Robinhood Chain?”'),
 ('get_transaction','A transaction with its status, fee and token transfers.','“Did this transaction succeed and what did it cost?”'),
 ('inspect_address','Wallet or contract? Bytecode size and proxy implementation; for Solana, account type.','“Is this address a wallet or a contract?”'),
@@ -86,14 +86,14 @@ TOOLS=[
 ('audit_admin_powers','Flags mint, pause, blacklist, fee, limit and upgrade functions and reports the owner.','“Can the owner freeze or mint this token?”'),
 ]
 rows=''.join(f'<tr><td><code>{a}</code></td><td>{b}</td><td>{c}</td></tr>' for a,b,c in TOOLS)
-NETS=[('Home network','Robinhood Chain','Chain ID 4663 · ETH · robinhood · default when no network is named'),('EVM','Base','Chain ID 8453 · ETH · base'),('EVM','BNB Chain','Chain ID 56 · BNB · bnb'),('EVM','Ink','Chain ID 57073 · ETH · ink'),('SVM','Solana','Mainnet · SOL · solana')]
+NETS=[('EVM','Robinhood Chain','Chain ID 4663 · ETH · robinhood'),('EVM','Base','Chain ID 8453 · ETH · base'),('EVM','BNB Chain','Chain ID 56 · BNB · bnb'),('EVM','Ink','Chain ID 57073 · ETH · ink'),('SVM','Solana','Mainnet · SOL · solana')]
 
 page('product.html',dict(title='Product',desc='How Avio Protocol turns plain-language questions into live blockchain queries.',shape=1,kicker='Product',h1='One gateway.<br><span class="g">Every answer from the chain.</span>',lead='Avio turns plain-language questions from your AI into live blockchain queries, and hands structured results straight back.'),[
  sec('how','01','How it works','A question goes in. Chain data comes out.','Avio is a small, stateless server that speaks MCP — the open standard AI apps use to call tools. It sits between your AI and public blockchain nodes.',
    cards([('Step 1','Connect','Add one URL to your AI client as an MCP server. No account, no API key, nothing to install.'),('Step 2','Ask','Ask in plain words. Your AI picks the right tool and Avio queries a live node on the network you named.'),('Step 3','Decide','Answers come back as structured data your AI can explain. Before you sign anything, a dry-run shows whether it would succeed — the signature stays with you.')])),
  sec('tools','02','Tools',f'{len(TOOLS)} tools. None of them can sign or send.','Your AI chooses among these on its own. The example prompts show the kind of question each one answers.',
    '<table class="tbl"><thead><tr><th>Tool</th><th>What it does</th><th>Try asking</th></tr></thead><tbody>'+rows+'</tbody></table>'),
- sec('networks','03','Networks','Robinhood Chain first. Five chains, one runway.','Every network is reached through the same endpoint. Robinhood Chain is the default: if you do not name a chain, Avio asks Robinhood Chain.',
+ sec('networks','03','Networks','Five chains, one runway.','Every network is reached through the same endpoint. Name the chain in your question, or let your AI ask which ones are available.',
    cards([(a,b,c) for a,b,c in NETS])),
 ],'<a href="clients.html">→ Connect your AI</a><a href="index.html">← Back to home</a>')
 
@@ -124,7 +124,7 @@ page('security.html',dict(title='Security',desc='Avio Protocol never holds keys.
 
 page('build.html',dict(title='Build',desc='What Avio Protocol ships today, the roadmap, and how to call the endpoint from code.',shape=4,kicker='Build',h1='Live today.<br><span class="g">More on the way.</span>',lead='A clear line between what works now and what is still being built — plus how to call the gateway from your own code.'),[
  sec('status','01','Status','What is live today.','Only shipped features are listed here.',
-   cards([('Live','Read the chain','Balances, tokens, blocks, transactions, logs, bytecode, storage and contract calls.'),('Live','Simulate transactions','Dry-run any transaction and see whether it succeeds, why it reverts and what it costs.'),('Live','Admin-power check','Spot mint, pause, blacklist, fee and upgrade powers in a token before you buy.'),('Live','Five networks','Robinhood Chain (default), Base, BNB Chain, Ink and Solana.')])),
+   cards([('Live','Read the chain','Balances, tokens, blocks, transactions, logs, bytecode, storage and contract calls.'),('Live','Simulate transactions','Dry-run any transaction and see whether it succeeds, why it reverts and what it costs.'),('Live','Admin-power check','Spot mint, pause, blacklist, fee and upgrade powers in a token before you buy.'),('Live','Five networks','Robinhood Chain, Base, BNB Chain, Ink and Solana.')])),
  sec('roadmap','02','Roadmap','What comes next.','These are planned, not shipped. They move to Status only once they work.',
    cards([('Planned','Deploy from a prompt','Describe a token or paste Solidity; review the source and fee, then sign in your own wallet.'),('Planned','Search page','Look up any address or transaction on this site, through the same endpoint.'),('Planned','Network status','A live page showing whether every chain is answering.'),('Planned','Agent wallets with limits','Session keys with spend caps, allow-listed contracts and an expiry for autonomous agents.')])),
  sec('developers','03','Developers','Call the endpoint directly.','The endpoint is plain JSON-RPC over HTTP (MCP Streamable HTTP, stateless). Use it from any language without an MCP library.',

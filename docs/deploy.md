@@ -28,7 +28,7 @@ If you use another domain, change `endpoint` in `public/js/config.js` and the UR
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `RPC_ROBINHOOD` | `rpc.mainnet.chain.robinhood.com` | Your Robinhood Chain RPC URL (the default network — the first one to upgrade) |
+| `RPC_ROBINHOOD` | `rpc.mainnet.chain.robinhood.com` | Your Robinhood Chain RPC URL |
 | `RPC_BASE` | public nodes | Your Base RPC URL (also used for logs) |
 | `RPC_BNB` | public nodes | Your BNB Chain RPC URL (also used for logs) |
 | `RPC_INK` | `rpc-gel.inkonchain.com` | Your Ink RPC URL |
