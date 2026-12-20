@@ -9,6 +9,7 @@
   <img alt="Tools" src="https://img.shields.io/badge/tools-13%20read--only-8b5cf6?style=flat-square">
   <img alt="Networks" src="https://img.shields.io/badge/networks-5-c4b5fd?style=flat-square">
   <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A520-5b21b6?style=flat-square&logo=node.js&logoColor=white">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ddd6fe?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -175,4 +176,4 @@ Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Copyright © 2026 Avio Protocol. All rights reserved.
+[MIT](LICENSE) © 2026 Avio Protocol

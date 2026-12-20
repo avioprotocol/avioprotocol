@@ -12,3 +12,4 @@ First public release.
 - Log queries on Base and BNB through PublicNode, with automatic range narrowing for busy contracts.
 - Website with a scroll-driven particle scene, setup guides for every major AI client.
 - Vercel deployment, Dockerfile, documentation, Claude skill and offline test suite.
+- MIT license.
