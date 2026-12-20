@@ -10,3 +10,5 @@ window.AVIO = {
   tokenCA: '',
   tokenChain: 'Base'
 };
+// on a local preview, point at the local server instead
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.AVIO.endpoint = location.origin + '/mcp';

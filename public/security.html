@@ -22,14 +22,14 @@
 <header class="hero rv">
   <p class="k">Security</p>
   <h1 class="h">Preview first.<br><span class="g">Sign it yourself.</span></h1>
-  <p>Avio reads the chain, previews transactions and prepares deployments. It never holds keys, and nothing is sent unless you sign it in your own wallet.</p>
+  <p>Avio reads the chain and previews transactions. It never holds keys, and nothing is sent unless you sign it in your own wallet.</p>
 </header>
 
 <section class="sec rv" id="keys">
   <p class="k"><em>01</em> · Zero custody</p>
   <h2>The server cannot sign or send.</h2>
   <p>The safest way to protect a key is never to hold it. Avio is built so it cannot move funds, even if it wanted to.</p>
-  <div class="grid"><article class="card"><span class="tag">By design</span><h3>No wallet on the server</h3><p>No private key, no seed phrase, no signing code. It never asks for yours.</p></article><article class="card"><span class="tag">By design</span><h3>Tools that cannot send</h3><p>Tools read the chain, compile code and estimate fees. None of them submits a transaction.</p></article><article class="card"><span class="tag">By design</span><h3>You sign in your wallet</h3><p>Deployments open a preview page. Your browser wallet signs and sends; the transaction never passes through our server.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag">By design</span><h3>No wallet on the server</h3><p>No private key, no seed phrase, no signing code. It never asks for yours.</p></article><article class="card"><span class="tag">By design</span><h3>Tools that cannot send</h3><p>Tools read the chain, compile code and estimate fees. None of them submits a transaction.</p></article><article class="card"><span class="tag">By design</span><h3>You sign in your wallet</h3><p>Avio only previews. When you decide to go ahead, your own wallet signs and sends; the transaction never passes through our server.</p></article></div>
 </section>
 
 <section class="sec rv" id="simulate">
@@ -43,14 +43,14 @@
   <p class="k"><em>03</em> · Your data</p>
   <h2>What is stored: nothing.</h2>
   <p>No sign-up, no sessions, no database.</p>
-  <div class="grid"><article class="card"><span class="tag">Stateless</span><h3>No accounts</h3><p>Each request is answered and forgotten.</p></article><article class="card"><span class="tag">Transparent</span><h3>Where requests go</h3><p>Your question becomes a standard RPC call to a public node for the network you named.</p></article><article class="card"><span class="tag">Minimal</span><h3>Logs</h3><p>Only aggregate error rates are kept to keep the service healthy — never addresses or prompts.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag">Stateless</span><h3>No accounts</h3><p>Each request is answered and forgotten.</p></article><article class="card"><span class="tag">Transparent</span><h3>Where requests go</h3><p>Your question becomes a standard RPC call to a public node for the network you named.</p></article><article class="card"><span class="tag">Minimal</span><h3>Logs</h3><p>Only server errors are logged to keep the service healthy — never prompts.</p></article></div>
 </section>
 
 <section class="sec rv" id="limits">
   <p class="k"><em>04</em> · Known limits</p>
   <h2>Read this before relying on it.</h2>
   <p>Avio is a tool, not financial advice. AI models can misread data or pick the wrong tool.</p>
-  <div class="grid"><article class="card"><span class="tag am">Note</span><h3>AI can be wrong</h3><p>Always confirm amounts and addresses in your wallet before signing.</p></article><article class="card"><span class="tag am">Note</span><h3>Public nodes</h3><p>Rate limits or a stuck node can delay or fail a request. Check the status of the chain if in doubt.</p></article><article class="card"><span class="tag am">Note</span><h3>Audit flags are hints</h3><p>The admin-power check spots common patterns, not every risk. It is not an audit.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag am">Note</span><h3>AI can be wrong</h3><p>Always confirm amounts and addresses in your wallet before signing.</p></article><article class="card"><span class="tag am">Note</span><h3>Public nodes</h3><p>Rate limits or a stuck node can delay or fail a request. Some public nodes do not allow log queries.</p></article><article class="card"><span class="tag am">Note</span><h3>Audit flags are hints</h3><p>The admin-power check spots common patterns, not every risk. It is not an audit.</p></article></div>
 </section>
 
 <nav class="next rv"><a href="build.html">→ What is live today</a><a href="index.html">← Back to home</a></nav>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product — Avio Protocol</title>
+<meta name="description" content="How Avio Protocol turns plain-language questions into live blockchain queries.">
+<meta name="theme-color" content="#050407">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="1" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap">
+<header class="hero rv">
+  <p class="k">Product</p>
+  <h1 class="h">One gateway.<br><span class="g">Every answer from the chain.</span></h1>
+  <p>Avio turns plain-language questions from your AI into live blockchain queries, and hands structured results straight back.</p>
+</header>
+
+<section class="sec rv" id="how">
+  <p class="k"><em>01</em> · How it works</p>
+  <h2>A question goes in. Chain data comes out.</h2>
+  <p>Avio is a small, stateless server that speaks MCP — the open standard AI apps use to call tools. It sits between your AI and public blockchain nodes.</p>
+  <div class="grid"><article class="card"><span class="tag">Step 1</span><h3>Connect</h3><p>Add one URL to your AI client as an MCP server. No account, no API key, nothing to install.</p></article><article class="card"><span class="tag">Step 2</span><h3>Ask</h3><p>Ask in plain words. Your AI picks the right tool and Avio queries a live node on the network you named.</p></article><article class="card"><span class="tag">Step 3</span><h3>Decide</h3><p>Answers come back as structured data your AI can explain. Before you sign anything, a dry-run shows whether it would succeed — the signature stays with you.</p></article></div>
+</section>
+
+<section class="sec rv" id="tools">
+  <p class="k"><em>02</em> · Tools</p>
+  <h2>13 tools. None of them can sign or send.</h2>
+  <p>Your AI chooses among these on its own. The example prompts show the kind of question each one answers.</p>
+  <table class="tbl"><thead><tr><th>Tool</th><th>What it does</th><th>Try asking</th></tr></thead><tbody><tr><td><code>list_networks</code></td><td>Lists the six networks Avio can reach, with chain ID, native currency and explorer.</td><td>“Which networks can you reach?”</td></tr><tr><td><code>get_balance</code></td><td>Native balance of any address: ETH, BNB, ELY or SOL.</td><td>“How much ETH is in this wallet on Base?”</td></tr><tr><td><code>get_token_balance</code></td><td>ERC-20 or SPL token balance of a holder, with symbol and decimals.</td><td>“How much USDC does 0x9f…a21 hold on Base?”</td></tr><tr><td><code>get_token_info</code></td><td>Name, symbol, supply, burned amount and owner; for Solana, mint and freeze authority.</td><td>“What is the total supply of this token?”</td></tr><tr><td><code>get_block</code></td><td>Latest or given block (or Solana slot): hash, time, age, transactions.</td><td>“What is the latest block on Robinhood Chain?”</td></tr><tr><td><code>get_transaction</code></td><td>A transaction with its status, fee and token transfers.</td><td>“Did this transaction succeed and what did it cost?”</td></tr><tr><td><code>inspect_address</code></td><td>Wallet or contract? Bytecode size and proxy implementation; for Solana, account type.</td><td>“Is this address a wallet or a contract?”</td></tr><tr><td><code>get_logs</code></td><td>Event logs from a contract over up to 2,000 blocks, decoded by event signature.</td><td>“Show the last Transfer events of this token on Ink.”</td></tr><tr><td><code>read_storage</code></td><td>Reads a raw storage slot of a contract.</td><td>“What is in slot 0 of this contract?”</td></tr><tr><td><code>call_contract</code></td><td>Calls a read-only contract function and decodes the result.</td><td>“What does balanceOf return for my address?”</td></tr><tr><td><code>simulate_transaction</code></td><td>Dry-runs a transaction on current state: success or revert reason, gas and fee.</td><td>“Would sending 50 USDC from my wallet go through?”</td></tr><tr><td><code>get_gas_price</code></td><td>Current gas price, or recent priority fees on Solana.</td><td>“How expensive is gas on BNB Chain right now?”</td></tr><tr><td><code>audit_admin_powers</code></td><td>Flags mint, pause, blacklist, fee, limit and upgrade functions and reports the owner.</td><td>“Can the owner freeze or mint this token?”</td></tr></tbody></table>
+</section>
+
+<section class="sec rv" id="networks">
+  <p class="k"><em>03</em> · Networks</p>
+  <h2>Six chains, one runway.</h2>
+  <p>Every network is reached through the same endpoint. Name the chain in your question, or let your AI ask which ones are available.</p>
+  <div class="grid"><article class="card"><span class="tag">EVM</span><h3>Base</h3><p>Chain ID 8453 · ETH · base</p></article><article class="card"><span class="tag">EVM</span><h3>BNB Chain</h3><p>Chain ID 56 · BNB · bnb</p></article><article class="card"><span class="tag">EVM</span><h3>Robinhood Chain</h3><p>Chain ID 4663 · ETH · robinhood</p></article><article class="card"><span class="tag">EVM</span><h3>Ink</h3><p>Chain ID 57073 · ETH · ink</p></article><article class="card"><span class="tag">EVM</span><h3>Elysium</h3><p>Chain ID 1339 · ELY · elysium</p></article><article class="card"><span class="tag">SVM</span><h3>Solana</h3><p>Mainnet · SOL · solana</p></article></div>
+</section>
+
+<nav class="next rv"><a href="clients.html">→ Connect your AI</a><a href="index.html">← Back to home</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

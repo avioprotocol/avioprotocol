@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Avio Protocol — Let your AI fly on-chain</title>
-<meta name="description" content="Avio Protocol is one MCP endpoint between any AI client and the blockchain. Read live chain state, simulate before you sign, and keep every key in your own wallet.">
+<meta name="description" content="Avio Protocol is one MCP endpoint between any AI client and six blockchains: Base, BNB Chain, Robinhood Chain, Ink, Elysium and Solana. Read live chain state, simulate before you sign, keep every key in your own wallet.">
 <meta name="theme-color" content="#050407">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avio Protocol">
 <meta property="og:title" content="Avio Protocol — Let your AI fly on-chain">
-<meta property="og:description" content="One MCP endpoint between any AI client and the blockchain. Read, simulate, deploy — you sign every transaction.">
+<meta property="og:description" content="One MCP endpoint between AI and six chains. Read, simulate, inspect — you sign every transaction.">
 <meta property="og:image" content="img/logo.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
@@ -38,7 +38,7 @@
     <h1 class="h">Let your AI<br><span class="g">fly on-chain.</span></h1>
     <p class="t">One MCP endpoint between any AI client and every chain. Ask in plain words, get answers straight from the network.</p>
     <div class="ask">
-      <div class="pr"><span id="prompt" data-prompts='["What is the ETH balance of vitalik.eth?","Did my last swap on Base succeed?","Simulate sending 50 USDC to 0x9f…a21","Deploy a token called SKY with 1M supply","Which chains can you reach right now?"]'></span></div>
+      <div class="pr"><span id="prompt" data-prompts='["What is the ETH balance of vitalik.eth?","Did my last swap on Base succeed?","Simulate sending 50 USDC to 0x9f…a21","Can the owner of this token freeze my balance?","What is the latest block on Robinhood Chain?"]'></span></div>
       <a href="clients.html">Connect</a>
     </div>
   </section>
@@ -47,7 +47,7 @@
     <p class="k"><em>01</em> · Read</p>
     <h2 class="h">The chain answers,<br><span class="g">not a guess.</span></h2>
     <p class="t">Balances, tokens, blocks, transactions, event logs, storage and contract calls — fetched live from a node the moment your AI asks.</p>
-    <div class="chips"><span>get_balance</span><span>get_transaction</span><span>get_logs</span><span>call_contract</span><span>read_storage</span></div>
+    <div class="chips"><span>get_balance</span><span>get_token_info</span><span>get_transaction</span><span>get_logs</span><span>call_contract</span></div>
   </section>
 
   <section class="ch" data-name="Connect">
@@ -63,16 +63,17 @@
     <p class="t">Every transaction is dry-run on current state: will it succeed, why would it revert, what will it cost. Avio holds no keys — the signature always happens in your own wallet.</p>
   </section>
 
-  <section class="ch" data-name="Build">
-    <p class="k"><em>04</em> · Build</p>
-    <h2 class="h">From a sentence<br><span class="g">to a live contract.</span></h2>
-    <p class="t">Describe a token or paste your own Solidity. Avio compiles it, estimates the fee and hands you a deploy link to review and sign.</p>
+  <section class="ch" data-name="Inspect">
+    <p class="k"><em>04</em> · Inspect</p>
+    <h2 class="h">Know a token<br><span class="g">before you buy.</span></h2>
+    <p class="t">Avio reads the contract itself: who owns it, whether it can mint more, pause trading, blacklist wallets or change fees, and whether it sits behind an upgradeable proxy.</p>
+    <div class="chips"><span>audit_admin_powers</span><span>inspect_address</span><span>get_token_info</span></div>
   </section>
 
   <section class="ch ch5" data-name="Live">
     <p class="k"><em>05</em> · Live</p>
-    <h2 class="h">Many chains,<br><span class="g">one runway.</span></h2>
-    <p class="t">Base, Ethereum, Arbitrum, Optimism, Polygon, BNB Chain, Solana and more — all behind the same endpoint.</p>
+    <h2 class="h">Six chains,<br><span class="g">one runway.</span></h2>
+    <p class="t">Base, BNB Chain, Robinhood Chain, Ink, Elysium and Solana — all live behind the same endpoint.</p>
     <div data-cp="endpoint"></div>
     <div data-cp="token"></div>
     <div class="ctas">
