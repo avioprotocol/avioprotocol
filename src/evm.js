@@ -132,8 +132,9 @@ export async function transaction(net, hash) {
 
 export async function logs(net, { address, fromBlock, toBlock, event }) {
   const c = client(net), a = addr(address, 'contract address');
+  // leave a small margin under the head: load-balanced public nodes can lag a block or two behind each other
   const latest = await c.getBlockNumber();
-  const to = toBlock == null ? latest : BigInt(toBlock);
+  const to = toBlock == null ? (latest > 2n ? latest - 2n : latest) : BigInt(toBlock);
   const from = fromBlock == null ? (to > 1000n ? to - 1000n : 0n) : BigInt(fromBlock);
   if (to < from) throw new Error('toBlock must be greater than or equal to fromBlock.');
   if (to - from > 2000n) throw new Error('Block range too large: query at most 2,000 blocks per call.');
@@ -169,16 +170,33 @@ const IMPL_SLOTS = [
   ['ZeppelinOS (legacy)', slotOf('org.zeppelinos.proxy.implementation', false)],
 ];
 
+const BEACON_SLOT = slotOf('eip1967.proxy.beacon', true);
+const IMPL_ABI = [parseAbiItem('function implementation() view returns (address)')];
+const nonZero = (v) => v && hexToBigInt(v) !== 0n;
+const slotAddr = (v) => getAddress('0x' + v.slice(-40));
+
+// recognise the common proxy patterns so audits look at the code that actually runs
+async function findProxy(c, a, bytecode) {
+  const m = /^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3/i.exec(bytecode);
+  if (m) return { standard: 'EIP-1167 minimal proxy', implementation: getAddress('0x' + m[1]) };
+  const vals = await Promise.all(IMPL_SLOTS.map(([, slot]) => c.getStorageAt({ address: a, slot }).catch(() => null)));
+  const i = vals.findIndex(nonZero);
+  if (i >= 0) return { standard: IMPL_SLOTS[i][0], implementation: slotAddr(vals[i]) };
+  const b = await c.getStorageAt({ address: a, slot: BEACON_SLOT }).catch(() => null);
+  if (nonZero(b)) {
+    const beacon = slotAddr(b);
+    const impl = await c.readContract({ address: beacon, abi: IMPL_ABI, functionName: 'implementation' }).catch(() => null);
+    return { standard: 'EIP-1967 beacon', beacon, implementation: impl ? getAddress(impl) : null };
+  }
+  return null;
+}
+
 export async function code(net, address) {
   const c = client(net), a = addr(address);
   const bytecode = await c.getCode({ address: a });
   const size = bytecode && bytecode !== '0x' ? (bytecode.length - 2) / 2 : 0;
   let proxy = null;
-  if (size) {
-    const vals = await Promise.all(IMPL_SLOTS.map(([, slot]) => c.getStorageAt({ address: a, slot }).catch(() => null)));
-    const i = vals.findIndex((v) => v && hexToBigInt(v) !== 0n);
-    if (i >= 0) proxy = { standard: IMPL_SLOTS[i][0], implementation: getAddress('0x' + vals[i].slice(-40)) };
-  }
+  if (size) proxy = await findProxy(c, a, bytecode);
   return {
     network: net.id, address: a, isContract: size > 0, bytecodeBytes: size,
     proxy,
@@ -279,7 +297,7 @@ export async function auditAdminPowers(net, address) {
   if (!info.isContract) throw new Error(`${info.address} is not a contract on ${net.name}.`);
   const c = client(net);
   const targets = [info.address];
-  if (info.proxy) targets.push(info.proxy.implementation);
+  if (info.proxy?.implementation) targets.push(info.proxy.implementation);
   const codes = await Promise.all(targets.map((a) => c.getCode({ address: a })));
   const hay = codes.join('').toLowerCase();
   const found = {};
