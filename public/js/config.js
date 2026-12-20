@@ -8,7 +8,7 @@ window.AVIO = {
   email: 'hello@avioprotocol.xyz',
   // token contract address; leave empty to show "coming soon"
   tokenCA: '',
-  tokenChain: 'Base'
+  tokenChain: 'Robinhood Chain'
 };
 // on a local preview, point at the local server instead
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.AVIO.endpoint = location.origin + '/mcp';

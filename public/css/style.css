@@ -193,3 +193,22 @@ code,pre{font-family:var(--mono)}
 .ch0{width:min(720px,calc(100vw - 2*var(--gut)))}
 .ch0 .h{font-size:clamp(40px,6.2vw,92px)}
 @media (max-width:900px){.ch{top:63%}}
+
+/* last chapter on phones: compact so it sits below the logo */
+@media (max-width:900px){
+  .ch5{top:71%}
+  .ch5 .k{margin-bottom:12px}
+  .ch5 .h{font-size:34px}
+  .ch5 p.t{margin-top:12px;font-size:14px}
+  .ch5 .cp{margin-top:10px}
+  .ch5 .cp>span{margin-bottom:4px}
+  .ch5 .cp button{padding:10px 12px}
+  .ch5 .ctas{margin-top:14px;gap:8px;flex-wrap:nowrap}
+  .ch5 .btn{padding:12px 13px;font-size:12px;gap:8px}
+}
+@media (max-width:900px) and (max-height:720px){
+  .ch5{top:73%}
+  .ch5 .k{display:none}
+  .ch5 .h{font-size:28px}
+  .ch5 p.t{font-size:13px}
+}

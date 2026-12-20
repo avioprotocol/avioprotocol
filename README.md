@@ -7,6 +7,7 @@
   <a href="https://x.com/avioprotocol"><img alt="X" src="https://img.shields.io/badge/X-@avioprotocol-000000?style=flat-square&logo=x"></a>
   <img alt="MCP" src="https://img.shields.io/badge/MCP-Streamable%20HTTP-a78bfa?style=flat-square">
   <img alt="Tools" src="https://img.shields.io/badge/tools-13%20read--only-8b5cf6?style=flat-square">
+  <img alt="Home network" src="https://img.shields.io/badge/home-Robinhood%20Chain-c4b5fd?style=flat-square">
   <img alt="Networks" src="https://img.shields.io/badge/networks-5-c4b5fd?style=flat-square">
   <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A520-5b21b6?style=flat-square&logo=node.js&logoColor=white">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ddd6fe?style=flat-square"></a>
@@ -22,7 +23,8 @@
 
 ---
 
-**Avio Protocol** gives any AI client a single endpoint to five blockchains — **Base, BNB Chain, Robinhood Chain, Ink and Solana**.
+**Avio Protocol** gives any AI client a single endpoint to the blockchain — built for **Robinhood Chain**, with **Base, BNB Chain, Ink and Solana** alongside.
+Robinhood Chain is the default network: if a request names no chain, Avio asks Robinhood Chain.
 Ask in plain words; your AI queries live chain state, dry-runs transactions before you sign, and checks what a token's
 owner can do. Avio holds **no keys**: every signature stays in your own wallet.
 
@@ -65,7 +67,7 @@ Claude apps, ChatGPT and others: [docs/connect-clients.md](docs/connect-clients.
 Then ask:
 
 > *What is the latest block on Robinhood Chain?*
-> *Can the owner of this token on Base mint more or freeze my balance?*
+> *Can the owner of this Robinhood Chain token mint more or freeze my balance?*
 > *Would sending 50 USDC from my wallet go through right now, and what would it cost?*
 
 ## See it work
@@ -78,7 +80,7 @@ Then ask:
 
 | Tool | What it does |
 |---|---|
-| `list_networks` | The five networks, with chain IDs, native currency and explorer |
+| `list_networks` | The five networks (Robinhood Chain first), with chain IDs, native currency and explorer |
 | `get_balance` | Native balance: ETH, BNB or SOL |
 | `get_token_balance` | ERC-20 or SPL token balance of a holder |
 | `get_token_info` | Name, symbol, supply, burned amount, owner — or Solana mint/freeze authority |
@@ -98,9 +100,9 @@ Full reference with parameters and **real mainnet output**: [docs/tools.md](docs
 
 | Network | id | Chain ID | Gas |
 |---|---|---|---|
+| **Robinhood Chain** (default) | `robinhood` | 4663 | ETH |
 | Base | `base` | 8453 | ETH |
 | BNB Chain | `bnb` | 56 | BNB |
-| Robinhood Chain | `robinhood` | 4663 | ETH |
 | Ink | `ink` | 57073 | ETH |
 | Solana | `solana` | — | SOL |
 

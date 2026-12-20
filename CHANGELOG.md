@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Robinhood Chain is now the home network: listed first everywhere and used by every tool when no network is given.
+- The $AVIO contract address field on the website now reads "Robinhood Chain".
+
 ## 0.1.0 — 2026-12-20
 
 First public release.

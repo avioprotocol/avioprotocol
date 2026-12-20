@@ -1,4 +1,4 @@
-// Read-only helpers for EVM networks (Base, BNB Chain, Robinhood Chain, Ink).
+// Read-only helpers for EVM networks (Robinhood Chain, Base, BNB Chain, Ink).
 // Nothing here can sign or send a transaction: there is no key anywhere in this server.
 import {
   createPublicClient, http, defineChain, isAddress, getAddress, formatUnits, parseUnits,

@@ -19,11 +19,16 @@ async function connect() {
 }
 
 test('serves exactly five networks with the expected chain IDs', () => {
-  assert.deepEqual(NETWORK_IDS, ['base', 'bnb', 'robinhood', 'ink', 'solana']);
+  assert.deepEqual(NETWORK_IDS, ['robinhood', 'base', 'bnb', 'ink', 'solana']);
   assert.equal(NETWORKS.base.chainId, 8453);
   assert.equal(NETWORKS.bnb.chainId, 56);
   assert.equal(NETWORKS.robinhood.chainId, 4663);
   assert.equal(NETWORKS.ink.chainId, 57073);
+});
+
+test('Robinhood Chain is the default network', () => {
+  assert.equal(getNetwork().id, 'robinhood');
+  assert.equal(getNetwork('').id, 'robinhood');
 });
 
 test('network names accept common aliases', () => {
@@ -61,7 +66,10 @@ test('lists all 13 tools, all marked read-only', async () => {
 test('list_networks works without touching the network', async () => {
   const c = await connect();
   const r = await c.callTool({ name: 'list_networks', arguments: {} });
-  assert.equal(JSON.parse(r.content[0].text).length, 5);
+  const nets = JSON.parse(r.content[0].text);
+  assert.equal(nets.length, 5);
+  assert.equal(nets[0].id, 'robinhood');
+  assert.equal(nets[0].default, true);
   await c.close();
 });
 

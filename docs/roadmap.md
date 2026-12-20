@@ -5,7 +5,8 @@
 - [x] Read the chain: balances, tokens, blocks, transactions, logs, bytecode, storage, contract calls
 - [x] Transaction simulation with revert reasons and fee estimates
 - [x] Admin-power check with proxy detection (EIP-1967, beacon, ZeppelinOS, EIP-1167)
-- [x] Five networks: Base, BNB Chain, Robinhood Chain, Ink, Solana
+- [x] Five networks, with Robinhood Chain as the default: Robinhood Chain, Base, BNB Chain, Ink, Solana
+- [ ] **$AVIO token launch on Robinhood Chain**
 - [x] Stateless deployment on Vercel
 - [x] Claude skill
 

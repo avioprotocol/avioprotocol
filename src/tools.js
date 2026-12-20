@@ -1,13 +1,15 @@
 // Registers every Avio tool on an MCP server. All tools are read-only.
 import { z } from 'zod';
-import { NETWORKS, NETWORK_IDS, EVM_IDS, getNetwork } from './networks.js';
+import { NETWORKS, NETWORK_IDS, EVM_IDS, DEFAULT_NETWORK, getNetwork } from './networks.js';
 import * as evm from './evm.js';
 import * as solana from './solana.js';
 
 const json = (v) => JSON.stringify(v, (_, x) => (typeof x === 'bigint' ? x.toString() : x), 2);
 
-const network = z.string().describe(`Network id: ${NETWORK_IDS.join(', ')}.`);
-const evmNetwork = z.string().describe(`EVM network id: ${EVM_IDS.join(', ')}.`);
+const network = z.string().optional()
+  .describe(`Network id: ${NETWORK_IDS.join(', ')}. Defaults to ${DEFAULT_NETWORK} (Robinhood Chain).`);
+const evmNetwork = z.string().optional()
+  .describe(`EVM network id: ${EVM_IDS.join(', ')}. Defaults to ${DEFAULT_NETWORK} (Robinhood Chain).`);
 const blockNum = z.union([z.number().int().nonnegative(), z.string()]);
 
 function pick(name, kinds = ['evm', 'solana']) {
@@ -30,13 +32,14 @@ export function registerTools(server) {
     });
 
   tool('list_networks', 'List networks',
-    'Lists the blockchains Avio Protocol can query, with chain IDs, native currency and explorer.',
+    'Lists the blockchains Avio Protocol can query, with chain IDs, native currency and explorer. Robinhood Chain is the default network.',
     {}, async () => Object.values(NETWORKS).map((n) => ({
       id: n.id, name: n.name, type: n.kind, chainId: n.chainId, currency: n.currency.symbol, explorer: n.explorer,
+      ...(n.id === DEFAULT_NETWORK ? { default: true } : {}),
     })));
 
   tool('get_balance', 'Native balance',
-    'Native coin balance of an address (ETH on Base, Robinhood Chain and Ink; BNB on BNB Chain; SOL on Solana).',
+    'Native coin balance of an address (ETH on Robinhood Chain, Base and Ink; BNB on BNB Chain; SOL on Solana).',
     { network, address: z.string().describe('Wallet or contract address (0x… for EVM, base58 for Solana).') },
     ({ network: n, address }) => { const net = pick(n); return (net.kind === 'evm' ? evm : solana).balance(net, address); });
 

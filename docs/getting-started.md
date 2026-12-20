@@ -1,6 +1,7 @@
 # Getting started
 
-Avio Protocol gives your AI a way to read five blockchains — **Base, BNB Chain, Robinhood Chain, Ink and Solana** — through one URL.
+Avio Protocol gives your AI a way to read the blockchain through one URL. It is built for **Robinhood Chain** — the default
+network — and also reaches **Base, BNB Chain, Ink and Solana**.
 There is no account, no API key and nothing to install.
 
 ## 1. Add the endpoint
@@ -24,7 +25,7 @@ Start a new chat and try:
 - *Which networks can you reach?*
 - *What is the latest block on Robinhood Chain?*
 - *How much USDC does `0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A` hold on Base?*
-- *Can the owner of this token mint more or freeze my balance? `0x8335…2913` on Base*
+- *Can the owner of this Robinhood Chain token mint more or freeze my balance?*
 - *Would sending 50 USDC from my wallet go through right now?*
 
 Your AI picks the right [tool](tools.md), Avio queries a live node, and the answer comes straight from the chain.
