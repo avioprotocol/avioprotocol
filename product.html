@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product — Avio Protocol</title>
+<meta name="description" content="How Avio Protocol turns plain-language questions into live blockchain queries.">
+<meta name="theme-color" content="#06090b">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="1" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap">
+<header class="hero rv">
+  <p class="k">Product</p>
+  <h1 class="h">One gateway.<br><span class="g">Every answer from the chain.</span></h1>
+  <p>Avio turns plain-language questions from your AI into live blockchain queries, and hands structured results straight back.</p>
+</header>
+
+<section class="sec rv" id="how">
+  <p class="k"><em>01</em> · How it works</p>
+  <h2>A question goes in. Chain data comes out.</h2>
+  <p>Avio is a small, stateless server that speaks MCP — the open standard AI apps use to call tools. It sits between your AI and public blockchain nodes.</p>
+  <div class="grid"><article class="card"><span class="tag">Step 1</span><h3>Connect</h3><p>Add one URL to your AI client as an MCP server. No account, no API key, nothing to install.</p></article><article class="card"><span class="tag">Step 2</span><h3>Ask</h3><p>Ask in plain words. Your AI picks the right tool and Avio queries a live node on the network you named.</p></article><article class="card"><span class="tag">Step 3</span><h3>Decide</h3><p>Answers come back as structured data your AI can explain. For anything that moves funds you get a dry-run first — the signature stays with you.</p></article></div>
+</section>
+
+<section class="sec rv" id="tools">
+  <p class="k"><em>02</em> · Tools</p>
+  <h2>16 tools. None of them can sign or send.</h2>
+  <p>Your AI chooses among these on its own. The example prompts show the kind of question each one answers.</p>
+  <table class="tbl"><thead><tr><th>Tool</th><th>What it does</th><th>Try asking</th></tr></thead><tbody><tr><td><code>list_networks</code></td><td>Lists every chain Avio can reach, with chain ID and native currency.</td><td>“Which networks can you reach?”</td></tr><tr><td><code>get_balance</code></td><td>Native balance of any address (ETH, POL, BNB, SOL…).</td><td>“How much ETH is in this wallet?”</td></tr><tr><td><code>get_token_balance</code></td><td>Token balance of a holder, with symbol and decimals.</td><td>“How much USDC does 0x9f…a21 hold on Base?”</td></tr><tr><td><code>get_token_info</code></td><td>Name, symbol, supply and owner of a token contract.</td><td>“What is the total supply of this token?”</td></tr><tr><td><code>get_block</code></td><td>Block header: number, hash, time, gas used, transaction count.</td><td>“What is the latest block on Arbitrum?”</td></tr><tr><td><code>get_transaction</code></td><td>A transaction and its receipt: status, fee, transfers, logs.</td><td>“Did this transaction succeed and what did it cost?”</td></tr><tr><td><code>get_logs</code></td><td>Event logs from a contract over a block range.</td><td>“Show the last Transfer events of this token.”</td></tr><tr><td><code>get_code</code></td><td>Whether an address is a contract, and its bytecode size.</td><td>“Is this address a wallet or a contract?”</td></tr><tr><td><code>read_storage</code></td><td>Reads a raw storage slot of a contract.</td><td>“What is in slot 0 of this contract?”</td></tr><tr><td><code>call_contract</code></td><td>Calls a read-only contract function with arguments.</td><td>“What does balanceOf return for my address?”</td></tr><tr><td><code>get_source</code></td><td>Verified source code and ABI from the block explorer.</td><td>“Explain what this contract does.”</td></tr><tr><td><code>audit_admin_powers</code></td><td>Flags mint, pause, blacklist, fee and upgrade functions.</td><td>“Can the owner freeze my tokens?”</td></tr><tr><td><code>estimate_gas</code></td><td>Gas estimate and fee at the current gas price.</td><td>“How much will this transfer cost?”</td></tr><tr><td><code>simulate_tx</code></td><td>Dry-runs a transaction on current state; returns success or revert reason.</td><td>“Would this swap go through right now?”</td></tr><tr><td><code>compile_contract</code></td><td>Compiles Solidity and returns bytecode and ABI.</td><td>“Compile this contract for me.”</td></tr><tr><td><code>prepare_deploy</code></td><td>Builds a deploy link you open and sign in your own wallet.</td><td>“Deploy a token called SKY with 1M supply.”</td></tr></tbody></table>
+</section>
+
+<section class="sec rv" id="networks">
+  <p class="k"><em>03</em> · Networks</p>
+  <h2>Many chains, one runway.</h2>
+  <p>Every network is reached through the same endpoint. Name the chain in your question, or let your AI ask which ones are available.</p>
+  <div class="grid"><article class="card"><span class="tag">EVM</span><h3>Base</h3><p>Chain ID 8453 · ETH</p></article><article class="card"><span class="tag">EVM</span><h3>Ethereum</h3><p>Chain ID 1 · ETH</p></article><article class="card"><span class="tag">EVM</span><h3>Arbitrum One</h3><p>Chain ID 42161 · ETH</p></article><article class="card"><span class="tag">EVM</span><h3>Optimism</h3><p>Chain ID 10 · ETH</p></article><article class="card"><span class="tag">EVM</span><h3>Polygon</h3><p>Chain ID 137 · POL</p></article><article class="card"><span class="tag">EVM</span><h3>BNB Chain</h3><p>Chain ID 56 · BNB</p></article><article class="card"><span class="tag">EVM</span><h3>Avalanche C-Chain</h3><p>Chain ID 43114 · AVAX</p></article><article class="card"><span class="tag">EVM</span><h3>Linea</h3><p>Chain ID 59144 · ETH</p></article><article class="card"><span class="tag">SVM</span><h3>Solana</h3><p>Mainnet · SOL</p></article></div>
+</section>
+
+<nav class="next rv"><a href="clients.html">→ Connect your AI</a><a href="index.html">← Back to home</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

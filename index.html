@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avio Protocol — Let your AI fly on-chain</title>
+<meta name="description" content="Avio Protocol is one MCP endpoint between any AI client and the blockchain. Read live chain state, simulate before you sign, and keep every key in your own wallet.">
+<meta name="theme-color" content="#06090b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avio Protocol">
+<meta property="og:title" content="Avio Protocol — Let your AI fly on-chain">
+<meta property="og:description" content="One MCP endpoint between any AI client and the blockchain. Read, simulate, deploy — you sign every transaction.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+
+<canvas id="scene" data-shape="0" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+
+<header id="nav"></header>
+
+<aside class="rail" id="rail" aria-label="Chapters">
+  <div class="cnt"><b id="rnum">00</b> / 05</div>
+</aside>
+
+<!-- tall scroll track: chapters stay fixed and cross-fade while the scene morphs -->
+<main id="story" class="story">
+  <section class="ch ch0" data-name="Intro">
+    <p class="k"><em>00</em> · Avio Protocol</p>
+    <h1 class="h">Let your AI<br><span class="g">fly on-chain.</span></h1>
+    <p class="t">One MCP endpoint between any AI client and every chain. Ask in plain words, get answers straight from the network.</p>
+    <div class="ask">
+      <div class="pr"><span id="prompt" data-prompts='["What is the ETH balance of vitalik.eth?","Did my last swap on Base succeed?","Simulate sending 50 USDC to 0x9f…a21","Deploy a token called SKY with 1M supply","Which chains can you reach right now?"]'></span></div>
+      <a href="clients.html">Connect</a>
+    </div>
+  </section>
+
+  <section class="ch" data-name="Read">
+    <p class="k"><em>01</em> · Read</p>
+    <h2 class="h">The chain answers,<br><span class="g">not a guess.</span></h2>
+    <p class="t">Balances, tokens, blocks, transactions, event logs, storage and contract calls — fetched live from a node the moment your AI asks.</p>
+    <div class="chips"><span>get_balance</span><span>get_transaction</span><span>get_logs</span><span>call_contract</span><span>read_storage</span></div>
+  </section>
+
+  <section class="ch" data-name="Connect">
+    <p class="k"><em>02</em> · Connect</p>
+    <h2 class="h">Plug in once.<br><span class="g">Ask from anywhere.</span></h2>
+    <p class="t">Avio speaks MCP, the open tool standard used by Claude, ChatGPT, Cursor, VS Code and Zed. Add one URL as a custom MCP server — no account, no API key.</p>
+    <div class="chips"><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>VS Code</span><span>Zed</span></div>
+  </section>
+
+  <section class="ch" data-name="Control">
+    <p class="k"><em>03</em> · Control</p>
+    <h2 class="h">Preview first.<br><span class="g">Sign it yourself.</span></h2>
+    <p class="t">Every transaction is dry-run on current state: will it succeed, why would it revert, what will it cost. Avio holds no keys — the signature always happens in your own wallet.</p>
+  </section>
+
+  <section class="ch" data-name="Build">
+    <p class="k"><em>04</em> · Build</p>
+    <h2 class="h">From a sentence<br><span class="g">to a live contract.</span></h2>
+    <p class="t">Describe a token or paste your own Solidity. Avio compiles it, estimates the fee and hands you a deploy link to review and sign.</p>
+  </section>
+
+  <section class="ch ch5" data-name="Live">
+    <p class="k"><em>05</em> · Live</p>
+    <h2 class="h">Many chains,<br><span class="g">one runway.</span></h2>
+    <p class="t">Base, Ethereum, Arbitrum, Optimism, Polygon, BNB Chain, Solana and more — all behind the same endpoint.</p>
+    <div data-cp="endpoint"></div>
+    <div data-cp="token"></div>
+    <div class="ctas">
+      <a class="btn p" href="clients.html"><small>01</small>Connect your AI</a>
+      <a class="btn g fr" href="product.html#tools"><small>02</small>See the tools</a>
+    </div>
+  </section>
+</main>
+
+<a class="cue" id="cue" href="#" data-go="1">Scroll to take off</a>
+
+<footer id="foot"></footer>
+
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

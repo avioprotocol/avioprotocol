@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Security — Avio Protocol</title>
+<meta name="description" content="Avio Protocol never holds keys. Simulate first, sign in your own wallet.">
+<meta name="theme-color" content="#06090b">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="3" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap">
+<header class="hero rv">
+  <p class="k">Security</p>
+  <h1 class="h">Preview first.<br><span class="g">Sign it yourself.</span></h1>
+  <p>Avio reads the chain, previews transactions and prepares deployments. It never holds keys, and nothing is sent unless you sign it in your own wallet.</p>
+</header>
+
+<section class="sec rv" id="keys">
+  <p class="k"><em>01</em> · Zero custody</p>
+  <h2>The server cannot sign or send.</h2>
+  <p>The safest way to protect a key is never to hold it. Avio is built so it cannot move funds, even if it wanted to.</p>
+  <div class="grid"><article class="card"><span class="tag">By design</span><h3>No wallet on the server</h3><p>No private key, no seed phrase, no signing code. It never asks for yours.</p></article><article class="card"><span class="tag">By design</span><h3>Tools that cannot send</h3><p>Tools read the chain, compile code and estimate fees. None of them submits a transaction.</p></article><article class="card"><span class="tag">By design</span><h3>You sign in your wallet</h3><p>Deployments open a preview page. Your browser wallet signs and sends; the transaction never passes through our server.</p></article></div>
+</section>
+
+<section class="sec rv" id="simulate">
+  <p class="k"><em>02</em> · Simulation</p>
+  <h2>What a dry-run tells you.</h2>
+  <p>Before you sign anything, your AI can run the transaction against the chain as it is right now.</p>
+  <div class="grid"><article class="card"><span class="tag">You learn</span><h3>Will it go through?</h3><p>Success, or the exact revert reason — an insufficient balance, a blocked address, a slippage limit.</p></article><article class="card"><span class="tag">You learn</span><h3>What will it cost?</h3><p>A gas estimate and the fee at the current gas price, in the native currency.</p></article><article class="card"><span class="tag am">Keep in mind</span><h3>A snapshot, not a promise</h3><p>The chain keeps moving. Check the details in your wallet before you sign.</p></article></div>
+</section>
+
+<section class="sec rv" id="data">
+  <p class="k"><em>03</em> · Your data</p>
+  <h2>What is stored: nothing.</h2>
+  <p>No sign-up, no sessions, no database.</p>
+  <div class="grid"><article class="card"><span class="tag">Stateless</span><h3>No accounts</h3><p>Each request is answered and forgotten.</p></article><article class="card"><span class="tag">Transparent</span><h3>Where requests go</h3><p>Your question becomes a standard RPC call to a public node for the network you named.</p></article><article class="card"><span class="tag">Minimal</span><h3>Logs</h3><p>Only aggregate error rates are kept to keep the service healthy — never addresses or prompts.</p></article></div>
+</section>
+
+<section class="sec rv" id="limits">
+  <p class="k"><em>04</em> · Known limits</p>
+  <h2>Read this before relying on it.</h2>
+  <p>Avio is a tool, not financial advice. AI models can misread data or pick the wrong tool.</p>
+  <div class="grid"><article class="card"><span class="tag am">Note</span><h3>AI can be wrong</h3><p>Always confirm amounts and addresses in your wallet before signing.</p></article><article class="card"><span class="tag am">Note</span><h3>Public nodes</h3><p>Rate limits or a stuck node can delay or fail a request. Check the status of the chain if in doubt.</p></article><article class="card"><span class="tag am">Note</span><h3>Audit flags are hints</h3><p>The admin-power check spots common patterns, not every risk. It is not an audit.</p></article></div>
+</section>
+
+<nav class="next rv"><a href="build.html">→ What is live today</a><a href="index.html">← Back to home</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

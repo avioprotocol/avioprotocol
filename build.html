@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build — Avio Protocol</title>
+<meta name="description" content="What Avio Protocol ships today, the roadmap, and how to call the endpoint from code.">
+<meta name="theme-color" content="#06090b">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="4" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap">
+<header class="hero rv">
+  <p class="k">Build</p>
+  <h1 class="h">Live today.<br><span class="g">More on the way.</span></h1>
+  <p>A clear line between what works now and what is still being built — plus how to call the gateway from your own code.</p>
+</header>
+
+<section class="sec rv" id="status">
+  <p class="k"><em>01</em> · Status</p>
+  <h2>What is live today.</h2>
+  <p>Only shipped features are listed here.</p>
+  <div class="grid"><article class="card"><span class="tag">Live</span><h3>Read the chain</h3><p>Balances, tokens, blocks, transactions, logs, bytecode, storage and contract calls.</p></article><article class="card"><span class="tag">Live</span><h3>Simulate transactions</h3><p>Dry-run any transaction and see whether it succeeds and what it costs.</p></article><article class="card"><span class="tag">Live</span><h3>Deploy contracts</h3><p>Compile a token or your own Solidity, review the fee and sign in your own wallet.</p></article><article class="card"><span class="tag">Live</span><h3>Multi-chain</h3><p>Base, Ethereum, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea and Solana.</p></article></div>
+</section>
+
+<section class="sec rv" id="roadmap">
+  <p class="k"><em>02</em> · Roadmap</p>
+  <h2>What comes next.</h2>
+  <p>These are planned, not shipped. They move to Status only once they work.</p>
+  <div class="grid"><article class="card"><span class="tag am">Planned</span><h3>Agent wallets with limits</h3><p>Session keys with spend caps, allow-listed contracts and an expiry for autonomous agents.</p></article><article class="card"><span class="tag am">Planned</span><h3>Verify after deploy</h3><p>Publish the source of a freshly deployed contract so explorers show it verified.</p></article><article class="card"><span class="tag am">Planned</span><h3>More templates</h3><p>NFT collections, vesting and multisig templates alongside the token template.</p></article><article class="card"><span class="tag am">Planned</span><h3>$AVIO utility</h3><p>Priority rate limits and premium tools for holders.</p></article></div>
+</section>
+
+<section class="sec rv" id="developers">
+  <p class="k"><em>03</em> · Developers</p>
+  <h2>Call the endpoint directly.</h2>
+  <p>The endpoint is plain JSON-RPC over HTTP (MCP Streamable HTTP, stateless). Use it from any language without an MCP library.</p>
+  <div class="code"><div class="bar"><span>List the tools</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -H &#x27;Accept: application/json, text/event-stream&#x27; \
+  -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/list&quot;}&#x27;</pre></div><div class="code"><div class="bar"><span>Call a tool</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -H &#x27;Accept: application/json, text/event-stream&#x27; \
+  -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;tools/call&quot;,
+       &quot;params&quot;:{&quot;name&quot;:&quot;get_block&quot;,&quot;arguments&quot;:{&quot;network&quot;:&quot;base&quot;}}}&#x27;</pre></div>
+</section>
+
+<nav class="next rv"><a href="clients.html">→ Connect your AI</a><a href="index.html">← Back to home</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

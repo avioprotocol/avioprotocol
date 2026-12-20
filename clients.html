@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connect — Avio Protocol</title>
+<meta name="description" content="Connect Claude, ChatGPT, Cursor or VS Code to Avio Protocol in about a minute.">
+<meta name="theme-color" content="#06090b">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="2" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap">
+<header class="hero rv">
+  <p class="k">Connect</p>
+  <h1 class="h">Plug in once.<br><span class="g">Ask from anywhere.</span></h1>
+  <p>Setup takes about a minute in each app. Pick the client you use and follow its steps.</p>
+</header>
+
+<section class="sec rv" id="endpoint">
+  <p class="k"><em>00</em> · The endpoint</p>
+  <h2>One URL for every client.</h2>
+  <p>Everything below comes down to pasting this address into your AI app. No key to request and nothing to sign up for.</p>
+  <div data-cp="endpoint"></div>
+</section>
+
+<section class="sec rv" id="claude">
+  <p class="k"><em>01</em> · Claude</p>
+  <h2>Claude apps and Claude Code.</h2>
+  <p>Use a custom connector in the Claude apps, or one terminal command in Claude Code.</p>
+  <div class="grid"><article class="card"><span class="tag">Web &amp; desktop</span><h3>Add a custom connector</h3><ol class="steps"><li>Open <b>Settings → Connectors</b>.</li><li>Choose <b>Add custom connector</b>.</li><li>Name it <b>Avio Protocol</b> and paste the endpoint URL.</li><li>Enable the connector in a chat.</li></ol></article><article class="card"><span class="tag">Claude Code</span><h3>One command</h3><p>Run this in your terminal, then ask Claude Code a chain question.</p><div class="code"><div class="bar"><span>terminal</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>claude mcp add --transport http avio {{ENDPOINT}}</pre></div></article></div>
+</section>
+
+<section class="sec rv" id="editors">
+  <p class="k"><em>02</em> · Editors</p>
+  <h2>Cursor and VS Code.</h2>
+  <p>Both read a small JSON file. Create it if it does not exist, then reload the editor.</p>
+  <div class="grid"><article class="card"><span class="tag">Cursor</span><h3>.cursor/mcp.json</h3><div class="code"><div class="bar"><span>json</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>{
+  &quot;mcpServers&quot;: {
+    &quot;avio&quot;: {
+      &quot;url&quot;: &quot;{{ENDPOINT}}&quot;
+    }
+  }
+}</pre></div></article><article class="card"><span class="tag">VS Code</span><h3>.vscode/mcp.json</h3><div class="code"><div class="bar"><span>json</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>{
+  &quot;servers&quot;: {
+    &quot;avio&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;{{ENDPOINT}}&quot;
+    }
+  }
+}</pre></div></article></div>
+</section>
+
+<section class="sec rv" id="others">
+  <p class="k"><em>03</em> · ChatGPT &amp; others</p>
+  <h2>Any client that speaks MCP.</h2>
+  <p>If your app lets you add a remote MCP server over HTTP, paste the endpoint and you are done.</p>
+  <div class="grid"><article class="card"><span class="tag">ChatGPT</span><h3>Custom connector</h3><p>Turn on developer mode in settings, create a connector and paste the endpoint URL.</p></article><article class="card"><span class="tag">Zed</span><h3>context_servers</h3><p>Add an entry with the endpoint URL to the context_servers section of your settings.</p></article><article class="card"><span class="tag">Anything else</span><h3>Streamable HTTP</h3><p>Avio is MCP over plain JSON-RPC/HTTP, stateless. Any compliant client works.</p></article></div>
+</section>
+
+<section class="sec rv" id="prompts">
+  <p class="k"><em>04</em> · First prompts</p>
+  <h2>Things to try once connected.</h2>
+  <p>Paste one of these into a fresh chat to check that everything works.</p>
+  <div class="grid"><article class="card"><span class="tag">Read</span><h3>Which networks can you reach?</h3><p>A quick test that the connector is live.</p></article><article class="card"><span class="tag">Read</span><h3>What is the latest block on Base?</h3><p>Fetched live from a node, not from memory.</p></article><article class="card"><span class="tag">Control</span><h3>Simulate sending 10 USDC to 0x…</h3><p>See success, revert reason and fee before signing.</p></article><article class="card"><span class="tag">Build</span><h3>Deploy a token called SKY with 1M supply</h3><p>You get the source, fee and a link to sign.</p></article></div>
+</section>
+
+<nav class="next rv"><a href="security.html">→ How it stays safe</a><a href="index.html">← Back to home</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
