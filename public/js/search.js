@@ -139,15 +139,21 @@
   }
 
   function walletEvm(el, addr, nets) {
-    var s = step(el, 'Reading native balances…');
-    return Promise.all(nets.map(function (n) { return call('get_balance', { network: n, address: addr }); })).then(function (recs) {
+    var s = step(el, 'Reading native balances' + (cfg.tokenCA && nets.indexOf('robinhood') >= 0 ? ' and the $AVIO balance' : '') + '…');
+    var jobs = nets.map(function (n) { return call('get_balance', { network: n, address: addr }); });
+    // $AVIO lives on Robinhood Chain: show the holder's balance of it too
+    var withAvio = cfg.tokenCA && nets.indexOf('robinhood') >= 0;
+    if (withAvio) jobs.push(call('get_token_balance', { network: 'robinhood', token: cfg.tokenCA, holder: addr }));
+    return Promise.all(jobs).then(function (recs) {
       addCalls(el, recs); done(s);
-      var body = recs.map(function (r) {
+      var avio = withAvio ? recs.pop() : null;
+      var body = avio ? row('$AVIO · Robinhood Chain', avio.ok ? num(avio.data.balance) + ' AVIO' : '<span class="e">' + esc(avio.error) + '</span>') : '';
+      body += recs.map(function (r) {
         return r.ok ? row(NAME[r.args.network], num(r.data.balance) + ' ' + esc(r.data.symbol)) : row(NAME[r.args.network], '<span class="e">' + esc(r.error) + '</span>');
       }).join('');
       body += row('Address', '<code>' + esc(addr) + '</code>');
       body += '<p class="disc">Token balances need the token address: paste a token contract to read its details.</p>';
-      el.querySelector('.out').insertAdjacentHTML('beforeend', card('Wallet', 'Native balances', body));
+      el.querySelector('.out').insertAdjacentHTML('beforeend', card('Wallet', 'Balances', body));
     });
   }
 

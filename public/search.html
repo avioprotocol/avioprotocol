@@ -43,16 +43,15 @@
       <option value="ink">Ink</option>
       <option value="solana">Solana</option>
     </select>
-    <input id="agq" type="text" spellcheck="false" placeholder="Contract, wallet or transaction hash (0x…)" aria-label="Contract address, wallet or transaction hash">
+    <input id="agq" type="text" spellcheck="false" placeholder="Robinhood Chain contract, wallet or tx hash (0x…)" aria-label="Contract address, wallet or transaction hash">
     <button type="submit">→ Look up</button>
   </form>
   <div class="try" id="try">
     <span>Try</span>
     <button type="button" data-q="0x7EABA7B21691b590153501C838f73eD5cCa675aa" data-n="robinhood">$AVIO</button>
-    <button type="button" data-q="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" data-n="base">USDC on Base</button>
-    <button type="button" data-q="0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A" data-n="base">A wallet</button>
-    <button type="button" data-q="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM" data-n="solana">A Solana wallet</button>
-    <button type="button" data-q="0x8bc391c4baf8844746e8a842d4a014a236179f5868bf168cb7d9fa593ff076a9" data-n="base">A Base transaction</button>
+    <button type="button" data-q="0xe4be0fc6d5d929091953c03e8640451782162840f9ce7efb1390e3f2899b8173" data-n="robinhood">$AVIO burn tx</button>
+    <button type="button" data-q="0x000000000000000000000000000000000000dEaD" data-n="robinhood">Burn address</button>
+    <button type="button" data-q="0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73" data-n="robinhood">WETH on Robinhood Chain</button>
   </div>
   <p class="hint" id="hint">Paste a contract address, wallet or transaction hash — or try one of the examples.</p>
   <div id="log" class="log" aria-live="polite"></div>
