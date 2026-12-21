@@ -6,12 +6,18 @@ const SIG = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PQnRmV8BNZrhVpj'];
 
 let rpcId = 0;
-async function rpc(net, method, params = []) {
+async function rpc(net, method, params = [], retried = false) {
   const res = await fetch(net.rpc, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method, params }),
     signal: AbortSignal.timeout(15_000),
   });
+  // public nodes rate-limit bursts: wait a moment and try once more
+  if (res.status === 429 && !retried) {
+    await new Promise((r) => setTimeout(r, 800));
+    return rpc(net, method, params, true);
+  }
+  if (res.status === 429) throw new Error(`Solana RPC ${method}: the public node is rate-limiting requests. Try again in a few seconds, or set RPC_SOLANA to a provider URL.`);
   if (!res.ok) throw new Error(`Solana RPC ${method} failed: HTTP ${res.status}`);
   const j = await res.json();
   if (j.error) throw new Error(`Solana RPC ${method}: ${j.error.message}`);
@@ -69,8 +75,17 @@ export async function tokenInfo(net, mint) {
 }
 
 export async function block(net, slot) {
-  const s = slot == null || slot === 'latest' ? await rpc(net, 'getSlot', [{ commitment: 'confirmed' }]) : Number(slot);
-  const b = await rpc(net, 'getBlock', [s, { transactionDetails: 'none', rewards: false, maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+  const latest = slot == null || slot === 'latest';
+  let s = latest ? await rpc(net, 'getSlot', [{ commitment: 'confirmed' }]) : Number(slot);
+  const opts = { transactionDetails: 'none', rewards: false, maxSupportedTransactionVersion: 0, commitment: 'confirmed' };
+  let b;
+  // the newest slot may not be served yet, and some slots are skipped: for "latest", step back a few slots
+  for (let tries = 0; ; tries++) {
+    try { b = await rpc(net, 'getBlock', [s, opts]); break; } catch (e) {
+      if (latest && tries < 8 && /not yet available|skipped|not available/i.test(e.message)) { s -= 1; continue; }
+      throw e;
+    }
+  }
   const t = b.blockTime;
   return {
     network: net.id, slot: String(s), blockHeight: b.blockHeight, hash: b.blockhash,
