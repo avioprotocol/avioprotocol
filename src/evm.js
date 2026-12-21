@@ -347,16 +347,18 @@ const pct = (part, whole) => (whole > 0n ? Number((part * 1000000n) / whole) / 1
 // summary that every source shares: top holders with flags, concentration figures
 async function summarize(net, c, t, meta, rows, holderCount, source, complete, note, limit) {
   rows.sort((a, b) => (b.raw > a.raw ? 1 : b.raw < a.raw ? -1 : 0));
-  const top = rows.slice(0, limit);
-  const codes = await Promise.all(top.map((r) => (r.isContract != null ? r.isContract
+  // flag contracts among the top 20 whatever the limit, so wallet figures do not depend on it
+  const checked = rows.slice(0, Math.max(limit, 20));
+  const codes = await Promise.all(checked.map((r) => (r.isContract != null ? r.isContract
     : c.getCode({ address: r.address }).then((x) => !!x && x !== '0x').catch(() => null))));
+  const top = rows.slice(0, limit);
   const supply = meta.totalSupply;
   const out = top.map((r, i) => ({
     rank: i + 1, address: getAddress(r.address), balance: formatUnits(r.raw, meta.decimals),
     percent: pct(r.raw, supply), isBurn: BURN.has(r.address.toLowerCase()), isContract: codes[i],
     ...(r.label ? { label: r.label } : {}),
   }));
-  const wallets = rows.filter((r, i) => !BURN.has(r.address.toLowerCase()) && !(i < limit && codes[i]));
+  const wallets = rows.filter((r, i) => !BURN.has(r.address.toLowerCase()) && !(i < checked.length && codes[i]));
   const top10 = rows.filter((r) => !BURN.has(r.address.toLowerCase())).slice(0, 10).reduce((s, r) => s + r.raw, 0n);
   return {
     network: net.id, token: t, symbol: meta.symbol, decimals: meta.decimals,
