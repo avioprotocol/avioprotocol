@@ -89,7 +89,8 @@
     shown = val || 'Coming soon';
     el.className = 'cp';
     el.innerHTML = '<span>' + esc(label) + '</span><button type="button"' + (val ? ' data-copy="' + esc(val) + '"' : ' disabled') +
-      ' aria-label="Copy ' + esc(label) + '"><code>' + esc(shown) + '</code><i>' + (val ? 'Copy' : '—') + '</i></button>';
+      ' aria-label="Copy ' + esc(label) + '"><code>' + esc(shown) + '</code><i>' + (val ? 'Copy' : '—') + '</i></button>' +
+      (kind === 'token' && cfg.tokenExplorer ? '<a class="cpx" href="' + esc(cfg.tokenExplorer) + '" target="_blank" rel="noopener">View on Blockscout ↗</a>' : '');
   });
   // put the configured endpoint into code samples
   [].forEach.call(document.querySelectorAll('pre, [data-copy]'), function (el) {

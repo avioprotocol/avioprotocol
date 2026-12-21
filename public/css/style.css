@@ -215,3 +215,7 @@ code,pre{font-family:var(--mono)}
   .ch5 .h{font-size:28px}
   .ch5 p.t{font-size:13px}
 }
+.cp .cpx{display:inline-block;margin-top:6px;font:400 11px var(--mono);letter-spacing:.04em;color:var(--mute);transition:color .3s}
+.cp .cpx:hover{color:var(--acc)}
+@media (max-width:440px){.cp code{font-size:10.5px;letter-spacing:-.01em}.cp button{padding:12px 12px}}
+@media (max-width:380px){.cp code{font-size:10px}.cp button{padding:11px 10px;gap:8px}}
