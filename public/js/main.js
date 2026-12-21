@@ -6,6 +6,10 @@
   var here = location.pathname.split('/').pop() || 'index.html';
 
   var MENU = [
+    { t: 'Search', h: 'search.html', d: 'Look up any token, wallet or transaction on five chains, live through the MCP endpoint.', l: [
+      ['search.html', 'Search a token', 'Supply, owner, admin powers, risks'],
+      ['search.html#wallet', 'Inspect a wallet', 'Balances across five chains'],
+      ['search.html#tx', 'Look up a transaction', 'Status, fee and token transfers']] },
     { t: 'Product', h: 'product.html', d: 'What the gateway does and what your AI can ask it.', l: [
       ['product.html#how', 'How it works', 'From a question to live chain data'],
       ['product.html#tools', 'Tools', 'Every tool, with example prompts'],

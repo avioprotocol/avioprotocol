@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Search — Avio Protocol</title>
+<meta name="description" content="Paste a contract address, wallet or transaction hash. The Avio search agent runs read-only MCP tools on Robinhood Chain, Base, BNB Chain, Ink and Solana and reports what is on-chain.">
+<meta name="theme-color" content="#050407">
+<link rel="canonical" href="https://www.avioprotocol.xyz/search">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avio Protocol">
+<meta property="og:title" content="Search — Avio Protocol">
+<meta property="og:description" content="Paste a contract address and get a live on-chain token report: supply, owner, proxy and admin powers.">
+<meta property="og:url" content="https://www.avioprotocol.xyz/search">
+<meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="3" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap agent">
+<header class="hero rv">
+  <p class="k">Search · MCP</p>
+  <h1 class="h">Search the chain.<br><span class="g">Paste it. Avio reads it.</span></h1>
+  <p>Drop in a contract address, wallet or transaction hash. The agent finds the network, runs Avio's read-only MCP tools and reports what is on-chain — live, nothing stored.</p>
+</header>
+
+<section class="ag rv">
+  <form id="agf" class="agf" autocomplete="off">
+    <select id="agn" aria-label="Network">
+      <option value="">Auto-detect</option>
+      <option value="robinhood">Robinhood Chain</option>
+      <option value="base">Base</option>
+      <option value="bnb">BNB Chain</option>
+      <option value="ink">Ink</option>
+      <option value="solana">Solana</option>
+    </select>
+    <input id="agq" type="text" spellcheck="false" placeholder="Contract, wallet or transaction hash (0x…)" aria-label="Contract address, wallet or transaction hash">
+    <button type="submit">→ Look up</button>
+  </form>
+  <div class="try" id="try">
+    <span>Try</span>
+    <button type="button" data-q="0x7EABA7B21691b590153501C838f73eD5cCa675aa" data-n="robinhood">$AVIO</button>
+    <button type="button" data-q="0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" data-n="base">USDC on Base</button>
+    <button type="button" data-q="0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A" data-n="base">A wallet</button>
+    <button type="button" data-q="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM" data-n="solana">A Solana wallet</button>
+    <button type="button" data-q="0x8bc391c4baf8844746e8a842d4a014a236179f5868bf168cb7d9fa593ff076a9" data-n="base">A Base transaction</button>
+  </div>
+  <p class="hint" id="hint">Paste a contract address, wallet or transaction hash — or try one of the examples.</p>
+  <div id="log" class="log" aria-live="polite"></div>
+</section>
+
+<section class="sec rv" id="how">
+  <p class="k"><em>·</em> How search works</p>
+  <h2>The same tools your AI uses.</h2>
+  <p>The agent calls the public endpoint <code>www.avioprotocol.xyz/mcp</code> from your browser. Every result below a report shows which tool ran and the raw JSON it returned. It follows fixed rules — it does not guess, and it never signs or sends anything.</p>
+  <div class="grid">
+    <article class="card"><span class="tag">Contract</span><h3>Token report</h3><p><code>inspect_address</code>, <code>get_token_info</code> and <code>audit_admin_powers</code>: supply, burned, owner, proxy and admin powers.</p></article>
+    <article class="card" id="wallet"><span class="tag">Wallet</span><h3>Balances</h3><p><code>get_balance</code> on every network the address could live on, so you see where it holds funds.</p></article>
+    <article class="card" id="tx"><span class="tag">Transaction</span><h3>What happened</h3><p><code>get_transaction</code>: status, fee and the token transfers inside it.</p></article>
+    <article class="card"><span class="tag am">Keep in mind</span><h3>Not an audit</h3><p>The admin-power check spots common functions by their selectors. It can miss renamed ones. Always do your own research.</p></article>
+  </div>
+</section>
+
+<nav class="next rv"><a href="clients.html">→ Connect your own AI</a><a href="index.html">← Back to home</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+<script src="js/search.js"></script>
+</body>
+</html>

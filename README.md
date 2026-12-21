@@ -39,6 +39,7 @@ No account. No API key. Nothing to install.
 - **Know a token before you buy** — mint, pause, blacklist, fee, limit and upgrade powers, following proxies to the real code.
 - **Works with your AI** — Claude, Claude Code, ChatGPT, Cursor, VS Code, Zed: anything that speaks MCP.
 - **Zero custody** — no wallet on the server, no tool can send, nothing is stored.
+- **Search page** — paste any contract, wallet or tx hash at [avioprotocol.xyz/search](https://www.avioprotocol.xyz/search) for a live report.
 
 ## Quick start
 
