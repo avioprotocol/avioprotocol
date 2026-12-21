@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `get_token_holders` tool: holder count and top holders, counted from the chain itself (explorer API on Ink).
+- Search page: paste a contract, wallet or tx hash for a live report with an Avio Score and holders.
+- Official $AVIO contract address on Robinhood Chain.
+
 ## 0.1.0 — 2026-12-20
 
 First public release.

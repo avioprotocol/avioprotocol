@@ -113,16 +113,73 @@
       });
   }
 
+  /* ---------- Avio Score: fixed, transparent rules; every deduction is listed ---------- */
+  function score(kind, audit, sol, h) {
+    var pts = 100, why = [];
+    function minus(n, text) { pts -= n; why.push([-n, text]); }
+    if (kind === 'evm') {
+      var p = (audit && audit.functionsFound) || {};
+      if (p.mint) minus(25, 'Owner can mint new tokens');
+      if (p.blacklist) minus(15, 'Wallets can be blacklisted');
+      if (p.pause) minus(10, 'Transfers can be paused');
+      if (p.fees) minus(10, 'Fees can be changed');
+      if (p.limits) minus(10, 'Trading or wallet limits can be changed');
+      if (p.upgrade || (audit && audit.proxy)) minus(15, 'Contract is upgradeable');
+      if (audit && audit.owner && !audit.ownerRenounced) minus(5, 'Has an active owner');
+    } else if (sol) {
+      if (sol.canMintMore) minus(25, 'Mint authority can create more tokens');
+      if (sol.canFreezeAccounts) minus(20, 'Freeze authority can freeze accounts');
+    }
+    if (h) {
+      var lw = h.largestWalletPercent || 0, tw = h.top10WalletsPercent || 0;
+      if (lw > 20) minus(20, 'Largest wallet holds ' + lw.toFixed(1) + '% of supply');
+      else if (lw > 10) minus(10, 'Largest wallet holds ' + lw.toFixed(1) + '% of supply');
+      else if (lw > 5) minus(5, 'Largest wallet holds ' + lw.toFixed(1) + '% of supply');
+      if (tw > 60) minus(15, 'Top 10 wallets hold ' + tw.toFixed(1) + '%');
+      else if (tw > 40) minus(8, 'Top 10 wallets hold ' + tw.toFixed(1) + '%');
+      if (h.holderCount != null) {
+        if (h.holderCount < 50) minus(10, 'Only ' + h.holderCount + ' holders');
+        else if (h.holderCount < 200) minus(5, h.holderCount + ' holders — still early');
+      }
+    }
+    pts = Math.max(0, Math.min(100, pts));
+    return { pts: pts, why: why, grade: pts >= 80 ? ['g', 'Few risk signals'] : pts >= 50 ? ['w', 'Some risk signals'] : ['e', 'Many risk signals'] };
+  }
+  function scoreHtml(sc, holdersIncluded) {
+    return '<div class="score ' + sc.grade[0] + '"><div class="sn"><b>' + sc.pts + '</b><span>/100</span></div>' +
+      '<div class="sd"><small>Avio Score</small><strong>' + sc.grade[1] + '</strong><div class="sb"><i style="width:' + sc.pts + '%"></i></div>' +
+      (sc.why.length ? '<ul>' + sc.why.map(function (w) { return '<li><em>' + w[0] + '</em>' + esc(w[1]) + '</li>'; }).join('') + '</ul>' : '<ul><li><em>0</em>No deductions</li></ul>') +
+      '<p>Rule-based from on-chain data' + (holdersIncluded ? '' : ' — holder data unavailable, not included') + '. Not financial advice.</p></div></div>';
+  }
+  function holdersHtml(h, explorerBase) {
+    if (!h) return '';
+    var rows = h.topHolders.map(function (x) {
+      var tag = x.isBurn ? '<span class="tg b">burn</span>' : x.isContract ? '<span class="tg c">contract</span>' : '';
+      var a = x.address ? (explorerBase ? '<a href="' + esc(explorerBase + x.address) + '" target="_blank" rel="noopener">' + esc(short(x.address)) + '</a>' : '<small>' + esc(short(x.address)) + '</small>') : '<small>' + esc(short(x.tokenAccount)) + '</small>';
+      return '<div class="hr"><span class="hn">' + x.rank + '</span><span class="ha">' + a + (x.label ? ' <small>' + esc(x.label) + '</small>' : '') + tag + '</span>' +
+        '<span class="hp"><i style="width:' + Math.min(100, x.percent || 0) + '%"></i><b>' + (x.percent != null ? x.percent.toFixed(2) + '%' : '—') + '</b></span></div>';
+    }).join('');
+    return '<div class="hold"><div class="hh"><span>Holders</span>' +
+      '<div class="hs"><div><b>' + (h.holderCount != null ? num(h.holderCount) : '—') + '</b><small>holders</small></div>' +
+      '<div><b>' + (h.largestWalletPercent != null ? h.largestWalletPercent.toFixed(2) + '%' : '—') + '</b><small>largest wallet</small></div>' +
+      '<div><b>' + (h.top10WalletsPercent != null ? h.top10WalletsPercent.toFixed(2) + '%' : '—') + '</b><small>top 10 wallets</small></div>' +
+      (h.burnedPercent != null ? '<div><b>' + h.burnedPercent.toFixed(2) + '%</b><small>burned</small></div>' : '') + '</div></div>' +
+      '<div class="ht">' + rows + '</div><p class="disc">Source: ' + esc(h.source) + '. Wallet figures exclude burn addresses and contracts (pools, vaults).' +
+      (h.note ? ' ' + esc(h.note) : '') + '</p></div>';
+  }
+
   function tokenReport(el, addr, n, inspect) {
-    var s = step(el, 'Reading the token and checking admin powers on ' + esc(NAME[n]) + '…');
-    return Promise.all([call('get_token_info', { network: n, token: addr }), call('audit_admin_powers', { network: n, address: addr })])
+    var s = step(el, 'Reading the token, its holders and admin powers on ' + esc(NAME[n]) + '…');
+    return Promise.all([call('get_token_info', { network: n, token: addr }), call('audit_admin_powers', { network: n, address: addr }),
+      call('get_token_holders', { network: n, token: addr, limit: 10 })])
       .then(function (r) {
         addCalls(el, r); done(s);
-        var info = r[0].ok ? r[0].data : null, audit = r[1].ok ? r[1].data : null;
+        var info = r[0].ok ? r[0].data : null, audit = r[1].ok ? r[1].data : null, h = r[2].ok ? r[2].data : null;
         var title = info && (info.name || info.symbol) ? esc(info.name || '') + (info.symbol ? ' <em>$' + esc(info.symbol) + '</em>' : '') : 'Contract';
-        var body = '';
+        var body = info ? scoreHtml(score('evm', audit, null, h), !!h) : '';
         if (info) {
           body += row('Total supply', num(info.totalSupply) + (info.symbol ? ' ' + esc(info.symbol) : ''));
+          body += row('Holders', h && h.holderCount != null ? num(h.holderCount) : '<span class="m">' + esc(r[2].ok ? '—' : r[2].error) + '</span>');
           body += row('Burned (dead + zero address)', num(info.burned));
           body += row('Decimals', esc(info.decimals));
         } else {
@@ -133,10 +190,13 @@
         body += row('Bytecode', num(inspect.bytecodeBytes) + ' bytes');
         body += row('Address', '<code>' + esc(addr) + '</code>');
         body += findingsHtml(evmFindings(info, audit));
+        var exp = info && info.explorer ? new URL(info.explorer).origin + '/address/' : null;
+        body += holdersHtml(h, exp);
         el.querySelector('.out').insertAdjacentHTML('beforeend',
           card(title, esc(NAME[n]), body, link(info ? info.explorer : inspect.explorer)));
       });
   }
+
 
   function walletEvm(el, addr, nets) {
     var s = step(el, 'Reading native balances' + (cfg.tokenCA && nets.indexOf('robinhood') >= 0 ? ' and the $AVIO balance' : '') + '…');
@@ -198,14 +258,17 @@
       s.innerHTML += ' ' + esc(r.data.kind) + '.'; done(s);
       if (r.data.kind === 'data account') {
         var s2 = step(el, 'Reading it as an SPL token mint…');
-        return Promise.all([call('get_token_info', { network: 'solana', token: addr })]).then(function (rr) {
+        return Promise.all([call('get_token_info', { network: 'solana', token: addr }), call('get_token_holders', { network: 'solana', token: addr, limit: 10 })]).then(function (rr) {
           addCalls(el, rr);
           if (!rr[0].ok) { done(s2, false); return solWallet(el, addr); }
           done(s2);
-          var i = rr[0].data, f = [];
+          var i = rr[0].data, h = rr[1].ok ? rr[1].data : null, f = [];
           f.push(i.canMintMore ? ['warn', 'The mint authority can create more tokens', short(i.mintAuthority)] : ['good', 'Mint authority is revoked', 'supply is fixed']);
           f.push(i.canFreezeAccounts ? ['warn', 'Accounts can be frozen', short(i.freezeAuthority)] : ['good', 'Freeze authority is revoked', 'no account can be frozen']);
-          var body = row('Total supply', num(i.totalSupply)) + row('Decimals', esc(i.decimals)) + row('Program', esc(i.program)) + row('Mint', '<code>' + esc(addr) + '</code>') + findingsHtml(f);
+          var body = scoreHtml(score('sol', null, i, h), !!h) + row('Total supply', num(i.totalSupply)) +
+            row('Holders', h ? 'top accounts below' : '<span class="m">' + esc(rr[1].error) + '</span>') +
+            row('Decimals', esc(i.decimals)) + row('Program', esc(i.program)) + row('Mint', '<code>' + esc(addr) + '</code>') + findingsHtml(f) +
+            holdersHtml(h, 'https://solscan.io/account/');
           el.querySelector('.out').insertAdjacentHTML('beforeend', card('SPL token', 'Solana', body, link(i.explorer)));
         });
       }

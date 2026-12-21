@@ -42,6 +42,7 @@ claude mcp add --transport http avio https://www.avioprotocol.xyz/mcp
 | Would this transaction work, and what would it cost? | `simulate_transaction` |
 | Gas price / Solana priority fees | `get_gas_price` |
 | Can the owner mint, pause, blacklist, change fees or upgrade? | `audit_admin_powers` |
+| How many holders, who holds the most, how concentrated? | `get_token_holders` |
 
 ## Workflows
 
@@ -49,7 +50,8 @@ claude mcp add --transport http avio https://www.avioprotocol.xyz/mcp
 1. `inspect_address` → contract? proxy?
 2. `get_token_info` → supply, owner (renounced or not), burned amount.
 3. `audit_admin_powers` → list each power found and what it means for a holder.
-4. Summarise risks in plain words. Do not give financial advice.
+4. `get_token_holders` → holder count and how concentrated the supply is (contracts such as pools are flagged).
+5. Summarise risks in plain words. Do not give financial advice.
 
 **"Send / swap / approve …"**
 1. Build the call: `to`, `from`, and either `signature` + `args` (e.g. `transfer(address,uint256)`) or raw `data`.

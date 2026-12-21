@@ -62,7 +62,8 @@
   <h2>The same tools your AI uses.</h2>
   <p>The agent calls the public endpoint <code>www.avioprotocol.xyz/mcp</code> from your browser. Every result below a report shows which tool ran and the raw JSON it returned. It follows fixed rules — it does not guess, and it never signs or sends anything.</p>
   <div class="grid">
-    <article class="card"><span class="tag">Contract</span><h3>Token report</h3><p><code>inspect_address</code>, <code>get_token_info</code> and <code>audit_admin_powers</code>: supply, burned, owner, proxy and admin powers.</p></article>
+    <article class="card"><span class="tag">Contract</span><h3>Token report</h3><p><code>inspect_address</code>, <code>get_token_info</code>, <code>audit_admin_powers</code> and <code>get_token_holders</code>: supply, holders, burned, owner, proxy and admin powers.</p></article>
+    <article class="card"><span class="tag">Score</span><h3>Avio Score</h3><p>A 0–100 score from fixed rules: points come off for mint, pause, blacklist, fee and limit powers, upgradeability, an active owner, holder concentration and very few holders. Every deduction is listed.</p></article>
     <article class="card" id="wallet"><span class="tag">Wallet</span><h3>Balances</h3><p><code>get_balance</code> on every network the address could live on, so you see where it holds funds.</p></article>
     <article class="card" id="tx"><span class="tag">Transaction</span><h3>What happened</h3><p><code>get_transaction</code>: status, fee and the token transfers inside it.</p></article>
     <article class="card"><span class="tag am">Keep in mind</span><h3>Not an audit</h3><p>The admin-power check spots common functions by their selectors. It can miss renamed ones. Always do your own research.</p></article>

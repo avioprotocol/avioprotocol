@@ -50,10 +50,10 @@ test('token amounts are formatted exactly, without float rounding', () => {
   assert.equal(units(-25n, 2), '-0.25');
 });
 
-test('lists all 13 tools, all marked read-only', async () => {
+test('lists all 14 tools, all marked read-only', async () => {
   const c = await connect();
   const { tools } = await c.listTools();
-  assert.equal(tools.length, 13);
+  assert.equal(tools.length, 14);
   for (const t of tools) assert.equal(t.annotations?.readOnlyHint, true, t.name);
   await c.close();
 });

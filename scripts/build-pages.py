@@ -84,6 +84,7 @@ TOOLS=[
 ('simulate_transaction','Dry-runs a transaction on current state: success or revert reason, gas and fee.','“Would sending 50 USDC from my wallet go through?”'),
 ('get_gas_price','Current gas price, or recent priority fees on Solana.','“How expensive is gas on BNB Chain right now?”'),
 ('audit_admin_powers','Flags mint, pause, blacklist, fee, limit and upgrade functions and reports the owner.','“Can the owner freeze or mint this token?”'),
+('get_token_holders','Holder count and the largest holders, with burn addresses and contracts flagged.','“Who are the top holders of $AVIO?”'),
 ]
 rows=''.join(f'<tr><td><code>{a}</code></td><td>{b}</td><td>{c}</td></tr>' for a,b,c in TOOLS)
 NETS=[('EVM','Robinhood Chain','Chain ID 4663 · ETH · robinhood'),('EVM','Base','Chain ID 8453 · ETH · base'),('EVM','BNB Chain','Chain ID 56 · BNB · bnb'),('EVM','Ink','Chain ID 57073 · ETH · ink'),('SVM','Solana','Mainnet · SOL · solana')]

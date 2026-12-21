@@ -159,3 +159,34 @@ export async function fees(net) {
   const med = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
   return { network: net.id, baseFeePerSignature: '0.000005 SOL', medianPriorityFeeMicroLamportsPerCU: med };
 }
+
+// largest token accounts of a mint, resolved to their owner wallets (the public RPC has no full holder count)
+export async function tokenHolders(net, mint, limit = 10) {
+  const m = pubkey(mint, 'mint'), info = await mintInfo(net, m);
+  const supply = BigInt(info.supply), d = info.decimals;
+  let largest;
+  try {
+    largest = (await rpc(net, 'getTokenLargestAccounts', [m, { commitment: 'confirmed' }])).value.slice(0, limit);
+  } catch (e) {
+    if (/rate-limit|429|too many/i.test(e.message)) {
+      throw new Error('The public Solana RPC does not serve top-holder queries. Set RPC_SOLANA to a provider URL (Helius, QuickNode…) to enable holders on Solana.');
+    }
+    throw e;
+  }
+  const accs = largest.length
+    ? (await rpc(net, 'getMultipleAccounts', [largest.map((a) => a.address), { encoding: 'jsonParsed', commitment: 'confirmed' }])).value
+    : [];
+  const pct = (v) => (supply > 0n ? Number((BigInt(v) * 1000000n) / supply) / 10000 : null);
+  const top = largest.map((a, i) => ({
+    rank: i + 1, tokenAccount: a.address, address: accs[i]?.data?.parsed?.info?.owner ?? null,
+    balance: units(a.amount, d), percent: pct(a.amount), isBurn: false,
+    isContract: null,
+  }));
+  const top10 = largest.slice(0, 10).reduce((s, a) => s + BigInt(a.amount), 0n);
+  return {
+    network: net.id, token: m, decimals: d, totalSupply: units(supply, d), holderCount: null, complete: false,
+    top10Percent: pct(top10), largestWalletPercent: largest.length ? pct(largest[0].amount) : 0, top10WalletsPercent: pct(top10), burnedPercent: null,
+    topHolders: top, source: 'largest token accounts (Solana RPC)',
+    note: 'The public Solana RPC does not report a total holder count; this lists the largest token accounts.',
+  };
+}

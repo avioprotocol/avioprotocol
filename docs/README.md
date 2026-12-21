@@ -6,7 +6,7 @@
 |---|---|
 | [Getting started](getting-started.md) | Connect an AI client and ask your first chain question in a minute |
 | [Connect your AI client](connect-clients.md) | Step-by-step setup for Claude, Claude Code, Cursor, VS Code, ChatGPT, Zed |
-| [Tool reference](tools.md) | All 13 tools with parameters, example prompts and real mainnet output |
+| [Tool reference](tools.md) | All 14 tools with parameters, example prompts and real mainnet output |
 | [Networks](networks.md) | Robinhood Chain, Base, BNB Chain, Ink and Solana: chain IDs, RPCs, limits |
 | [Security model](security.md) | Zero custody, simulation, what is stored (nothing), known limits |
 | [Architecture](architecture.md) | How a question becomes an RPC call, and why the server is stateless |

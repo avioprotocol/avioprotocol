@@ -7,7 +7,7 @@
 | Guarantee | How it is enforced |
 |---|---|
 | No wallet on the server | There is no private key, seed phrase or signing code anywhere in this repository. |
-| Tools cannot send | All 13 tools are read-only RPC calls (`eth_call`, `eth_getLogs`, `getAccountInfo`, `simulateTransaction`…). None calls `eth_sendRawTransaction` or `sendTransaction`. Every tool is marked `readOnlyHint: true`. |
+| Tools cannot send | All 14 tools are read-only RPC calls (`eth_call`, `eth_getLogs`, `getAccountInfo`, `simulateTransaction`…). None calls `eth_sendRawTransaction` or `sendTransaction`. Every tool is marked `readOnlyHint: true`. |
 | You sign in your wallet | The only path that moves funds is your own wallet signing and broadcasting. It never passes through Avio. |
 
 ## Simulation
@@ -36,7 +36,7 @@ It is a heuristic based on known function selectors. It can miss renamed or obfu
 | Sessions | None. The server is stateless: a fresh MCP server answers each request and is discarded. |
 | Storage | No database. Requests are not stored. |
 | Logs | The app itself logs only server errors. The hosting platform (e.g. Vercel) keeps its standard request logs. |
-| Where requests go | Your question becomes a standard JSON-RPC call to a public node for the network you named ([Networks](networks.md)). |
+| Where requests go | Your question becomes a standard JSON-RPC call to a public node for the network you named ([Networks](networks.md)). Holder lookups on Ink use the public Blockscout API. |
 
 ## Known limits
 

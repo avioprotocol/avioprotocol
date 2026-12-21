@@ -26,7 +26,7 @@ avioprotocol/
 ├── api/mcp.js            Vercel serverless function for /mcp
 ├── src/
 │   ├── mcp.js            shared handler: CORS, rate limit, stateless transport
-│   ├── tools.js          the 13 MCP tools
+│   ├── tools.js          the 14 MCP tools
 │   ├── networks.js       network registry and RPC configuration
 │   ├── evm.js            EVM reads, simulation, proxy detection, admin-power check
 │   ├── solana.js         Solana reads and simulation over JSON-RPC

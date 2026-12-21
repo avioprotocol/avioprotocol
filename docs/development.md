@@ -17,7 +17,7 @@ npm test
 ```
 
 The test suite runs offline: it checks the network registry, address validation, exact number formatting and the
-MCP surface (13 tools, all read-only, clear errors on bad input) through an in-memory MCP client.
+MCP surface (14 tools, all read-only, clear errors on bad input) through an in-memory MCP client.
 
 ## Project layout
 

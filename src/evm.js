@@ -336,3 +336,103 @@ export async function gasPrice(net) {
   const p = await client(net).getGasPrice();
   return { network: net.id, gasPriceGwei: formatUnits(p, 9) };
 }
+
+/* ---------- token holders ---------- */
+const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const ZERO = '0x0000000000000000000000000000000000000000';
+const BURN = new Set([ZERO, '0x000000000000000000000000000000000000dead']);
+const holderCache = new Map();
+const pct = (part, whole) => (whole > 0n ? Number((part * 1000000n) / whole) / 10000 : null);
+
+// summary that every source shares: top holders with flags, concentration figures
+async function summarize(net, c, t, meta, rows, holderCount, source, complete, note, limit) {
+  rows.sort((a, b) => (b.raw > a.raw ? 1 : b.raw < a.raw ? -1 : 0));
+  const top = rows.slice(0, limit);
+  const codes = await Promise.all(top.map((r) => (r.isContract != null ? r.isContract
+    : c.getCode({ address: r.address }).then((x) => !!x && x !== '0x').catch(() => null))));
+  const supply = meta.totalSupply;
+  const out = top.map((r, i) => ({
+    rank: i + 1, address: getAddress(r.address), balance: formatUnits(r.raw, meta.decimals),
+    percent: pct(r.raw, supply), isBurn: BURN.has(r.address.toLowerCase()), isContract: codes[i],
+    ...(r.label ? { label: r.label } : {}),
+  }));
+  const wallets = rows.filter((r, i) => !BURN.has(r.address.toLowerCase()) && !(i < limit && codes[i]));
+  const top10 = rows.filter((r) => !BURN.has(r.address.toLowerCase())).slice(0, 10).reduce((s, r) => s + r.raw, 0n);
+  return {
+    network: net.id, token: t, symbol: meta.symbol, decimals: meta.decimals,
+    totalSupply: formatUnits(supply, meta.decimals), holderCount, complete,
+    top10Percent: pct(top10, supply),
+    largestWalletPercent: wallets.length ? pct(wallets[0].raw, supply) : 0,
+    top10WalletsPercent: pct(wallets.slice(0, 10).reduce((s, r) => s + r.raw, 0n), supply),
+    burnedPercent: pct(rows.filter((r) => BURN.has(r.address.toLowerCase())).reduce((s, r) => s + r.raw, 0n), supply),
+    topHolders: out, source, note,
+  };
+}
+
+async function holdersFromBlockscout(net, c, t, meta, limit) {
+  const base = net.blockscout;
+  const get = async (p) => {
+    const r = await fetch(base + p, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12_000) });
+    if (!r.ok) throw new Error(`explorer HTTP ${r.status}`);
+    return r.json();
+  };
+  const [info, page] = await Promise.all([get(`/api/v2/tokens/${t}`), get(`/api/v2/tokens/${t}/holders`)]);
+  const rows = page.items.map((x) => ({ address: x.address.hash, raw: BigInt(x.value), isContract: !!x.address.is_contract, label: x.address.name || undefined }));
+  return summarize(net, c, t, meta, rows, info.holders_count != null ? Number(info.holders_count) : null,
+    'explorer API (' + new URL(base).host + ')', true, null, limit);
+}
+
+// replay every Transfer event from the chain itself; stops once all minted supply is accounted for
+async function holdersFromLogs(net, c, t, meta, limit) {
+  const lc = logsClient(net);
+  const head = (await lc.getBlockNumber()) - 2n;
+  const bal = new Map();
+  let minted = 0n, burnedToZero = 0n, count = 0, to = head, chunk = 500_000n, rounds = 0;
+  const started = Date.now(), MAX_LOGS = 60_000, MAX_MS = 20_000;
+  const tooMuch = () => new Error(`${meta.symbol || 'This token'} has too much transfer history to count holders on the public ${net.name} node. Check the explorer for the full holder list.`);
+  while (to >= 0n) {
+    if (Date.now() - started > MAX_MS || count > MAX_LOGS || ++rounds > 400) throw tooMuch();
+    const from = to - chunk + 1n > 0n ? to - chunk + 1n : 0n;
+    let logs;
+    try {
+      logs = await lc.request({ method: 'eth_getLogs', params: [{ address: t, topics: [TRANSFER_TOPIC], fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16) }] });
+    } catch (e) {
+      if (chunk <= 1000n) throw tooMuch();
+      chunk /= 2n; continue;
+    }
+    for (const l of logs) {
+      if (l.topics.length !== 3) continue; // not an ERC-20 transfer
+      const f = '0x' + l.topics[1].slice(26), r = '0x' + l.topics[2].slice(26), v = BigInt(l.data);
+      if (f === ZERO) minted += v; else bal.set(f, (bal.get(f) || 0n) - v);
+      if (r === ZERO) burnedToZero += v; else bal.set(r, (bal.get(r) || 0n) + v);
+    }
+    count += logs.length;
+    if (minted > 0n && minted - burnedToZero === meta.totalSupply) break; // every token in existence is covered
+    if (logs.length < 2000 && chunk < 8_000_000n) chunk *= 2n;
+    to = from - 1n;
+  }
+  const rows = [...bal].filter(([, v]) => v > 0n).map(([address, raw]) => ({ address, raw }));
+  const sum = rows.reduce((s, r) => s + r.raw, 0n);
+  const complete = sum === meta.totalSupply;
+  return summarize(net, c, t, meta, rows, rows.length, `Transfer events replayed from the ${net.name} node (${count} events)`, complete,
+    complete ? null : 'Balances do not add up to the total supply (rebasing or fee-on-transfer token?): figures are approximate.', limit);
+}
+
+export async function tokenHolders(net, token, limit = 10) {
+  const t = addr(token, 'token address'), key = net.id + ':' + t.toLowerCase() + ':' + limit;
+  const hit = holderCache.get(key);
+  if (hit && Date.now() - hit.at < 120_000) return { ...hit.data, cached: true };
+  const c = client(net);
+  const code = await c.getCode({ address: t });
+  if (!code || code === '0x') throw new Error(`${t} has no contract code on ${net.name}; it is not a token.`);
+  const [totalSupply, decimals, symbol] = await Promise.all([tryRead(c, t, 'totalSupply'), tryRead(c, t, 'decimals'), tryRead(c, t, 'symbol')]);
+  if (totalSupply == null) throw new Error(`${t} is not an ERC-20 token on ${net.name}.`);
+  const meta = { totalSupply, decimals: decimals ?? 18, symbol };
+  let data;
+  if (net.blockscout) {
+    try { data = await holdersFromBlockscout(net, c, t, meta, limit); } catch { data = await holdersFromLogs(net, c, t, meta, limit); }
+  } else data = await holdersFromLogs(net, c, t, meta, limit);
+  holderCache.set(key, { at: Date.now(), data });
+  if (holderCache.size > 200) holderCache.delete(holderCache.keys().next().value);
+  return data;
+}

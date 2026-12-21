@@ -1,11 +1,11 @@
 # Tool reference
 
-Avio Protocol exposes **13 tools** over MCP. Every tool is read-only: none of them can sign or send a transaction.
+Avio Protocol exposes **14 tools** over MCP. Every tool is read-only: none of them can sign or send a transaction.
 Your AI client picks the right tool by itself; you only ask in plain words.
 
 Networks: `robinhood`, `base`, `bnb`, `ink`, `solana` (aliases like `bsc`, `sol`, `robinhood chain` also work).
 
-The example outputs below are **real responses** from mainnet, captured on 2026-12-20 when these docs were generated.
+The example outputs below are **real responses** from mainnet, captured on 2026-12-21 when these docs were generated.
 
 | Tool | Networks | What it does |
 |---|---|---|
@@ -13,6 +13,7 @@ The example outputs below are **real responses** from mainnet, captured on 2026-
 | [`get_balance`](#get_balance) | all | Native coin balance of an address (ETH on Robinhood Chain, Base and Ink; BNB on BNB Chain; SOL on Solana). |
 | [`get_token_balance`](#get_token_balance) | all | Balance of an ERC-20 token (EVM) or SPL token (Solana) held by an address, with symbol and decimals. |
 | [`get_token_info`](#get_token_info) | all | Name, symbol, decimals, total supply, burned amount and owner of an ERC-20 token; or supply, decimals and mint/freeze authorities of an SPL token. |
+| [`get_token_holders`](#get_token_holders) | all | Holder count and the largest holders of a token, with each share of the supply, burn addresses and contracts flagged, and concentration figures. |
 | [`get_block`](#get_block) | all | A block (or Solana slot): number, hash, time, age and transaction count. |
 | [`get_transaction`](#get_transaction) | all | A transaction with its status, fee and token transfers. |
 | [`inspect_address`](#inspect_address) | all | Whether an address is a wallet or a contract/program. |
@@ -190,11 +191,97 @@ Name, symbol, decimals, total supply, burned amount and owner of an ERC-20 token
   "name": "USD Coin",
   "symbol": "USDC",
   "decimals": 6,
-  "totalSupply": "4161793851.075992",
+  "totalSupply": "4186659078.294154",
   "burned": "26282.838137",
   "owner": "0x3ABd6f64A422225E61E435baE41db12096106df7",
   "ownerRenounced": false,
   "explorer": "https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+}
+```
+
+---
+
+## `get_token_holders`
+
+Holder count and the largest holders of a token, with each share of the supply, burn addresses and contracts flagged, and concentration figures. EVM: counted from the chain itself (or the explorer API on Ink); tokens with very long histories may be refused. Solana: the largest token accounts.
+
+**Try asking:** “Who are the top holders of $AVIO?”
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `token` | string | yes | Token contract or mint address. |
+| `limit` | integer | no | How many top holders to return (default 10). |
+
+**Example call**
+
+```json
+{
+  "network": "robinhood",
+  "token": "0x7EABA7B21691b590153501C838f73eD5cCa675aa",
+  "limit": 5
+}
+```
+
+**Example result**
+
+```json
+{
+  "network": "robinhood",
+  "token": "0x7EABA7B21691b590153501C838f73eD5cCa675aa",
+  "symbol": "AVIO",
+  "decimals": 18,
+  "totalSupply": "1000000000",
+  "holderCount": 56,
+  "complete": true,
+  "top10Percent": 83.2372,
+  "largestWalletPercent": 3.267,
+  "top10WalletsPercent": 19.2247,
+  "burnedPercent": 1.4583,
+  "topHolders": [
+    {
+      "rank": 1,
+      "address": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
+      "balance": "630906358.563927084122902439",
+      "percent": 63.0906,
+      "isBurn": false,
+      "isContract": true
+    },
+    {
+      "rank": 2,
+      "address": "0x197b3Ab8C95Fd61e4BDfA254ac4Dd0CC2B67fED3",
+      "balance": "32670142.118094633911963725",
+      "percent": 3.267,
+      "isBurn": false,
+      "isContract": false
+    },
+    {
+      "rank": 3,
+      "address": "0x2A716B891D0D550ccd3f417aCFf7A018eb8E82EC",
+      "balance": "31382894.468500372012129463",
+      "percent": 3.1382,
+      "isBurn": false,
+      "isContract": false
+    },
+    {
+      "rank": 4,
+      "address": "0x4D356f15A97A2BC6978780f7A105D7806B413BE6",
+      "balance": "29586187.755141519884262764",
+      "percent": 2.9586,
+      "isBurn": false,
+      "isContract": true
+    },
+    {
+      "rank": 5,
+      "address": "0x054bA7aea30797D9Adf02c0d84b9e12a2C87d891",
+      "balance": "29582247.64817321264047407",
+      "percent": 2.9582,
+      "isBurn": false,
+      "isContract": false
+    }
+  ],
+  "source": "Transfer events replayed from the Robinhood Chain node (557 events)",
+  "note": null
 }
 ```
 
@@ -224,15 +311,15 @@ A block (or Solana slot): number, hash, time, age and transaction count. Omit nu
 ```json
 {
   "network": "robinhood",
-  "number": "142427180",
-  "hash": "0xf855f65dba02aa0ec7ef6fda4b930a469f3c17c5357f74307aa16c431e56822f",
-  "time": "2026-12-20T06:16:19.000Z",
+  "number": "143611502",
+  "hash": "0x423a1b584962645dd1057252a6984f436f6ce7abac1900fcb033e49075ad5a20",
+  "time": "2026-12-21T21:03:45.000Z",
   "ageSeconds": 1,
-  "transactions": 2,
-  "gasUsed": "41558",
+  "transactions": 4,
+  "gasUsed": "182757",
   "gasLimit": "1125899906842624",
-  "baseFeeGwei": "0.020052",
-  "explorer": "https://robinhoodchain.blockscout.com/block/142427180"
+  "baseFeeGwei": "0.020188",
+  "explorer": "https://robinhoodchain.blockscout.com/block/143611502"
 }
 ```
 
@@ -254,7 +341,7 @@ A transaction with its status, fee and token transfers. EVM: 0x hash. Solana: ba
 ```json
 {
   "network": "base",
-  "hash": "0x447700ea08ee603666c69f4f86940c457c2394a2f8128490c90d0829182a3f8e"
+  "hash": "0xd2a3f210c72847961581851b6b0033857c4228175f1a8b3b1b64147fc7aca3d3"
 }
 ```
 
@@ -263,35 +350,19 @@ A transaction with its status, fee and token transfers. EVM: 0x hash. Solana: ba
 ```json
 {
   "network": "base",
-  "hash": "0x447700ea08ee603666c69f4f86940c457c2394a2f8128490c90d0829182a3f8e",
-  "from": "0x3f29e306cedbc189a72b768271c399377586f07a",
-  "to": "0xc012af65eb721d16d5fb051545928a31313cf3af",
+  "hash": "0xd2a3f210c72847961581851b6b0033857c4228175f1a8b3b1b64147fc7aca3d3",
+  "from": "0x3269d9779f48b48e217b9762e837951758125161",
+  "to": "0xbe5a54de1fde720e36b986136f14ee4e31aac6e3",
   "contractCreated": null,
   "value": "0 ETH",
   "status": "success",
-  "block": "72785018",
-  "method": "0xca2b5dbe",
-  "explorer": "https://basescan.org/tx/0x447700ea08ee603666c69f4f86940c457c2394a2f8128490c90d0829182a3f8e",
-  "gasUsed": "374239",
-  "fee": "0.000002245434 ETH",
-  "logCount": 9,
-  "tokenTransfers": [
-    {
-      "token": "0x9f5ab0c158e91a5d998500bcacf7ecb2b8c6202c",
-      "symbol": "s4mAAVE0",
-      "from": "0xe07389e7d8CC921A820278F473143c5fA92b9254",
-      "to": "0x0000000000000000000000000000000000000000",
-      "amount": "0.003034"
-    },
-    {
-      "token": "0x4e65fe4dba92790696d040ac24aa414708f5c0ab",
-      "symbol": "aBasUSDC",
-      "from": "0x9F5Ab0c158e91A5d998500BcACF7EcB2b8C6202C",
-      "to": "0x0000000000000000000000000000000000000000",
-      "amount": "0.003515"
-    }
-  ],
-  "…": "more transfers omitted in this example"
+  "block": "73483240",
+  "method": "0xf5240000",
+  "explorer": "https://basescan.org/tx/0xd2a3f210c72847961581851b6b0033857c4228175f1a8b3b1b64147fc7aca3d3",
+  "gasUsed": "27380",
+  "fee": "0.00000013994651784 ETH",
+  "logCount": 0,
+  "tokenTransfers": []
 }
 ```
 
@@ -365,29 +436,29 @@ Event logs emitted by a contract over a block range (at most 2,000 blocks; defau
 {
   "network": "ink",
   "address": "0x4200000000000000000000000000000000000006",
-  "fromBlock": "64247966",
-  "toBlock": "64248966",
-  "count": 910,
+  "fromBlock": "64387612",
+  "toBlock": "64388612",
+  "count": 2133,
   "truncated": true,
   "logs": [
     {
-      "block": "64248960",
-      "tx": "0xfb0ce824d56de1add6e80b26617e9ca43c2904801de95c783a9615a3367b838f",
+      "block": "64388607",
+      "tx": "0x4ef0ddf207bf3a90cd600eab038501adbcf208dce775fc7f4a6c6a38d0601c95",
       "event": "Transfer",
       "args": {
-        "from": "0x63469B9532E95C3a269D3070A31cf9f5c23204e7",
+        "from": "0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32",
         "to": "0xa32B99005c135546033944e407c53B290b5e3582",
-        "value": "1220112595682113"
+        "value": "329089616770026728"
       }
     },
     {
-      "block": "64248966",
-      "tx": "0x0d830cc8529fb4f75036fa3e2c9493a8dfe684cf83874b079cbbcbbf1d170146",
+      "block": "64388607",
+      "tx": "0x4ef0ddf207bf3a90cd600eab038501adbcf208dce775fc7f4a6c6a38d0601c95",
       "event": "Transfer",
       "args": {
-        "from": "0x63469B9532E95C3a269D3070A31cf9f5c23204e7",
-        "to": "0xa32B99005c135546033944e407c53B290b5e3582",
-        "value": "1220137559860706"
+        "from": "0xa32B99005c135546033944e407c53B290b5e3582",
+        "to": "0x63469B9532E95C3a269D3070A31cf9f5c23204e7",
+        "value": "329089616770026728"
       }
     }
   ],
@@ -517,8 +588,8 @@ Dry-runs a transaction on current state without signing or sending it. Returns s
   "success": true,
   "returnData": "0x0000000000000000000000000000000000000000000000000000000000000001",
   "gas": "45439",
-  "gasPriceGwei": "0.006",
-  "estimatedFee": "0.000000272634 ETH",
+  "gasPriceGwei": "0.006063418",
+  "estimatedFee": "0.000000275515650502 ETH",
   "note": "Snapshot of current state. Nothing was signed or sent; check details again in your wallet."
 }
 ```

@@ -28,6 +28,8 @@ export const NETWORKS = {
     currency: { symbol: 'ETH', decimals: 18 },
     rpc: process.env.RPC_INK || 'https://rpc-gel.inkonchain.com',
     explorer: 'https://explorer.inkonchain.com',
+    // public Blockscout API: holder counts for tokens with long histories
+    blockscout: 'https://explorer.inkonchain.com',
   },
   solana: {
     id: 'solana', name: 'Solana', kind: 'solana', chainId: null,

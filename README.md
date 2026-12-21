@@ -6,7 +6,7 @@
   <a href="https://www.avioprotocol.xyz"><img alt="Website" src="https://img.shields.io/badge/website-avioprotocol.xyz-7c3aed?style=flat-square"></a>
   <a href="https://x.com/avioprotocol"><img alt="X" src="https://img.shields.io/badge/X-@avioprotocol-000000?style=flat-square&logo=x"></a>
   <img alt="MCP" src="https://img.shields.io/badge/MCP-Streamable%20HTTP-a78bfa?style=flat-square">
-  <img alt="Tools" src="https://img.shields.io/badge/tools-13%20read--only-8b5cf6?style=flat-square">
+  <img alt="Tools" src="https://img.shields.io/badge/tools-14%20read--only-8b5cf6?style=flat-square">
   <img alt="Networks" src="https://img.shields.io/badge/networks-5-c4b5fd?style=flat-square">
   <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A520-5b21b6?style=flat-square&logo=node.js&logoColor=white">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ddd6fe?style=flat-square"></a>
@@ -39,7 +39,7 @@ No account. No API key. Nothing to install.
 - **Know a token before you buy** — mint, pause, blacklist, fee, limit and upgrade powers, following proxies to the real code.
 - **Works with your AI** — Claude, Claude Code, ChatGPT, Cursor, VS Code, Zed: anything that speaks MCP.
 - **Zero custody** — no wallet on the server, no tool can send, nothing is stored.
-- **Search page** — paste any contract, wallet or tx hash at [avioprotocol.xyz/search](https://www.avioprotocol.xyz/search) for a live report.
+- **Search page** — paste any contract, wallet or tx hash at [avioprotocol.xyz/search](https://www.avioprotocol.xyz/search) for a live report with holders and a rule-based Avio Score.
 
 ## Quick start
 
@@ -92,6 +92,7 @@ Then ask:
 | `simulate_transaction` | Dry-run: success or revert reason, gas, fee |
 | `get_gas_price` | Gas price, or Solana priority fees |
 | `audit_admin_powers` | Mint, pause, blacklist, fee, limit and upgrade powers |
+| `get_token_holders` | Holder count and top holders, with burn and contract addresses flagged |
 
 Full reference with parameters and **real mainnet output**: [docs/tools.md](docs/tools.md).
 

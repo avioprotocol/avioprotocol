@@ -50,6 +50,12 @@ export function registerTools(server) {
     { network, token: z.string().describe('Token contract or mint address.') },
     ({ network: n, token }) => { const net = pick(n); return (net.kind === 'evm' ? evm : solana).tokenInfo(net, token); });
 
+  tool('get_token_holders', 'Token holders',
+    'Holder count and the largest holders of a token, with each share of the supply, burn addresses and contracts flagged, and concentration figures. ' +
+    'EVM: counted from the chain itself (or the explorer API on Ink); tokens with very long histories may be refused. Solana: the largest token accounts.',
+    { network, token: z.string().describe('Token contract or mint address.'), limit: z.number().int().min(1).max(25).optional().describe('How many top holders to return (default 10).') },
+    ({ network: n, token, limit }) => { const net = pick(n); return (net.kind === 'evm' ? evm : solana).tokenHolders(net, token, limit || 10); });
+
   tool('get_block', 'Block',
     'A block (or Solana slot): number, hash, time, age and transaction count. Omit number for the latest.',
     { network, number: blockNum.optional().describe('Block number or Solana slot. Omit for latest.') },
