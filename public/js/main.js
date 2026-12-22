@@ -73,7 +73,7 @@
     foot.className = 'foot';
     foot.innerHTML = '<div class="in"><div class="about">' + MARK +
       '<p>One gateway between AI and every chain.</p>' +
-      '<div data-cp="endpoint"></div><div data-cp="token"></div>' +
+      '<div data-cp="endpoint"></div><div data-cp="token"></div><div data-cp="tokenbase"></div>' +
       '<a class="l" href="' + esc(cfg.x) + '" target="_blank" rel="noopener">@' + esc(cfg.xHandle) + ' on X</a>' +
       '<a class="l" href="' + esc(cfg.github) + '" target="_blank" rel="noopener">Source code on GitHub</a>' +
       '<a class="l" href="mailto:' + esc(cfg.email) + '">' + esc(cfg.email) + '</a></div>' +
@@ -88,13 +88,16 @@
     var kind = el.getAttribute('data-cp'), label, val, shown;
     // no contract address yet: hide the token field entirely
     if (kind === 'token' && !cfg.tokenCA) { el.remove(); return; }
+    var explorer = '';
     if (kind === 'endpoint') { label = 'Endpoint · MCP'; val = cfg.endpoint; }
-    else { label = '$AVIO · CA · ' + (cfg.tokenChain || ''); val = cfg.tokenCA; }
+    else if (kind === 'tokenbase') { label = '$AVIO · CA · Base'; val = cfg.tokenBaseCA; explorer = val ? cfg.tokenBaseExplorer : ''; }
+    else { label = '$AVIO · CA · ' + (cfg.tokenChain || ''); val = cfg.tokenCA; explorer = cfg.tokenExplorer; }
     shown = val || 'Coming soon';
     el.className = 'cp';
     el.innerHTML = '<span>' + esc(label) + '</span><button type="button"' + (val ? ' data-copy="' + esc(val) + '"' : ' disabled') +
       ' aria-label="Copy ' + esc(label) + '"><code>' + esc(shown) + '</code><i>' + (val ? 'Copy' : '—') + '</i></button>' +
-      (kind === 'token' && cfg.tokenExplorer ? '<a class="cpx" href="' + esc(cfg.tokenExplorer) + '" target="_blank" rel="noopener">View on Blockscout ↗</a>' : '');
+      (explorer ? '<a class="cpx" href="' + esc(explorer) + '" target="_blank" rel="noopener">View on explorer ↗</a>' : '');
+    if (!val) el.className += ' soon';
   });
   // put the configured endpoint into code samples
   [].forEach.call(document.querySelectorAll('pre, [data-copy]'), function (el) {

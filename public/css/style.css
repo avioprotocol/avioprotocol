@@ -312,3 +312,6 @@ code,pre{font-family:var(--mono)}
 .ha{display:flex;align-items:center;gap:6px;min-width:0}
 .ha a,.ha>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tg{flex:none;margin-left:2px}
+
+.cp.soon button{border-style:dashed;cursor:default}.cp.soon code{color:var(--acc);letter-spacing:.08em}.cp.soon button:hover{border-color:var(--line2)}
+@media (max-width:900px){.ch5 .cp .cpx{display:none}.ch5 .cp{margin-top:7px}.ch5 .cp button{padding:8px 11px}.ch5 .cp>span{margin-bottom:3px}}

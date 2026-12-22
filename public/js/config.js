@@ -10,7 +10,10 @@ window.AVIO = {
   // token contract address; leave empty to hide the token field on the site
   tokenCA: '0x7EABA7B21691b590153501C838f73eD5cCa675aa',
   tokenChain: 'Robinhood Chain',
-  tokenExplorer: 'https://robinhoodchain.blockscout.com/token/0x7EABA7B21691b590153501C838f73eD5cCa675aa'
+  tokenExplorer: 'https://robinhoodchain.blockscout.com/token/0x7EABA7B21691b590153501C838f73eD5cCa675aa',
+  // $AVIO on Base: shows "Coming soon" until a contract address is set here
+  tokenBaseCA: '',
+  tokenBaseExplorer: ''
 };
 // on a local preview, point at the local server instead
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.AVIO.endpoint = location.origin + '/mcp';
