@@ -199,15 +199,17 @@
 
 
   function walletEvm(el, addr, nets) {
-    var s = step(el, 'Reading native balances' + (cfg.tokenCA && nets.indexOf('robinhood') >= 0 ? ' and the $AVIO balance' : '') + '…');
+    // $AVIO lives on Robinhood Chain and Base: show the holder's balance on each
+    var avioNets = [['robinhood', cfg.tokenCA], ['base', cfg.tokenBaseCA]].filter(function (a) { return a[1] && nets.indexOf(a[0]) >= 0; });
+    var s = step(el, 'Reading native balances' + (avioNets.length ? ' and the $AVIO balance' : '') + '…');
     var jobs = nets.map(function (n) { return call('get_balance', { network: n, address: addr }); });
-    // $AVIO lives on Robinhood Chain: show the holder's balance of it too
-    var withAvio = cfg.tokenCA && nets.indexOf('robinhood') >= 0;
-    if (withAvio) jobs.push(call('get_token_balance', { network: 'robinhood', token: cfg.tokenCA, holder: addr }));
+    avioNets.forEach(function (a) { jobs.push(call('get_token_balance', { network: a[0], token: a[1], holder: addr })); });
     return Promise.all(jobs).then(function (recs) {
       addCalls(el, recs); done(s);
-      var avio = withAvio ? recs.pop() : null;
-      var body = avio ? row('$AVIO · Robinhood Chain', avio.ok ? num(avio.data.balance) + ' AVIO' : '<span class="e">' + esc(avio.error) + '</span>') : '';
+      var avio = recs.splice(nets.length);
+      var body = avio.map(function (r) {
+        return row('$AVIO · ' + NAME[r.args.network], r.ok ? num(r.data.balance) + ' AVIO' : '<span class="e">' + esc(r.error) + '</span>');
+      }).join('');
       body += recs.map(function (r) {
         return r.ok ? row(NAME[r.args.network], num(r.data.balance) + ' ' + esc(r.data.symbol)) : row(NAME[r.args.network], '<span class="e">' + esc(r.error) + '</span>');
       }).join('');

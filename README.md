@@ -108,15 +108,14 @@ Full reference with parameters and **real mainnet output**: [docs/tools.md](docs
 
 ## $AVIO
 
-The official $AVIO token on **Robinhood Chain**:
+The official $AVIO token, on **Robinhood Chain** and **Base**:
 
-| | |
-|---|---|
-| Contract address | `0x7EABA7B21691b590153501C838f73eD5cCa675aa` |
-| Network | Robinhood Chain (chain ID 4663) |
-| Explorer | [robinhoodchain.blockscout.com](https://robinhoodchain.blockscout.com/token/0x7EABA7B21691b590153501C838f73eD5cCa675aa) |
+| Network | Contract address | Explorer |
+|---|---|---|
+| Robinhood Chain (4663) | `0x7EABA7B21691b590153501C838f73eD5cCa675aa` | [Blockscout](https://robinhoodchain.blockscout.com/token/0x7EABA7B21691b590153501C838f73eD5cCa675aa) |
+| Base (8453) | `0x33d681Af5C464A0327837BDe718035444dA5cCCc` | [Basescan](https://basescan.org/token/0x33d681Af5C464A0327837BDe718035444dA5cCCc) |
 
-Only trust this address, the website and posts from [@avioprotocol](https://x.com/avioprotocol). You can check the contract with Avio itself:
+Only trust these addresses, the website and posts from [@avioprotocol](https://x.com/avioprotocol). You can check the contract with Avio itself:
 
 > *Use Avio to run audit_admin_powers on 0x7EABA7B21691b590153501C838f73eD5cCa675aa on Robinhood Chain.*
 
