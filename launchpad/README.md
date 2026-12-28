@@ -46,6 +46,12 @@ The token has no owner. Paste any launched token into [Avio Search](https://www.
 Uniswap lists no V2 router on Ink, so the launchpad talks to the factory and pair directly.
 No Uniswap V2 deployment is known on Ink Sepolia: test on a local fork of Ink mainnet instead (below).
 
+## Website
+
+The launch page lives on the main site at `/launch` (`web/launch.js` in the repo root, bundled into
+`public/js/launch.js`). After deploying, put the launchpad address in `launchpad.address` in
+`public/js/config.js`; until then the page shows "Not deployed yet" and the form stays closed.
+
 ## Develop
 
 Requires [Foundry](https://book.getfoundry.sh/getting-started/installation) and Node.js.

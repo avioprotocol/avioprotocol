@@ -10,6 +10,10 @@
       ['search.html', 'Search a token', 'Supply, owner, admin powers, risks'],
       ['search.html#wallet', 'Inspect a wallet', 'Balances across five chains'],
       ['search.html#tx', 'Look up a transaction', 'Status, fee and token transfers']] },
+    { t: 'Launch', h: 'launch.html', d: 'Launch a token on Ink with its Uniswap V2 pool in one transaction, LP burned.', l: [
+      ['launch.html', 'Launch a token', 'Token and pool in one transaction'],
+      ['launch.html#lrecent', 'Recent launches', 'Fresh tokens on Ink, with Avio reports'],
+      ['launch.html', 'What is locked in', 'No owner, no mint, LP burned']] },
     { t: 'Product', h: 'product.html', d: 'What the gateway does and what your AI can ask it.', l: [
       ['product.html#how', 'How it works', 'From a question to live chain data'],
       ['product.html#tools', 'Tools', 'Every tool, with example prompts'],

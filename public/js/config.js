@@ -12,7 +12,14 @@ window.AVIO = {
   tokenChain: '',
   tokenExplorer: '',
   tokenBaseCA: '',
-  tokenBaseExplorer: ''
+  tokenBaseExplorer: '',
+  // Avio Launchpad on Ink: set the contract address once it is deployed
+  launchpad: {
+    address: '',
+    chainId: 57073,
+    rpc: 'https://rpc-gel.inkonchain.com',
+    explorer: 'https://explorer.inkonchain.com'
+  }
 };
 // on a local preview, point at the local server instead
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.AVIO.endpoint = location.origin + '/mcp';

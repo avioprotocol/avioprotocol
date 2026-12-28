@@ -112,6 +112,10 @@ Full reference with parameters and **real mainnet output**: [docs/tools.md](docs
 Uniswap V2 pool in one transaction, with the LP tokens burned. Tested on a fork of Ink mainnet, **not audited
 and not deployed**. It is separate from the read-only MCP server.
 
+The website page is [`/launch`](https://www.avioprotocol.xyz/launch) (source in [`web/launch.js`](web/launch.js),
+bundled with `npm run build:web`). It stays read-only and shows "Not deployed yet" until `launchpad.address`
+is set in `public/js/config.js`.
+
 ## Claude skill
 
 [`skills/avio-protocol/SKILL.md`](skills/avio-protocol/SKILL.md) teaches Claude to use Avio well: answer from the chain,

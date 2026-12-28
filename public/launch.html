@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Launch — Avio Protocol</title>
+<meta name="description" content="Launch a token on Ink with its Uniswap V2 pool in one transaction. The whole supply goes into the pool and the LP tokens are burned.">
+<meta name="theme-color" content="#050407">
+<link rel="canonical" href="https://www.avioprotocol.xyz/launch">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avio Protocol">
+<meta property="og:title" content="Launch — Avio Protocol">
+<meta property="og:description" content="Launch a token on Ink with its Uniswap V2 pool in one transaction. LP tokens burned, no owner, no mint.">
+<meta property="og:url" content="https://www.avioprotocol.xyz/launch">
+<meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="2" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap launch">
+<header class="hero rv">
+  <p class="k">Launchpad · Ink</p>
+  <h1 class="h">Launch on Ink.<br><span class="g">Liquidity locked for good.</span></h1>
+  <p>Create a token and open its Uniswap V2 pool in one transaction. The whole supply goes into the pool, the LP tokens are burned, and the token has no owner. You sign everything in your own wallet.</p>
+</header>
+
+<section class="lst rv" aria-label="Launchpad status">
+  <div><span>Network</span><b>Ink · 57073</b></div>
+  <div><span>Launchpad</span><b id="lpad">—</b></div>
+  <div><span>Launch fee</span><b id="lfee">—</b></div>
+  <div><span>Minimum pool</span><b id="lmin">—</b></div>
+</section>
+
+<section class="lgrid rv">
+  <form id="lf" class="lform" autocomplete="off" novalidate>
+    <div class="lhd"><h2>New token</h2><button type="button" id="lconn" class="lconn">Connect wallet</button></div>
+    <label>Name<input id="lname" maxlength="32" placeholder="Avio Rocket"></label>
+    <label>Symbol<input id="lsym" maxlength="12" placeholder="ROCKET" style="text-transform:uppercase"></label>
+    <label>Pool ETH<input id="lpool" inputmode="decimal" placeholder="0.5"><small>Pairs with the whole supply. Sets the starting price.</small></label>
+    <label>Creator buy (optional)<input id="ldev" inputmode="decimal" placeholder="0"><small>Bought from the new pool at its price, in the same transaction. Max a quarter of the pool ETH.</small></label>
+    <label class="ack"><input type="checkbox" id="lack"><span>I understand the launchpad is not audited, the liquidity can never be withdrawn, and new tokens can lose all their value.</span></label>
+    <p class="lerr" id="lerr" role="alert"></p>
+    <button type="submit" id="lgo" class="lgo" disabled>→ Connect wallet</button>
+    <p class="lmsg" id="lmsg"></p>
+  </form>
+  <aside class="lside">
+    <div class="lsum" id="lsum"></div>
+    <div id="lout" aria-live="polite"></div>
+  </aside>
+</section>
+
+<section class="sec rv">
+  <p class="k">Recent launches</p>
+  <h2>Fresh on Ink.</h2>
+  <div id="lrecent"></div>
+</section>
+
+<section class="sec rv">
+  <p class="k">What is locked in</p>
+  <h2>Nobody can change it afterwards.</h2>
+  <div class="grid">
+    <article class="card"><span class="tag">Token</span><h3>No owner</h3><p>Fixed supply of 1,000,000,000. No mint, pause, blacklist, transfer tax or upgrade. Not even the launchpad can touch it.</p></article>
+    <article class="card"><span class="tag">Pool</span><h3>LP burned</h3><p>Every LP token goes to <code>0x…dEaD</code> in the launch transaction. The liquidity can never be pulled.</p></article>
+    <article class="card"><span class="tag">Creator</span><h3>Fair start</h3><p>The creator gets no free tokens. An optional buy pays the pool price and is capped at about 20% of supply.</p></article>
+    <article class="card"><span class="tag">Launchpad</span><h3>Holds nothing</h3><p>Every wei goes to the pool, the creator buy or the launch fee. The owner can only change the fee (max 0.05 ETH) and the minimum pool.</p></article>
+    <article class="card"><span class="tag">Check</span><h3>Avio report</h3><p>Every launch links to its Avio Search report: supply, holders, admin powers and the Avio Score.</p></article>
+    <article class="card"><span class="tag am">Keep in mind</span><h3>Not audited</h3><p>The contracts are open source and tested on a fork of Ink mainnet, but have not been audited yet. New tokens are risky.</p></article>
+  </div>
+</section>
+
+<nav class="next rv"><a href="search.html">→ Check any token</a><a href="index.html">← Back to home</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+<script src="js/launch.js"></script>
+</body>
+</html>

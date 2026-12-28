@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test test/*.test.js",
-    "build:pages": "python3 scripts/build-pages.py"
+    "build:pages": "python3 scripts/build-pages.py",
+    "build:web": "esbuild web/launch.js --bundle --minify --format=iife --target=es2020 --outfile=public/js/launch.js"
   },
   "repository": {
     "type": "git",
@@ -39,5 +40,8 @@
     "ink",
     "solana",
     "web3"
-  ]
+  ],
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }
