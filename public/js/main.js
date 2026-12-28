@@ -31,8 +31,6 @@
       ['build.html#roadmap', 'Roadmap', 'What comes next'],
       ['build.html#developers', 'Developers', 'Call the endpoint from code']] }
   ];
-  var X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.2 14.5z"/></svg>';
-  var GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
   var MARK = '<a class="mark" href="index.html" aria-label="Avio Protocol home"><img src="img/logo.svg" alt=""><b>AVIO<span>·</span>PROTOCOL</b></a>';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -48,10 +46,7 @@
           m.l.map(function (x) { return '<a href="' + x[0] + '"><b>' + x[1] + '</b><i>' + x[2] + '</i></a>'; }).join('') +
           '</div></div></div>';
       }).join('') +
-      '<div class="soc">' +
-      '<a class="ico fr" href="' + esc(cfg.x) + '" target="_blank" rel="noopener" aria-label="Avio Protocol on X" title="X">' + X_ICON + '</a>' +
-      '<a class="ico fr" href="' + esc(cfg.github) + '" target="_blank" rel="noopener" aria-label="Avio Protocol on GitHub" title="GitHub">' + GH_ICON + '</a>' +
-      '</div>' +
+      '<button type="button" class="wbtn fr" id="wbtn" aria-haspopup="dialog" aria-label="Connect wallet"><span class="wlong">Connect wallet</span><span class="wshort">Wallet</span></button>' +
       '<button type="button" class="mbtn fr" id="mbtn" aria-expanded="false" aria-controls="mob">Menu</button>' +
       '</nav></div>';
     var mob = document.createElement('div');
@@ -70,6 +65,143 @@
     var onNav = function () { head.classList.toggle('solid', window.scrollY > 40 && !document.body.classList.contains('home')); };
     window.addEventListener('scroll', onNav, { passive: true }); onNav();
   }
+
+  /* ---------- wallet: every installed wallet via EIP-6963, plus app links on phones ---------- */
+  var CONNECT_LABEL = '<span class="wlong">Connect wallet</span><span class="wshort">Wallet</span>';
+  var W = (function () {
+    var wallets = [], provider = null, account = null, info = null, listeners = [];
+    var KEY = 'avio.wallet';
+    var short = function (a) { return a.slice(0, 6) + '…' + a.slice(-4); };
+    var safeIcon = function (u) { return typeof u === 'string' && /^data:image\/(png|jpeg|webp|gif|svg\+xml)[;,]/i.test(u) ? u : ''; };
+    window.addEventListener('eip6963:announceProvider', function (e) {
+      var d = e.detail;
+      if (!d || !d.info || !d.provider) return;
+      if (wallets.some(function (w) { return w.info.uuid === d.info.uuid; })) return;
+      wallets.push({ info: d.info, provider: d.provider });
+      var d = document.getElementById('wdlg');
+      if (d && !d.hidden) renderList();
+    });
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+
+    function all() {
+      var list = wallets.slice();
+      // older wallets only inject window.ethereum
+      if (!list.length && window.ethereum) list.push({ info: { uuid: 'injected', rdns: 'injected', name: window.ethereum.isMetaMask ? 'MetaMask' : window.ethereum.isCoinbaseWallet ? 'Coinbase Wallet' : 'Browser wallet', icon: '' }, provider: window.ethereum });
+      return list;
+    }
+    function emit() {
+      var b = document.getElementById('wbtn');
+      if (b) { b.innerHTML = account ? '<i class="wdot"></i>' + short(account) : CONNECT_LABEL; b.classList.toggle('on', !!account); }
+      listeners.forEach(function (fn) { try { fn(account); } catch (e) {} });
+      window.dispatchEvent(new CustomEvent('avio:wallet', { detail: { account: account } }));
+    }
+    function watch(p) {
+      if (!p || !p.on) return;
+      p.on('accountsChanged', function (a) { account = a && a[0] ? a[0] : null; if (!account) localStorage.removeItem(KEY); emit(); });
+    }
+    function use(w, accs) {
+      provider = w.provider; info = w.info; account = accs[0];
+      localStorage.setItem(KEY, w.info.rdns || w.info.uuid);
+      watch(provider); emit();
+      return account;
+    }
+
+    var dlg = document.createElement('div');
+    dlg.id = 'wdlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Connect a wallet');
+    dlg.innerHTML = '<div class="wbox"><div class="wh"><b>Connect a wallet</b><button type="button" class="wx" aria-label="Close">×</button></div>' +
+      '<div class="wl" id="wl"></div><p class="werr" id="werr" role="alert"></p>' +
+      '<div class="wapp" id="wapp"></div>' +
+      '<p class="wnote">Avio never sees your keys. You approve every connection and every transaction in your wallet.</p></div>';
+    document.body.appendChild(dlg);
+    var pending = null;
+    function close(err) { dlg.hidden = true; if (pending) { pending.reject(err || new Error('No wallet was chosen.')); pending = null; } }
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.wx')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) close(); });
+
+    function renderList() {
+      var list = all(), here = location.host + location.pathname + location.search;
+      document.getElementById('werr').textContent = '';
+      document.getElementById('wl').innerHTML = list.length ? list.map(function (w, i) {
+        var ic = safeIcon(w.info.icon);
+        return '<button type="button" class="wopt" data-i="' + i + '">' + (ic ? '<img src="' + esc(ic) + '" alt="">' : '<span class="wph">' + esc((w.info.name || '?').slice(0, 1)) + '</span>') + '<span>' + esc(w.info.name || 'Wallet') + '</span><i>Detected</i></button>';
+      }).join('') : '<p class="wnone">No browser wallet found on this device.</p>';
+      // open this page inside a wallet app (phones), or install one
+      var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      var links = mobile ? [
+        ['MetaMask', 'https://metamask.app.link/dapp/' + here],
+        ['Coinbase Wallet', 'https://go.cb-w.com/dapp?cb_url=' + encodeURIComponent(location.href)],
+        ['Trust Wallet', 'https://link.trustwallet.com/open_url?coin_id=60&url=' + encodeURIComponent(location.href)],
+        ['OKX Wallet', 'okx://wallet/dapp/url?dappUrl=' + encodeURIComponent(location.href)]
+      ] : [
+        ['MetaMask', 'https://metamask.io/download/'],
+        ['Rabby', 'https://rabby.io/'],
+        ['Coinbase Wallet', 'https://www.coinbase.com/wallet/downloads'],
+        ['Kraken Wallet', 'https://www.kraken.com/wallet']
+      ];
+      document.getElementById('wapp').innerHTML = '<span>' + (mobile ? 'Open this page in a wallet app' : (list.length ? 'Other wallets' : 'Get a wallet')) + '</span><div>' +
+        links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div>';
+      [].forEach.call(document.querySelectorAll('#wl .wopt'), function (b) {
+        b.addEventListener('click', function () {
+          var w = list[+b.getAttribute('data-i')];
+          b.classList.add('busy');
+          w.provider.request({ method: 'eth_requestAccounts' }).then(function (accs) {
+            if (!accs || !accs[0]) throw new Error('The wallet returned no account.');
+            use(w, accs); dlg.hidden = true;
+            if (pending) { pending.resolve(account); pending = null; }
+          }).catch(function (err) {
+            b.classList.remove('busy');
+            document.getElementById('werr').textContent = err && err.code === 4001 ? 'Connection request rejected in the wallet.' : (err && err.message) || 'Could not connect.';
+          });
+        });
+      });
+    }
+
+    // account menu once connected
+    var menu = document.createElement('div');
+    menu.id = 'wmenu'; menu.hidden = true;
+    document.body.appendChild(menu);
+    function openMenu() {
+      menu.innerHTML = '<div class="wmh">' + (safeIcon(info && info.icon) ? '<img src="' + esc(safeIcon(info.icon)) + '" alt="">' : '') + '<b>' + short(account) + '</b><small>' + esc((info && info.name) || 'Wallet') + '</small></div>' +
+        '<button type="button" data-a="copy">Copy address</button><a href="portfolio.html">Portfolio</a><a href="search.html?q=' + account + '">Look up in Search</a><button type="button" data-a="off">Disconnect</button>';
+      menu.hidden = false;
+      menu.querySelector('[data-a=copy]').addEventListener('click', function (e) { navigator.clipboard && navigator.clipboard.writeText(account); e.target.textContent = 'Copied'; });
+      menu.querySelector('[data-a=off]').addEventListener('click', function () { api.disconnect(); menu.hidden = true; });
+    }
+    document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('#wmenu') && !e.target.closest('#wbtn')) menu.hidden = true; });
+
+    var api = {
+      connect: function () {
+        if (account) return Promise.resolve(account);
+        return new Promise(function (resolve, reject) {
+          if (pending) pending.reject(new Error('Replaced by a new request.'));
+          pending = { resolve: resolve, reject: reject };
+          window.dispatchEvent(new Event('eip6963:requestProvider'));
+          renderList(); dlg.hidden = false;
+        });
+      },
+      disconnect: function () {
+        try { provider && provider.request && provider.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }).catch(function () {}); } catch (e) {}
+        account = null; provider = null; info = null; localStorage.removeItem(KEY); emit();
+      },
+      getProvider: function () { return provider; },
+      getAccount: function () { return account; },
+      onChange: function (fn) { listeners.push(fn); },
+      // reconnect silently to the wallet used last time, if it still trusts this site
+      ready: new Promise(function (resolve) {
+        var want = localStorage.getItem(KEY);
+        if (!want) return resolve(null);
+        setTimeout(function () {
+          var w = all().filter(function (x) { return (x.info.rdns || x.info.uuid) === want || (want === 'injected' && x.info.uuid === 'injected'); })[0];
+          if (!w) return resolve(null);
+          w.provider.request({ method: 'eth_accounts' }).then(function (accs) { if (accs && accs[0]) use(w, accs); resolve(account); }).catch(function () { resolve(null); });
+        }, 250);
+      })
+    };
+    var wb = document.getElementById('wbtn');
+    if (wb) wb.addEventListener('click', function () { if (account) { menu.hidden ? openMenu() : (menu.hidden = true); } else api.connect().catch(function () {}); });
+    return api;
+  })();
+  window.AvioWallet = W;
 
   /* ---------- footer ---------- */
   var foot = document.getElementById('foot');

@@ -6,6 +6,7 @@
 - Official token contract addresses, from the website, Search examples and README.
 
 ### Added
+- Connect wallet in the header of every page, in place of the X and GitHub icons (still in the footer and phone menu): lists every installed browser wallet (EIP-6963: MetaMask, Rabby, Coinbase, OKX, Kraken and others), offers wallet-app links on phones, remembers the wallet between pages, and has an account menu with Portfolio and Disconnect. The launchpad pages use this wallet.
 - Trading fee: creators pick 1% to 10% on buys and sells (fixed forever); 0.4% of it goes to the platform, the rest to the creator, paid in ETH. Shown on the launch page before signing, on Explore, and on Portfolio with fees earned and a Claim button for ETH that could not be sent.
 - Explore page (`/explore`): every launch with its logo, market cap, pool ETH and age; search and sort.
 - Portfolio page (`/portfolio`): a wallet's launchpad tokens, valued at each pool's price, and the tokens it launched.

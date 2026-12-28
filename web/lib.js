@@ -128,30 +128,28 @@ export async function balancesOf(launches, owner) {
   return res.map((x) => (x.status === 'success' ? x.result : 0n));
 }
 
-// ---------- wallet ----------
-let wallet = null, account = null;
-export const getAccount = () => account;
-export const getWallet = () => wallet;
+// ---------- wallet: the header's Connect wallet (main.js, EIP-6963) ----------
+let wallet = null;
+const W = () => window.AvioWallet;
+export const getAccount = () => (W() ? W().getAccount() : null);
+export const getWallet = () => {
+  const p = W() && W().getProvider();
+  if (!p) return null;
+  if (!wallet || wallet._p !== p) { wallet = createWalletClient({ chain: CHAIN, transport: custom(p) }); wallet._p = p; }
+  return wallet;
+};
+/** Opens the wallet picker if needed, then makes sure the wallet is on Ink. */
 export async function connect() {
-  if (!window.ethereum) throw new Error('No wallet found. Install a browser wallet such as MetaMask, Rabby or Kraken Wallet.');
-  wallet = createWalletClient({ chain: CHAIN, transport: custom(window.ethereum) });
-  [account] = await wallet.requestAddresses();
-  try { await wallet.switchChain({ id: CHAIN.id }); }
+  if (!W()) throw new Error('Wallet support did not load. Refresh the page.');
+  const account = await W().connect();
+  const w = getWallet();
+  try { await w.switchChain({ id: CHAIN.id }); }
   catch (e) {
-    if (e.code === 4902 || /Unrecognized chain|not been added/i.test(e.message || '')) await wallet.addChain({ chain: CHAIN });
+    if (e.code === 4902 || /Unrecognized chain|not been added|wallet_addEthereumChain/i.test(e.message || '')) await w.addChain({ chain: CHAIN });
     else throw e;
   }
   return account;
 }
-export function onAccountChange(fn) {
-  if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { account = a[0] || null; fn(account); });
-}
-/** Reconnect silently if the wallet already trusts the site. */
-export async function eagerConnect() {
-  if (!window.ethereum) return null;
-  try {
-    const accs = await window.ethereum.request({ method: 'eth_accounts' });
-    if (accs && accs[0]) { wallet = createWalletClient({ chain: CHAIN, transport: custom(window.ethereum) }); account = accs[0]; }
-  } catch { /* ignore */ }
-  return account;
-}
+export function onAccountChange(fn) { if (W()) W().onChange(fn); }
+/** The account restored from the last visit, if the wallet still trusts the site. */
+export async function eagerConnect() { return W() ? W().ready : null; }

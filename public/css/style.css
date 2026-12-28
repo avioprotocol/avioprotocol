@@ -63,17 +63,13 @@ code,pre{font-family:var(--mono)}
 .ddi a b{display:block;font-weight:500;font-size:13px}
 .ddi a i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
 .ddi a:hover b{color:var(--acc)}
-.soc{display:flex;align-items:center;gap:8px}
-.ico{display:grid;place-items:center;width:38px;height:38px;color:var(--ink2);transition:color .3s}
-.ico:hover{color:var(--ink)}
-.ico svg{width:15px;height:15px}
 .mbtn{display:none;padding:11px 15px;font-family:var(--display);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
 #mob{position:fixed;inset:0;z-index:19;background:rgba(3,2,5,.97);padding:100px var(--gut) 40px;display:flex;flex-direction:column;gap:6px;overflow:auto}
 #mob[hidden]{display:none}
 #mob a{font-family:var(--display);font-size:26px;padding:10px 0;border-bottom:1px solid var(--line)}
 #mob a small{display:block;font-family:var(--sans);font-size:13px;color:var(--mute)}
 @media (max-width:980px){.menu>.mi{display:none}.mbtn{display:block}.menu{gap:10px}}
-@media (max-width:420px){.mark b{font-size:12px;letter-spacing:.24em}.soc{gap:0}.ico{width:32px;height:34px}.ico::before,.ico::after{display:none}}
+@media (max-width:420px){.mark b{font-size:12px;letter-spacing:.24em}}
 
 /* ---------- chapter rail ---------- */
 .rail{position:fixed;right:var(--gut);top:50%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:var(--mono);font-size:11px;transition:opacity .4s}
@@ -410,3 +406,40 @@ code,pre{font-family:var(--mono)}
 .pcard .pend{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 12px var(--mono);color:#fcd34d;border-top:1px solid var(--line);padding-top:10px}
 .pcard .pend .lconn{padding:6px 10px}
 @media (min-width:901px){.launch .lst:has(> div:nth-child(5)){grid-template-columns:repeat(5,1fr)}}
+
+/* ---------- wallet ---------- */
+.wbtn{padding:11px 15px;font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.wbtn.on{text-transform:none;letter-spacing:.02em;font-family:var(--mono)}
+.wbtn .wdot{width:7px;height:7px;border-radius:50%;background:#86efac;box-shadow:0 0 8px #86efac}
+#wdlg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(3,2,5,.72);backdrop-filter:blur(6px);padding:16px}
+#wdlg[hidden]{display:none}
+.wbox{width:100%;max-width:400px;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line2);background:#0a0810;padding:20px}
+.wh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.wh b{font:500 18px var(--display)}
+.wx{background:none;border:0;color:var(--ink2);font-size:24px;line-height:1;cursor:pointer}
+.wl{display:flex;flex-direction:column;gap:8px}
+.wopt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line2);background:rgba(5,4,7,.8);color:var(--ink);font:500 14px var(--sans);text-align:left;cursor:pointer;transition:border-color .2s}
+.wopt:hover{border-color:var(--acc)}
+.wopt img,.wopt .wph{width:30px;height:30px;border-radius:8px;flex:none;object-fit:contain}
+.wopt .wph{display:grid;place-items:center;background:var(--line2);font:600 14px var(--display)}
+.wopt i{margin-left:auto;font:400 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#86efac}
+.wopt.busy i{color:var(--acc2)}.wopt.busy i::before{content:"Check wallet · "}
+.wnone{margin:4px 0;font:400 13px var(--sans);color:var(--ink2)}
+.werr{min-height:1em;margin:10px 0 0;font:400 13px var(--sans);color:#fca5a5}
+.wapp{margin-top:8px;border-top:1px solid var(--line);padding-top:12px}
+.wapp>span{display:block;font:400 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.wapp div{display:flex;flex-wrap:wrap;gap:8px}
+.wapp a{padding:7px 10px;border:1px solid var(--line2);font:400 12px var(--mono);color:var(--ink2)}
+.wapp a:hover{border-color:var(--acc);color:var(--ink)}
+.wnote{margin:14px 0 0;font:400 12px var(--sans);color:var(--mute)}
+#wmenu{position:fixed;z-index:150;top:64px;right:var(--gut);width:240px;border:1px solid var(--line2);background:#0a0810;padding:8px;display:flex;flex-direction:column}
+#wmenu[hidden]{display:none}
+.wmh{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:8px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.wmh img{grid-row:span 2;width:28px;height:28px;border-radius:6px}
+.wmh b{font:500 13px var(--mono)}.wmh small{font:400 11px var(--sans);color:var(--mute)}
+#wmenu a,#wmenu button{display:block;width:100%;padding:10px 8px;background:none;border:0;text-align:left;font:400 13px var(--sans);color:var(--ink2);cursor:pointer}
+#wmenu a:hover,#wmenu button:hover{color:var(--ink);background:rgba(167,139,250,.08)}
+@media (max-width:420px){.wbtn{padding:10px 11px;font-size:11px;letter-spacing:.08em}.mbtn{padding:10px 11px}}
+
+.wbtn .wshort{display:none}
+@media (max-width:480px){.wbtn .wlong{display:none}.wbtn .wshort{display:inline}.wbtn.on{font-size:11px}.menu{gap:8px}}
