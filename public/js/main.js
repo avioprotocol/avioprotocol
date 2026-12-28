@@ -303,7 +303,7 @@
 
   // launchpad status lines on the home page
   [].forEach.call(document.querySelectorAll('[data-lp-status]'), function (el) {
-    var live = cfg.launchpad && /^0x[0-9a-fA-F]{40}$/.test(cfg.launchpad.address || '');
+    var live = cfg.launchpad && !cfg.launchpad.locked && /^0x[0-9a-fA-F]{40}$/.test(cfg.launchpad.address || '');
     el.className = 'lpstat ' + (live ? 'live' : 'soon');
     el.innerHTML = live ? '<i></i>Live on Ink · <a href="launch.html">launch now</a>' : '<i></i>Opening soon on Ink · <a href="launch.html">see how it works</a>';
   });

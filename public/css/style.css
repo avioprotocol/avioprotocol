@@ -450,3 +450,11 @@ code,pre{font-family:var(--mono)}
 .lpstat a{color:var(--acc2)}
 @media (max-width:900px){#cue{display:none}}
 @media (max-width:900px) and (max-height:760px){.ch0{top:68%}}
+.llock{margin:24px 0 40px;border:1px solid var(--line2);background:rgba(5,4,7,.82);padding:44px 32px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.llock[hidden]{display:none}
+.llock .llk{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fcd34d;background:rgba(252,211,77,.1);border:1px solid rgba(252,211,77,.35);margin-bottom:18px}
+.llock .llk svg{width:26px;height:26px}
+.llock h2{font:500 clamp(30px,4vw,44px)/1.05 var(--display);margin:6px 0 12px}
+.llock>p:not(.k){max-width:52ch;color:var(--ink2);margin:0}
+.llock a:not(.btn){color:var(--acc2)}
+.llock .act{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:24px}

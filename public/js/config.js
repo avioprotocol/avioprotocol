@@ -15,6 +15,8 @@ window.AVIO = {
   tokenBaseExplorer: '',
   // Avio Launchpad on Ink: set the contract address once it is deployed
   launchpad: {
+    // true = the launch form is closed on the website (set to false to open it)
+    locked: true,
     address: '',
     chainId: 57073,
     rpc: 'https://rpc-gel.inkonchain.com',

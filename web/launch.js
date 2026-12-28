@@ -1,6 +1,6 @@
 // Launch page: create a token and its pool, with an optional on-chain logo.
 import { parseEther, formatEther, decodeEventLog, toHex } from 'viem';
-import { PAD, SUPPLY, MAX_LOGO, PLATFORM_FEE_BPS, pct, padAbi, pub, $, esc, short, eth, tok, report, link, row, errText,
+import { cfg, PAD, SUPPLY, MAX_LOGO, PLATFORM_FEE_BPS, pct, padAbi, pub, $, esc, short, eth, tok, report, link, row, errText,
   allLaunches, withMarket, avatar, fillLogos, ago, connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
 
 let fee = 0n, minLiq = 0n, logoBytes = null;
@@ -153,6 +153,15 @@ async function loadRecent() {
 }
 
 async function init() {
+  if (cfg.launchpad && cfg.launchpad.locked) {
+    // launching is closed for now: show the lock panel instead of the form
+    $('llock').hidden = false;
+    document.querySelector('.lgrid').remove();
+    $('lpad').innerHTML = '<span class="soon">Locked · opening soon</span>';
+    ['lfee', 'lmin'].forEach((id) => ($(id).textContent = '—'));
+    loadRecent();
+    return;
+  }
   $('lpad').innerHTML = PAD ? link('address', PAD, PAD) : '<span class="soon">Not deployed yet</span>';
   if (PAD) {
     try {
