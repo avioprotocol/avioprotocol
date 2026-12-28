@@ -23,6 +23,9 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     uint256 public constant MAX_MIN_LIQUIDITY = 10 ether;
     /// @notice The creator buy is capped at a quarter of the pool's ETH (about 20% of supply).
     uint256 public constant MAX_DEV_BUY_DIVISOR = 4;
+    /// @notice Lowest and highest trading fee a creator can choose: 1% and 10%.
+    uint256 public constant MIN_TRADE_FEE_BPS = 100;
+    uint256 public constant MAX_TRADE_FEE_BPS = 1_000;
     /// @notice Largest logo accepted, in bytes. The page shrinks images to 256x256 first.
     uint256 public constant MAX_LOGO_BYTES = 24_000;
     /// @notice Where LP tokens go: nobody holds the key to this address.
@@ -42,6 +45,7 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         uint64 launchedAt;
         uint64 launchBlock;
         bool hasLogo;
+        uint16 feeBps;
     }
 
     Launch[] private _launches;
@@ -77,6 +81,7 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     error FeeTransferFailed();
     error TransferFailed();
     error BadLogo();
+    error BadTradeFee();
 
     constructor(
         IUniswapV2Factory dexFactory_,
@@ -101,10 +106,11 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     /// @notice Launch a token and its pool.
     /// @param name Token name, 1 to 32 bytes.
     /// @param symbol Token symbol, 1 to 12 bytes.
+    /// @param feeBps Trading fee on buys and sells, 100 (1%) to 1000 (10%). 40 (0.4%) of it goes to the platform.
     /// @param devBuyEth ETH the creator spends buying from the new pool right after it opens (0 for none).
     /// @param logo Image bytes (PNG, JPEG, WebP or GIF, at most MAX_LOGO_BYTES), or empty for no logo.
     /// @dev msg.value = launchFee + pool ETH + devBuyEth. Everything above the fee and the buy goes to the pool.
-    function launch(string calldata name, string calldata symbol, uint256 devBuyEth, bytes calldata logo)
+    function launch(string calldata name, string calldata symbol, uint256 feeBps, uint256 devBuyEth, bytes calldata logo)
         external
         payable
         nonReentrant
@@ -112,22 +118,27 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     {
         uint256 liquidityEth = _checkLaunch(name, symbol, devBuyEth);
         _checkLogo(logo);
+        if (feeBps < MIN_TRADE_FEE_BPS || feeBps > MAX_TRADE_FEE_BPS) revert BadTradeFee();
 
         // 1. The token: whole supply minted to this contract.
-        token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender, address(this)));
+        token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender, weth, feeBps));
 
         // 2-3. The pool, its liquidity, and the LP tokens burned.
         uint256 lpBurned;
         (pair, lpBurned) = _openPool(token, liquidityEth);
+        // Fees start now: the pool holds the liquidity, so the token can find it.
+        LaunchToken(payable(token)).setPair(pair);
 
-        // 4. Optional creator buy, at the pool's own price.
+        // 4. Optional creator buy, at the pool's own price (the trading fee applies to it too).
         uint256 devBuyTokens;
         if (devBuyEth != 0) devBuyTokens = _buy(token, pair, devBuyEth, msg.sender);
 
         // 5. Fee.
         _payFee();
 
-        _launches.push(Launch(token, pair, msg.sender, uint64(block.timestamp), uint64(block.number), logo.length != 0));
+        _launches.push(
+            Launch(token, pair, msg.sender, uint64(block.timestamp), uint64(block.number), logo.length != 0, uint16(feeBps))
+        );
         launchIndexPlusOne[token] = _launches.length;
         if (logo.length != 0) emit TokenLogo(token, logo);
         emit Launched(token, pair, msg.sender, name, symbol, liquidityEth, lpBurned, devBuyEth, devBuyTokens);
@@ -168,7 +179,7 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         pair = dexFactory.getPair(token, address(weth));
         if (pair == address(0)) pair = dexFactory.createPair(token, address(weth));
         if (IUniswapV2Pair(pair).totalSupply() != 0) revert PoolNotEmpty();
-        if (!LaunchToken(token).transfer(pair, TOKEN_SUPPLY)) revert TransferFailed();
+        if (!LaunchToken(payable(token)).transfer(pair, TOKEN_SUPPLY)) revert TransferFailed();
         weth.deposit{value: liquidityEth}();
         if (!weth.transfer(pair, liquidityEth)) revert TransferFailed();
         lpBurned = IUniswapV2Pair(pair).mint(DEAD);
@@ -189,7 +200,9 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         out = (inWithFee * reserveOut) / (reserveIn * 1000 + inWithFee);
         weth.deposit{value: ethIn}();
         if (!weth.transfer(pair, ethIn)) revert TransferFailed();
+        uint256 before = LaunchToken(payable(token)).balanceOf(to);
         IUniswapV2Pair(pair).swap(tokenIs0 ? out : 0, tokenIs0 ? 0 : out, to, "");
+        out = LaunchToken(payable(token)).balanceOf(to) - before;
     }
 
     // ---------- views ----------

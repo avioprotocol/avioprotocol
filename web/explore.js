@@ -1,5 +1,5 @@
 // Explore page: every launch, with logo, market cap, pool and age.
-import { PAD, $, esc, short, eth, ago, report, link, errText, allLaunches, withMarket, avatar, fillLogos } from './lib.js';
+import { PAD, pct, $, esc, short, eth, ago, report, link, errText, allLaunches, withMarket, avatar, fillLogos } from './lib.js';
 
 let all = [];
 
@@ -8,13 +8,14 @@ function render() {
   const sort = $('xsort').value;
   let list = all.filter((x) => !q || x.name.toLowerCase().includes(q) || x.symbol.toLowerCase().includes(q) || x.token.toLowerCase().includes(q) || x.creator.toLowerCase().includes(q));
   if (sort === 'mcap') list = list.slice().sort((a, b) => (b.mcap > a.mcap ? 1 : b.mcap < a.mcap ? -1 : 0));
+  else if (sort === 'fee') list = list.slice().sort((a, b) => a.feeBps - b.feeBps);
   else if (sort === 'pool') list = list.slice().sort((a, b) => (b.eRes > a.eRes ? 1 : b.eRes < a.eRes ? -1 : 0));
   const box = $('xlist');
   if (!list.length) { box.innerHTML = '<p class="st">' + (all.length ? 'No launch matches “' + esc(q) + '”.' : 'No launches yet. <a href="launch.html">Be the first →</a>') + '</p>'; return; }
   box.innerHTML = '<div class="xgrid">' + list.map((x) =>
     '<article class="xcard">' +
       '<div class="xtop">' + avatar(x, x.symbol, 52) + '<span class="nm"><b>' + esc(x.name) + '</b><em>$' + esc(x.symbol) + '</em></span><span class="age">' + ago(x.launchedAt) + '</span></div>' +
-      '<div class="xnum"><div><span>Market cap</span><b>' + eth(x.mcap) + ' ETH</b></div><div><span>Pool</span><b>' + eth(x.eRes) + ' ETH</b></div></div>' +
+      '<div class="xnum"><div><span>Market cap</span><b>' + eth(x.mcap) + ' ETH</b></div><div><span>Pool</span><b>' + eth(x.eRes) + ' ETH</b></div><div><span>Fee</span><b>' + pct(x.feeBps) + '</b></div></div>' +
       '<div class="xmeta"><span>Creator ' + link('address', x.creator) + '</span><span>Token ' + link('token', x.token) + '</span></div>' +
       '<a class="xgo" href="' + report(x.token) + '">→ Avio report</a>' +
     '</article>').join('') + '</div>';

@@ -402,3 +402,11 @@ code,pre{font-family:var(--mono)}
 .ptok em{font-style:normal;color:var(--acc)}
 .launch .disc{font:400 12px var(--sans);color:var(--mute);margin-top:10px}
 @media (max-width:560px){.xbar{flex-wrap:wrap}.xbar input{flex-basis:100%}.xbar select,.xbar .lconn{flex:1}}
+.lform .lfee b{color:var(--acc2);font:500 13px var(--mono);letter-spacing:0;margin-left:6px}
+.lform .lfee input[type=range]{padding:0;border:0;background:none;accent-color:var(--deep);height:24px;cursor:pointer}
+.xnum{grid-template-columns:1fr 1fr 1fr}
+.pcard{flex-wrap:wrap}
+.pcard .mc a{color:var(--acc2)}
+.pcard .pend{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 12px var(--mono);color:#fcd34d;border-top:1px solid var(--line);padding-top:10px}
+.pcard .pend .lconn{padding:6px 10px}
+@media (min-width:901px){.launch .lst:has(> div:nth-child(5)){grid-template-columns:repeat(5,1fr)}}

@@ -14,7 +14,7 @@ contract ReentrantRecipient {
     receive() external payable {
         if (!tried) {
             tried = true;
-            pad.launch{value: 1 ether}("Again", "AGN", 0, "");
+            pad.launch{value: 1 ether}("Again", "AGN", 500, 0, "");
         }
     }
 }
@@ -37,9 +37,13 @@ contract AvioLaunchpadForkTest is Test {
 
     uint256 constant FEE = 0.001 ether;
     uint256 constant MIN_LIQ = 0.01 ether;
+    uint256 constant TF = 500; // 5% trading fee in most tests
 
     function setUp() public {
         vm.createSelectFork(vm.envOr("INK_RPC_URL", string("https://rpc-gel.inkonchain.com")));
+        // Well-known test addresses carry EIP-7702 "sweeper" code on Ink mainnet: clear it.
+        address[4] memory actors = [owner, treasury, alice, bob];
+        for (uint256 i; i < actors.length; ++i) vm.etch(actors[i], "");
         pad = new AvioLaunchpad(FACTORY, WETH, owner, treasury, FEE, MIN_LIQ);
         vm.deal(alice, 100 ether);
         vm.deal(bob, 100 ether);
@@ -57,23 +61,27 @@ contract AvioLaunchpadForkTest is Test {
         return (x * resOut) / (resIn * 1000 + x);
     }
 
-    /// Buy through the pair directly, like any router would.
-    function _buy(address who, address token, address pair, uint256 ethIn) internal returns (uint256 out) {
+    /// Buy through the pair directly, like any router would. Returns what the buyer actually received.
+    function _buy(address who, address token, address pair, uint256 ethIn) internal returns (uint256 got) {
         (uint256 tRes, uint256 eRes) = _reserves(token, pair);
-        out = _out(ethIn, eRes, tRes);
+        uint256 out = _out(ethIn, eRes, tRes);
+        uint256 before = LaunchToken(payable(token)).balanceOf(who);
         vm.startPrank(who);
         WETH.deposit{value: ethIn}();
         WETH.transfer(pair, ethIn);
         bool t0 = IUniswapV2Pair(pair).token0() == token;
         IUniswapV2Pair(pair).swap(t0 ? out : 0, t0 ? 0 : out, who, "");
         vm.stopPrank();
+        got = LaunchToken(payable(token)).balanceOf(who) - before;
     }
 
+    /// Sell the way fee-on-transfer-aware routers do: send, then price what the pair actually got.
     function _sell(address who, address token, address pair, uint256 tokensIn) internal returns (uint256 out) {
-        (uint256 tRes, uint256 eRes) = _reserves(token, pair);
-        out = _out(tokensIn, tRes, eRes);
         vm.startPrank(who);
-        LaunchToken(token).transfer(pair, tokensIn);
+        LaunchToken(payable(token)).transfer(pair, tokensIn);
+        (uint256 tRes, uint256 eRes) = _reserves(token, pair);
+        uint256 inPair = LaunchToken(payable(token)).balanceOf(pair) - tRes;
+        out = _out(inPair, tRes, eRes);
         bool t0 = IUniswapV2Pair(pair).token0() == token;
         IUniswapV2Pair(pair).swap(t0 ? 0 : out, t0 ? out : 0, who, "");
         vm.stopPrank();
@@ -85,10 +93,10 @@ contract AvioLaunchpadForkTest is Test {
         uint256 liq = 1 ether;
         uint256 treasuryBefore = treasury.balance;
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + liq}("Rocket", "RKT", 0, "");
+        (address token, address pair) = pad.launch{value: FEE + liq}("Rocket", "RKT", TF, 0, "");
 
         assertEq(FACTORY.getPair(token, address(WETH)), pair, "pair registered on the real factory");
-        LaunchToken t = LaunchToken(token);
+        LaunchToken t = LaunchToken(payable(token));
         assertEq(t.name(), "Rocket");
         assertEq(t.symbol(), "RKT");
         assertEq(t.totalSupply(), pad.TOKEN_SUPPLY());
@@ -119,32 +127,34 @@ contract AvioLaunchpadForkTest is Test {
         uint256 liq = 2 ether;
         uint256 dev = 0.5 ether; // the maximum: a quarter of the pool ETH
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Dev", "DEV", dev, "");
-        uint256 expected = _out(dev, liq, pad.TOKEN_SUPPLY());
-        assertEq(LaunchToken(token).balanceOf(alice), expected, "creator got the pool price");
-        assertLt(expected, pad.TOKEN_SUPPLY() / 5, "under 20% of supply");
+        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Dev", "DEV", TF, dev, "");
+        uint256 gross = _out(dev, liq, pad.TOKEN_SUPPLY());
+        uint256 fee = gross * TF / 10_000;
+        assertEq(LaunchToken(payable(token)).balanceOf(alice), gross - fee, "creator got the pool price, minus the trading fee");
+        assertEq(LaunchToken(payable(token)).balanceOf(token), fee, "fee collected in the token contract");
+        assertLt(gross, pad.TOKEN_SUPPLY() / 5, "under 20% of supply");
         (uint256 tRes, uint256 eRes) = _reserves(token, pair);
         assertEq(eRes, liq + dev);
-        assertEq(tRes, pad.TOKEN_SUPPLY() - expected);
+        assertEq(tRes, pad.TOKEN_SUPPLY() - gross);
         assertEq(address(pad).balance, 0);
     }
 
     function test_tradersCanBuyAndSell() public {
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Trade", "TRD", 0, "");
+        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Trade", "TRD", TF, 0, "");
         uint256 got = _buy(bob, token, pair, 0.1 ether);
         assertGt(got, 0);
-        assertEq(LaunchToken(token).balanceOf(bob), got);
+        assertEq(LaunchToken(payable(token)).balanceOf(bob), got);
         uint256 ethBefore = WETH.balanceOf(bob);
         uint256 back = _sell(bob, token, pair, got);
         assertEq(WETH.balanceOf(bob) - ethBefore, back);
-        assertLt(back, 0.1 ether, "round trip loses only the 0.3% fees");
-        assertGt(back, 0.099 ether);
+        assertLt(back, 0.1 ether);
+        assertGt(back, 0.088 ether, "round trip loses about 2 x (5% fee + 0.3% pool fee)");
     }
 
     function test_launchedTokenHasNoAdminSurface() public {
         vm.prank(alice);
-        (address token,) = pad.launch{value: FEE + 1 ether}("Plain", "PLN", 0, "");
+        (address token,) = pad.launch{value: FEE + 1 ether}("Plain", "PLN", TF, 0, "");
         // none of the usual admin selectors exist on the token
         bytes4[6] memory sels = [bytes4(keccak256("mint(address,uint256)")), bytes4(keccak256("owner()")),
             bytes4(keccak256("pause()")), bytes4(keccak256("burn(uint256)")),
@@ -167,7 +177,7 @@ contract AvioLaunchpadForkTest is Test {
         bytes memory logo = _png(5000);
         vm.recordLogs();
         vm.prank(alice);
-        (address token,) = pad.launch{value: FEE + 1 ether}("Logo", "LGO", 0, logo);
+        (address token,) = pad.launch{value: FEE + 1 ether}("Logo", "LGO", TF, 0, logo);
         Vm.Log[] memory logs = vm.getRecordedLogs();
         bytes32 sig = keccak256("TokenLogo(address,bytes)");
         bool found;
@@ -190,9 +200,9 @@ contract AvioLaunchpadForkTest is Test {
         bytes memory webp = _png(100);
         webp[0] = 0x52; webp[1] = 0x49; webp[2] = 0x46; webp[3] = 0x46; webp[8] = 0x57; webp[9] = 0x45; webp[10] = 0x42; webp[11] = 0x50;
         vm.startPrank(alice);
-        pad.launch{value: FEE + 0.1 ether}("J", "J", 0, jpg);
-        pad.launch{value: FEE + 0.1 ether}("G", "G", 0, gif);
-        pad.launch{value: FEE + 0.1 ether}("W", "W", 0, webp);
+        pad.launch{value: FEE + 0.1 ether}("J", "J", TF, 0, jpg);
+        pad.launch{value: FEE + 0.1 ether}("G", "G", TF, 0, gif);
+        pad.launch{value: FEE + 0.1 ether}("W", "W", TF, 0, webp);
         vm.stopPrank();
         assertEq(pad.launchCount(), 3);
     }
@@ -200,21 +210,21 @@ contract AvioLaunchpadForkTest is Test {
     function test_logo_rejectsSvgOversizeAndJunk() public {
         vm.startPrank(alice);
         vm.expectRevert(AvioLaunchpad.BadLogo.selector);
-        pad.launch{value: FEE + 1 ether}("S", "S", 0, bytes("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>"));
+        pad.launch{value: FEE + 1 ether}("S", "S", TF, 0, bytes("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>"));
         vm.expectRevert(AvioLaunchpad.BadLogo.selector);
-        pad.launch{value: FEE + 1 ether}("S", "S", 0, _png(24_001));
+        pad.launch{value: FEE + 1 ether}("S", "S", TF, 0, _png(24_001));
         vm.expectRevert(AvioLaunchpad.BadLogo.selector);
-        pad.launch{value: FEE + 1 ether}("S", "S", 0, hex"89504e47");
+        pad.launch{value: FEE + 1 ether}("S", "S", TF, 0, hex"89504e47");
         vm.stopPrank();
         // the maximum size is fine
         vm.prank(alice);
-        pad.launch{value: FEE + 1 ether}("Max", "MAX", 0, _png(24_000));
+        pad.launch{value: FEE + 1 ether}("Max", "MAX", TF, 0, _png(24_000));
         assertTrue(pad.launchAt(0).hasLogo);
     }
 
     function test_noLogo_isFine() public {
         vm.prank(alice);
-        pad.launch{value: FEE + 1 ether}("Bare", "BARE", 0, "");
+        pad.launch{value: FEE + 1 ether}("Bare", "BARE", TF, 0, "");
         assertFalse(pad.launchAt(0).hasLogo);
     }
 
@@ -231,7 +241,7 @@ contract AvioLaunchpadForkTest is Test {
         vm.stopPrank();
 
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Front", "FRN", 0, "");
+        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Front", "FRN", TF, 0, "");
         assertEq(token, predicted);
         assertEq(pair, early, "the pre-created pair is used");
         (uint256 tRes, uint256 eRes) = _reserves(token, pair);
@@ -248,7 +258,7 @@ contract AvioLaunchpadForkTest is Test {
         pad.setFeeRecipient(address(r));
         vm.prank(alice);
         vm.expectRevert(AvioLaunchpad.FeeTransferFailed.selector);
-        pad.launch{value: FEE + 1 ether}("Re", "RE", 0, "");
+        pad.launch{value: FEE + 1 ether}("Re", "RE", TF, 0, "");
     }
 
     function test_rejectingFeeRecipient_revertsLaunch() public {
@@ -257,7 +267,7 @@ contract AvioLaunchpadForkTest is Test {
         pad.setFeeRecipient(address(r));
         vm.prank(alice);
         vm.expectRevert(AvioLaunchpad.FeeTransferFailed.selector);
-        pad.launch{value: FEE + 1 ether}("X", "X", 0, "");
+        pad.launch{value: FEE + 1 ether}("X", "X", TF, 0, "");
     }
 
     // ---------- input checks ----------
@@ -265,21 +275,21 @@ contract AvioLaunchpadForkTest is Test {
     function test_rejects_badInput() public {
         vm.startPrank(alice);
         vm.expectRevert(AvioLaunchpad.BadName.selector);
-        pad.launch{value: 1 ether}("", "A", 0, "");
+        pad.launch{value: 1 ether}("", "A", TF, 0, "");
         vm.expectRevert(AvioLaunchpad.BadName.selector);
-        pad.launch{value: 1 ether}("123456789012345678901234567890123", "A", 0, "");
+        pad.launch{value: 1 ether}("123456789012345678901234567890123", "A", TF, 0, "");
         vm.expectRevert(AvioLaunchpad.BadSymbol.selector);
-        pad.launch{value: 1 ether}("A", "", 0, "");
+        pad.launch{value: 1 ether}("A", "", TF, 0, "");
         vm.expectRevert(AvioLaunchpad.BadSymbol.selector);
-        pad.launch{value: 1 ether}("A", "1234567890123", 0, "");
+        pad.launch{value: 1 ether}("A", "1234567890123", TF, 0, "");
         vm.expectRevert(AvioLaunchpad.NotEnoughEth.selector);
-        pad.launch{value: FEE - 1}("A", "A", 0, "");
+        pad.launch{value: FEE - 1}("A", "A", TF, 0, "");
         vm.expectRevert(AvioLaunchpad.LiquidityTooLow.selector);
-        pad.launch{value: FEE}("A", "A", 0, "");
+        pad.launch{value: FEE}("A", "A", TF, 0, "");
         vm.expectRevert(AvioLaunchpad.LiquidityTooLow.selector);
-        pad.launch{value: FEE + MIN_LIQ - 1}("A", "A", 0, "");
+        pad.launch{value: FEE + MIN_LIQ - 1}("A", "A", TF, 0, "");
         vm.expectRevert(AvioLaunchpad.DevBuyTooLarge.selector);
-        pad.launch{value: FEE + 1 ether + 0.26 ether}("A", "A", 0.26 ether, "");
+        pad.launch{value: FEE + 1 ether + 0.26 ether}("A", "A", TF, 0.26 ether, "");
         vm.stopPrank();
     }
 
@@ -308,7 +318,7 @@ contract AvioLaunchpadForkTest is Test {
 
         // with no fee, every wei goes to the pool
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: 1 ether}("Free", "FRE", 0, "");
+        (address token, address pair) = pad.launch{value: 1 ether}("Free", "FRE", TF, 0, "");
         (, uint256 eRes) = _reserves(token, pair);
         assertEq(eRes, 1 ether);
     }
@@ -324,9 +334,9 @@ contract AvioLaunchpadForkTest is Test {
 
     function test_recentLaunches_newestFirst() public {
         vm.startPrank(alice);
-        (address a,) = pad.launch{value: FEE + 0.1 ether}("A", "A", 0, "");
-        (address b,) = pad.launch{value: FEE + 0.1 ether}("B", "B", 0, "");
-        (address c,) = pad.launch{value: FEE + 0.1 ether}("C", "C", 0, "");
+        (address a,) = pad.launch{value: FEE + 0.1 ether}("A", "A", TF, 0, "");
+        (address b,) = pad.launch{value: FEE + 0.1 ether}("B", "B", TF, 0, "");
+        (address c,) = pad.launch{value: FEE + 0.1 ether}("C", "C", TF, 0, "");
         vm.stopPrank();
         AvioLaunchpad.Launch[] memory page = pad.recentLaunches(0, 2);
         assertEq(page.length, 2);
@@ -343,10 +353,10 @@ contract AvioLaunchpadForkTest is Test {
         uint256 dev = bound(uint256(devRaw), 0, liq / 4);
         vm.deal(alice, liq + dev + FEE);
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Fuzz", "FZZ", dev, "");
+        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Fuzz", "FZZ", TF, dev, "");
         (uint256 tRes, uint256 eRes) = _reserves(token, pair);
         assertEq(eRes, liq + dev);
-        assertEq(tRes + LaunchToken(token).balanceOf(alice), pad.TOKEN_SUPPLY());
+        assertEq(tRes + LaunchToken(payable(token)).balanceOf(alice) + LaunchToken(payable(token)).balanceOf(token), pad.TOKEN_SUPPLY());
         assertEq(address(pad).balance, 0);
         assertEq(alice.balance, 0);
     }

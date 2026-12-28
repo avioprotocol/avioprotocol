@@ -9,12 +9,14 @@ export const CHAIN = { ...ink, id: L.chainId || ink.id, rpcUrls: { default: { ht
 export const EXPLORER = (L.explorer || 'https://explorer.inkonchain.com').replace(/\/$/, '');
 export const SUPPLY = 1_000_000_000n * 10n ** 18n;
 export const MAX_LOGO = 24_000;
+export const PLATFORM_FEE_BPS = 40;
+export const pct = (bps) => (Number(bps) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
 
 const launchTuple = { type: 'tuple[]', components: [
   { name: 'token', type: 'address' }, { name: 'pair', type: 'address' }, { name: 'creator', type: 'address' },
-  { name: 'launchedAt', type: 'uint64' }, { name: 'launchBlock', type: 'uint64' }, { name: 'hasLogo', type: 'bool' }] };
+  { name: 'launchedAt', type: 'uint64' }, { name: 'launchBlock', type: 'uint64' }, { name: 'hasLogo', type: 'bool' }, { name: 'feeBps', type: 'uint16' }] };
 export const padAbi = [
-  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'logo', type: 'bytes' }], outputs: [{ name: 'token', type: 'address' }, { name: 'pair', type: 'address' }] },
+  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'feeBps', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'logo', type: 'bytes' }], outputs: [{ name: 'token', type: 'address' }, { name: 'pair', type: 'address' }] },
   { type: 'function', name: 'launchFee', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'minLiquidity', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'launchCount', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
@@ -26,6 +28,11 @@ const erc20Abi = [
   { type: 'function', name: 'name', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
   { type: 'function', name: 'symbol', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
   { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+];
+export const feeTokenAbi = [
+  { type: 'function', name: 'creatorEthPaid', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'pendingEth', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'claimEth', stateMutability: 'nonpayable', inputs: [], outputs: [] },
 ];
 const pairAbi = [
   { type: 'function', name: 'getReserves', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint112' }, { type: 'uint112' }, { type: 'uint32' }] },

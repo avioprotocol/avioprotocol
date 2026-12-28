@@ -11,26 +11,40 @@ while a launchpad moves funds. Keep the two apart in how you describe them.
 
 ## How a launch works
 
-`launch(name, symbol, devBuyEth, logo)` with `msg.value = launch fee + pool ETH + devBuyEth`:
+`launch(name, symbol, feeBps, devBuyEth, logo)` with `msg.value = launch fee + pool ETH + devBuyEth`:
 
-1. Deploys a `LaunchToken`: 1,000,000,000 tokens, 18 decimals, all minted to the launchpad.
+1. Deploys a `LaunchToken`: 1,000,000,000 tokens, 18 decimals, all minted to the launchpad, with the
+   creator's trading fee (`feeBps`, 100 = 1% to 1000 = 10%) fixed forever.
 2. Creates the token/WETH pair on Uniswap V2 (or reuses an empty pair someone created in advance).
 3. Puts **the whole supply** and the pool ETH into the pair; the LP tokens go to `0x…dEaD`.
-4. Optional creator buy: spends `devBuyEth` buying from the new pool at its own price, capped at a
+4. Tells the token where its pool is, which switches the trading fee on.
+5. Optional creator buy: spends `devBuyEth` buying from the new pool at its own price, capped at a
    quarter of the pool ETH (just under 20% of supply).
-5. Pays the launch fee to the fee recipient.
-6. If a logo was given, emits it in a `TokenLogo(token, logo)` event. Logos are PNG, JPEG, WebP or GIF
+6. Pays the launch fee to the fee recipient.
+7. If a logo was given, emits it in a `TokenLogo(token, logo)` event. Logos are PNG, JPEG, WebP or GIF
    (checked by their first bytes; SVG is refused), at most 24,000 bytes. The website crops and shrinks
    images to 256×256 before sending, and reads them back from the event at the launch's block.
 
 The launchpad keeps no tokens, ETH or WETH between transactions.
+
+## Trading fee
+
+- Taken on **buys and sells through the launch pool** only; wallet-to-wallet transfers are free.
+- The creator picks 1% to 10% at launch; it can never change. **0.4 percentage points go to the platform**
+  (the launchpad's fee recipient), the rest to the creator. Example: 5% → creator 4.6%, platform 0.4%.
+- Fees are collected as tokens in the token contract. On a sell, once they reach 0.05% of supply, up to
+  0.2% of supply is swapped to ETH in the pool (via a small `FeeReceiver`, because Uniswap V2 will not
+  send swap output to the token itself) and the ETH is sent to the creator and the platform.
+- A recipient that refuses ETH never blocks trading: its share waits in `pendingEth` for `claimEth()`.
+- Routers must use their fee-on-transfer swap functions (the pair receives the amount minus the fee).
 
 ## What nobody can do afterwards
 
 | | Launched token | Pool | Launchpad owner |
 |---|---|---|---|
 | Mint more tokens | no | — | no |
-| Pause, blacklist, tax transfers | no | — | no |
+| Pause or blacklist | no | — | no |
+| Change the trading fee | no (fixed at launch) | — | no |
 | Upgrade the code | no | — | no |
 | Withdraw the liquidity | — | no (LP burned) | no |
 | Change the launch fee | — | — | yes, max 0.05 ETH |
@@ -56,6 +70,10 @@ The pages live on the main site: `/launch` (launch with a logo), `/explore` (eve
 bundled into `public/js/lp/` with `npm run build:web`. After deploying, put the launchpad address in `launchpad.address` in
 `public/js/config.js`; until then the page shows "Not deployed yet" and the form stays closed.
 
+> Ink mainnet note: the well-known test wallets (Foundry/Anvil accounts and `makeAddr` names) carry EIP-7702
+> "sweeper" code on Ink that forwards any ETH they receive. The tests clear that code on the fork. Never use
+> a test key, or any key that has been shared, as the owner, fee recipient or creator.
+
 ## Develop
 
 Requires [Foundry](https://book.getfoundry.sh/getting-started/installation) and Node.js.
@@ -68,7 +86,7 @@ forge test            # runs against a fork of Ink mainnet via the public RPC
 
 `INK_RPC_URL` overrides the RPC used by the tests.
 
-### Tests (17, all on an Ink mainnet fork)
+### Tests (27, all on an Ink mainnet fork)
 
 - the pool holds the whole supply and the pool ETH; all LP is burned; the launchpad keeps nothing
 - creator buy gets the pool price and stays under 20% of supply
@@ -79,6 +97,9 @@ forge test            # runs against a fork of Ink mainnet via the public RPC
 - input checks, capped owner settings, two-step ownership transfer, launch listing
 - logos: emitted and flagged; PNG, JPEG, GIF and WebP accepted; SVG, junk and oversize refused
 - fuzzed accounting: every wei ends up in the pool or with the creator
+- fees: 1%–10% bounds; buy and sell fees; free wallet transfers; ETH split 0.4% to the platform;
+  the swap threshold and cap; a creator or platform refusing ETH (kept for `claimEth`); a re-entering
+  creator; fuzzed trades conserve every token
 
 ## Try it locally (no real funds)
 

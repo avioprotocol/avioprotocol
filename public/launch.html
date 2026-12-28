@@ -36,7 +36,7 @@
 <section class="lst rv" aria-label="Launchpad status">
   <div><span>Network</span><b>Ink · 57073</b></div>
   <div><span>Launchpad</span><b id="lpad">—</b></div>
-  <div><span>Launch fee</span><b id="lfee">—</b></div>
+  <div><span>Launch fee (once)</span><b id="lfee">—</b></div>
   <div><span>Minimum pool</span><b id="lmin">—</b></div>
 </section>
 
@@ -48,6 +48,7 @@
     <div class="llogo"><span>Logo (optional)</span>
       <label class="lfile"><input type="file" id="llogo" accept="image/png,image/jpeg,image/webp,image/gif"><b>Choose image</b><small>PNG, JPEG, WebP or GIF. Cropped to a square, shrunk to 256×256 and stored on-chain with the launch. It can never be changed.</small></label>
       <div id="llogoprev" class="lprev"></div><p class="lerr" id="llogoerr"></p></div>
+    <label class="lfee">Trading fee <b id="lfeeval">5%</b><input id="lfeepct" type="range" min="1" max="10" step="0.1" value="5" aria-label="Trading fee in percent"><small id="lfeesplit"></small></label>
     <label>Pool ETH<input id="lpool" inputmode="decimal" placeholder="0.5"><small>Pairs with the whole supply. Sets the starting price.</small></label>
     <label>Creator buy (optional)<input id="ldev" inputmode="decimal" placeholder="0"><small>Bought from the new pool at its price, in the same transaction. Max a quarter of the pool ETH.</small></label>
     <label class="ack"><input type="checkbox" id="lack"><span>I understand the launchpad is not audited, the liquidity can never be withdrawn, and new tokens can lose all their value.</span></label>
@@ -71,9 +72,10 @@
   <p class="k">What is locked in</p>
   <h2>Nobody can change it afterwards.</h2>
   <div class="grid">
-    <article class="card"><span class="tag">Token</span><h3>No owner</h3><p>Fixed supply of 1,000,000,000. No mint, pause, blacklist, transfer tax or upgrade. Not even the launchpad can touch it.</p></article>
+    <article class="card"><span class="tag">Token</span><h3>No owner</h3><p>Fixed supply of 1,000,000,000. No mint, pause, blacklist or upgrade, and the fee can never change. Not even the launchpad can touch it.</p></article>
     <article class="card"><span class="tag">Pool</span><h3>LP burned</h3><p>Every LP token goes to <code>0x…dEaD</code> in the launch transaction. The liquidity can never be pulled.</p></article>
-    <article class="card"><span class="tag">Creator</span><h3>Fair start</h3><p>The creator gets no free tokens. An optional buy pays the pool price and is capped at about 20% of supply.</p></article>
+    <article class="card"><span class="tag">Fees</span><h3>1% to 10%, in ETH</h3><p>The creator picks a trading fee on buys and sells, fixed forever. 0.4% of it goes to the platform, the rest to the creator, paid in ETH. Wallet-to-wallet transfers are free.</p></article>
+    <article class="card"><span class="tag">Creator</span><h3>Fair start</h3><p>The creator gets no free tokens. An optional buy pays the pool price and the trading fee, and is capped at about 20% of supply.</p></article>
     <article class="card"><span class="tag">Launchpad</span><h3>Holds nothing</h3><p>Every wei goes to the pool, the creator buy or the launch fee. The owner can only change the fee (max 0.05 ETH) and the minimum pool.</p></article>
     <article class="card"><span class="tag">Check</span><h3>Avio report</h3><p>Every launch links to its Avio Search report: supply, holders, admin powers and the Avio Score.</p></article>
     <article class="card"><span class="tag am">Keep in mind</span><h3>Not audited</h3><p>The contracts are open source and tested on a fork of Ink mainnet, but have not been audited yet. New tokens are risky.</p></article>

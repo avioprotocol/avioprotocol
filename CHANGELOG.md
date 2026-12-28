@@ -6,11 +6,12 @@
 - Official token contract addresses, from the website, Search examples and README.
 
 ### Added
+- Trading fee: creators pick 1% to 10% on buys and sells (fixed forever); 0.4% of it goes to the platform, the rest to the creator, paid in ETH. Shown on the launch page before signing, on Explore, and on Portfolio with fees earned and a Claim button for ETH that could not be sent.
 - Explore page (`/explore`): every launch with its logo, market cap, pool ETH and age; search and sort.
 - Portfolio page (`/portfolio`): a wallet's launchpad tokens, valued at each pool's price, and the tokens it launched.
 - Token logos: chosen on the launch page, cropped to 256×256 in the browser and stored on-chain in a `TokenLogo` event (PNG, JPEG, WebP or GIF, max 24 KB).
 - Launch page (`/launch`): connect a wallet, launch a token on Ink, see the cost and starting price before signing, and browse recent launches with links to their Avio reports. Shows "Not deployed yet" until the launchpad address is set.
-- `launchpad/`: Avio Launchpad contracts for Ink (token + Uniswap V2 pool in one transaction, LP burned), with 17 tests on an Ink mainnet fork. Not audited, not deployed.
+- `launchpad/`: Avio Launchpad contracts for Ink (token + Uniswap V2 pool in one transaction, LP burned), with 27 tests on an Ink mainnet fork. Not audited, not deployed.
 - `get_token_holders` tool: holder count and top holders, counted from the chain itself (explorer API on Ink).
 - Search page: paste a contract, wallet or tx hash for a live report with an Avio Score and holders.
 
