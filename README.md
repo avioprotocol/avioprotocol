@@ -31,8 +31,9 @@ has **no owner**. Creators pick a **1–10% trading fee** and earn it in **ETH**
 Every launch comes with a live **Avio report** — supply, holders, admin powers and an Avio Score — powered by the
 same read-only tools your AI can use through the **Avio MCP** endpoint on five chains.
 
-> **Status:** the launchpad contracts are tested (22 tests on an Ink mainnet fork with the live Uniswap V4) but **not audited and not deployed
-> yet**. The website shows "Opening soon" until they are. Avio Search and the MCP endpoint are live.
+> **Status:** the launchpad is **live on Ink** at `0xB19Ef1a7Da2892452dC769FE27742e5814B46000` and open to everyone at
+> [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch). The contracts are tested (22 tests on an Ink mainnet fork with the live
+> Uniswap V4) but **not audited**. Avio Search and the MCP endpoint are live.
 
 <table>
   <tr>

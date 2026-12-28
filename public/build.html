@@ -37,14 +37,14 @@
   <p class="k"><em>01</em> · Status</p>
   <h2>Where things stand.</h2>
   <p>Only shipped features are marked Live.</p>
-  <div class="grid"><article class="card"><span class="tag">Ready</span><h3>Launchpad contracts</h3><p>Token, Uniswap V4 pool and logo in one transaction, liquidity locked, 1–10% creator fees in ETH. 21 tests on an Ink mainnet fork.</p></article><article class="card"><span class="tag">Ready</span><h3>Launch, Explore, Portfolio</h3><p>The launchpad pages, with wallet connect, logo upload and fee claims, tested end to end on a fork of Ink.</p></article><article class="card"><span class="tag am">Planned</span><h3>Audit, then Ink mainnet</h3><p>The launchpad opens after an independent audit and deployment. Until then the pages show “Not deployed yet”.</p></article><article class="card"><span class="tag">Live</span><h3>Avio Search & MCP</h3><p>Token reports with holders and an Avio Score, and 14 read-only tools on five networks.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag">Live</span><h3>Launchpad on Ink</h3><p>Token, Uniswap V4 pool, logo and description in one transaction; liquidity locked, 1–10% creator fees in ETH. Contract 0xB19E…6000, 22 tests on an Ink mainnet fork.</p></article><article class="card"><span class="tag">Live</span><h3>Launch, Explore, Portfolio, token pages</h3><p>Open to everyone: launch a token, browse launches, chart and trade any of them, and collect creator fees.</p></article><article class="card"><span class="tag">Live</span><h3>Wallets</h3><p>Browser wallets, WalletConnect and email sign-in through Privy.</p></article><article class="card"><span class="tag am">Planned</span><h3>Independent audit</h3><p>The contracts are not audited yet. An independent audit is the next step.</p></article></div>
 </section>
 
 <section class="sec rv" id="roadmap">
   <p class="k"><em>02</em> · Roadmap</p>
   <h2>What comes next.</h2>
   <p>These are planned, not shipped. They move to Status only once they work.</p>
-  <div class="grid"><article class="card"><span class="tag am">Planned</span><h3>Audit and mainnet launch</h3><p>Independent audit of the launchpad contracts, then deployment on Ink.</p></article><article class="card"><span class="tag am">Planned</span><h3>Buy and sell on token pages</h3><p>Trade any launch straight from its page, with the fee shown before you sign.</p></article><article class="card"><span class="tag am">Planned</span><h3>WalletConnect</h3><p>Scan a QR code with a wallet on another device.</p></article><article class="card"><span class="tag am">Planned</span><h3>Price charts</h3><p>Price and volume history for every launch.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag am">Planned</span><h3>Independent audit</h3><p>A review of the launchpad contracts by an outside auditor.</p></article><article class="card"><span class="tag am">Planned</span><h3>Holder lists on token pages</h3><p>Top holders of every launch, next to its chart.</p></article><article class="card"><span class="tag am">Planned</span><h3>More login options</h3><p>Google and X sign-in through Privy.</p></article><article class="card"><span class="tag am">Planned</span><h3>Launch alerts</h3><p>Follow new launches as they happen.</p></article></div>
 </section>
 
 <section class="sec rv" id="developers">
@@ -56,7 +56,8 @@
     string calldata symbol,
     uint256 feeBps,        // 100 (1%) to 1000 (10%)
     uint256 devBuyEth,     // optional first buy, max 0.5 ETH
-    bytes calldata logo  // PNG, JPEG, WebP or GIF, max 24,000 bytes, or empty
+    bytes calldata logo,  // PNG, JPEG, WebP or GIF, max 24,000 bytes, or empty
+    string calldata info  // JSON: description and links, max 1,000 bytes, or empty
 ) external payable returns (address token);
 // msg.value = launch fee + devBuyEth</pre></div><div class="code"><div class="bar"><span>Call an Avio tool</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
   -H &#x27;Content-Type: application/json&#x27; \

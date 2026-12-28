@@ -14,7 +14,8 @@ The creator picks 1%–10% on buys and sells. 0.4% goes to the platform, the res
 See [Launchpad](launchpad.md#creator-fees).
 
 **Is it live?**
-Not yet: the contracts are tested but not audited or deployed. The launch page says "Not deployed yet" until then.
+Yes. The launchpad is live on Ink at `0xB19Ef1a7Da2892452dC769FE27742e5814B46000` and open to everyone at
+[avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch). The contracts are tested but not audited yet.
 
 ## Avio MCP
 

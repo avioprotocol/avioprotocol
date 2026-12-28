@@ -5,12 +5,14 @@
 - [x] Launchpad contracts on Uniswap V4: token, logo and pool in one transaction, liquidity locked, no owner
 - [x] Creator trading fee 1%–10%, 0.4% to the platform, paid in ETH, with claims
 - [x] Launch, Explore and Portfolio pages, with wallet connect for every browser wallet
-- [x] 21 tests on a fork of Ink mainnet with the live Uniswap V4
+- [x] 22 tests on a fork of Ink mainnet with the live Uniswap V4
+- [x] Deployed on Ink mainnet and open to everyone
+- [x] Token pages with candle charts, trades and Buy/Sell through Uniswap's Universal Router
+- [x] Description and links for every launch
+- [x] WalletConnect and email sign-in through Privy
+- [x] Official $AVIO launched from the launchpad
 - [ ] **Independent audit**
-- [ ] **Deploy on Ink mainnet** and open the launch page
-- [ ] **Buy and sell on token pages**, with the fee shown before you sign
-- [ ] **WalletConnect** for wallets on another device
-- [ ] **Price charts** for every launch
+- [ ] **Holder lists** on token pages
 
 ## Avio MCP and Search
 

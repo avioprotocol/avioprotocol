@@ -3,9 +3,9 @@
 Launch a token on **Ink** and open its **Uniswap V4** pool in **one transaction**. The liquidity is locked forever,
 the token has no owner, and the creator earns the pool's trading fee, paid in ETH, on every buy and sell.
 
-> **Status:** the contracts are written and tested (22 tests on a fork of Ink mainnet with the live Uniswap V4) but **not audited and not
-> deployed yet**. Until they are, [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch) shows
-> "Not deployed yet".
+> **Status:** live on Ink at `0xB19Ef1a7Da2892452dC769FE27742e5814B46000`, open to everyone at
+> [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch). Tested (22 tests on a fork of Ink mainnet with the live Uniswap V4)
+> but **not audited**.
 
 ## Launch a token
 
