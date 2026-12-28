@@ -6,14 +6,14 @@
   var here = location.pathname.split('/').pop() || 'index.html';
 
   var MENU = [
-    { t: 'Search', h: 'search.html', d: 'Look up any token, wallet or transaction on five chains, live through the MCP endpoint.', l: [
-      ['search.html', 'Search a token', 'Supply, owner, admin powers, risks'],
-      ['search.html#wallet', 'Inspect a wallet', 'Balances across five chains'],
-      ['search.html#tx', 'Look up a transaction', 'Status, fee and token transfers']] },
     { t: 'Launch', h: 'launch.html', d: 'Launch a token on Ink with its Uniswap V2 pool in one transaction, LP burned.', l: [
       ['launch.html', 'Launch a token', 'Token, logo and pool in one transaction'],
       ['explore.html', 'Explore', 'Every launch, with market cap and Avio report'],
       ['portfolio.html', 'Portfolio', 'Your launchpad tokens, valued live']] },
+    { t: 'Search', h: 'search.html', d: 'Look up any token, wallet or transaction on five chains, live through the MCP endpoint.', l: [
+      ['search.html', 'Search a token', 'Supply, owner, admin powers, risks'],
+      ['search.html#wallet', 'Inspect a wallet', 'Balances across five chains'],
+      ['search.html#tx', 'Look up a transaction', 'Status, fee and token transfers']] },
     { t: 'Product', h: 'product.html', d: 'What the gateway does and what your AI can ask it.', l: [
       ['product.html#how', 'How it works', 'From a question to live chain data'],
       ['product.html#tools', 'Tools', 'Every tool, with example prompts'],
@@ -208,7 +208,7 @@
   if (foot) {
     foot.className = 'foot';
     foot.innerHTML = '<div class="in"><div class="about">' + MARK +
-      '<p>One gateway between AI and every chain.</p>' +
+      '<p>Launch on Ink with liquidity locked for good. Check anything on-chain with Avio.</p>' +
       '<div data-cp="endpoint"></div><div data-cp="token"></div><div data-cp="tokenbase"></div>' +
       '<a class="l" href="' + esc(cfg.x) + '" target="_blank" rel="noopener">@' + esc(cfg.xHandle) + ' on X</a>' +
       '<a class="l" href="' + esc(cfg.github) + '" target="_blank" rel="noopener">Source code on GitHub</a>' +
@@ -299,6 +299,13 @@
     if (!go) return;
     e.preventDefault();
     window.scrollTo({ top: Math.round(+go.getAttribute('data-go') * seg()), behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  // launchpad status lines on the home page
+  [].forEach.call(document.querySelectorAll('[data-lp-status]'), function (el) {
+    var live = cfg.launchpad && /^0x[0-9a-fA-F]{40}$/.test(cfg.launchpad.address || '');
+    el.className = 'lpstat ' + (live ? 'live' : 'soon');
+    el.innerHTML = live ? '<i></i>Live on Ink · <a href="launch.html">launch now</a>' : '<i></i>Opening soon on Ink · <a href="launch.html">see how it works</a>';
   });
 
   // hero: cycle example prompts in the prompt line

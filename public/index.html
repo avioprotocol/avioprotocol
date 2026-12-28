@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Avio Protocol — Let your AI fly on-chain</title>
-<meta name="description" content="Avio Protocol is one MCP endpoint between any AI client and five blockchains: Robinhood Chain, Base, BNB Chain, Ink and Solana. Read live chain state, simulate before you sign, keep every key in your own wallet.">
+<title>Avio Protocol — Launch on Ink, liquidity locked for good</title>
+<meta name="description" content="Avio Launchpad: create a token with a logo and its Uniswap V2 pool on Ink in one transaction. LP burned, no owner, and a 1–10% creator fee paid in ETH. Every launch comes with an Avio report.">
 <meta name="theme-color" content="#050407">
 <link rel="canonical" href="https://www.avioprotocol.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.avioprotocol.xyz/">
 <meta property="og:site_name" content="Avio Protocol">
-<meta property="og:title" content="Avio Protocol — Let your AI fly on-chain">
-<meta property="og:description" content="One MCP endpoint between AI and five chains. Read, simulate, inspect — you sign every transaction.">
+<meta property="og:title" content="Avio Protocol — Launch on Ink, liquidity locked for good">
+<meta property="og:description" content="Token, logo and Uniswap V2 pool in one transaction on Ink. LP burned, no owner, creator fees in ETH.">
 <meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:card" content="summary">
@@ -37,52 +37,54 @@
 <!-- tall scroll track: chapters stay fixed and cross-fade while the scene morphs -->
 <main id="story" class="story">
   <section class="ch ch0" data-name="Intro">
-    <p class="k"><em>00</em> · Avio Protocol</p>
-    <h1 class="h">Let your AI<br><span class="g">fly on-chain.</span></h1>
-    <p class="t">One MCP endpoint between any AI client and every chain. Ask in plain words, get answers straight from the network.</p>
+    <p class="k"><em>00</em> · Launchpad · Ink</p>
+    <h1 class="h">Launch on Ink.<br><span class="g">Locked for good.</span></h1>
+    <p class="t">Create a token, give it a logo and open its Uniswap V2 pool in one transaction. No code, no owner keys, and the LP tokens are burned on the spot.</p>
     <div class="ask">
-      <div class="pr"><span id="prompt" data-prompts='["How much ETH is in 0x3304…566A on Base?","Did transaction 0x8bc3…76a9 on Base succeed?","Simulate sending 50 USDC to 0x9f…a21","Can the owner of this token freeze my balance?","What is the latest block on Robinhood Chain?"]'></span></div>
-      <a href="clients.html">Connect</a>
+      <div class="pr"><span id="prompt" data-prompts='["$ORB · 1 ETH pool · 5% fee · LP burned","$ROCKET · logo on-chain · 1,000,000,000 supply","$NOVA · 0.5 ETH pool · creator buy 0.1 ETH","$WAVE · 2.5% fee · you earn 2.1% in ETH"]'></span></div>
+      <a href="launch.html">Launch</a>
     </div>
+    <p class="lpstat" data-lp-status></p>
   </section>
 
-  <section class="ch" data-name="Read">
-    <p class="k"><em>01</em> · Read</p>
-    <h2 class="h">The chain answers,<br><span class="g">not a guess.</span></h2>
-    <p class="t">Balances, tokens, blocks, transactions, event logs, storage and contract calls — fetched live from a node the moment your AI asks.</p>
-    <div class="chips"><span>get_balance</span><span>get_token_info</span><span>get_transaction</span><span>get_logs</span><span>call_contract</span></div>
+  <section class="ch" data-name="Create">
+    <p class="k"><em>01</em> · Create</p>
+    <h2 class="h">Make it yours.<br><span class="g">Ship it in one go.</span></h2>
+    <p class="t">Pick a name, a symbol and a logo, choose how much ETH opens the pool, and sign once — one transaction. The token, its pool and its logo all land on Ink together.</p>
+    <div class="chips"><span>1,000,000,000 supply</span><span>Logo stored on-chain</span><span>Uniswap V2 pool</span><span>Optional creator buy</span></div>
   </section>
 
-  <section class="ch" data-name="Connect">
-    <p class="k"><em>02</em> · Connect</p>
-    <h2 class="h">Plug in once.<br><span class="g">Ask from anywhere.</span></h2>
-    <p class="t">Avio speaks MCP, the open tool standard used by Claude, ChatGPT, Cursor, VS Code and Zed. Add one URL as a custom MCP server — no account, no API key.</p>
-    <div class="chips"><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>VS Code</span><span>Zed</span></div>
+  <section class="ch" data-name="Earn">
+    <p class="k"><em>02</em> · Earn</p>
+    <h2 class="h">Earn from every trade.<br><span class="g">Paid in ETH.</span></h2>
+    <p class="t">Set a trading fee from 1% to 10% on buys and sells. You keep all of it except 0.4% for the platform, swapped to ETH and sent to your wallet automatically. The fee is fixed forever, so holders know what they pay.</p>
+    <div class="chips"><span>1% – 10% fee</span><span>Creator share in ETH</span><span>0.4% platform</span><span>Free wallet transfers</span></div>
   </section>
 
-  <section class="ch" data-name="Control">
-    <p class="k"><em>03</em> · Control</p>
-    <h2 class="h">Preview first.<br><span class="g">Sign it yourself.</span></h2>
-    <p class="t">Every transaction is dry-run on current state: will it succeed, why would it revert, what will it cost. Avio holds no keys — the signature always happens in your own wallet.</p>
+  <section class="ch" data-name="Lock">
+    <p class="k"><em>03</em> · Lock</p>
+    <h2 class="h">No rug.<br><span class="g">Nothing to pull.</span></h2>
+    <p class="t">The whole supply goes into the pool and every LP token is burned in the launch transaction. The token has no owner: no mint, no pause, no blacklist, no upgrade. Not even the launchpad can touch it.</p>
+    <div class="chips"><span>LP burned to 0x…dEaD</span><span>No owner</span><span>No mint</span><span>Launchpad holds nothing</span></div>
   </section>
 
-  <section class="ch" data-name="Inspect">
-    <p class="k"><em>04</em> · Inspect</p>
-    <h2 class="h">Know a token<br><span class="g">before you buy.</span></h2>
-    <p class="t">Avio reads the contract itself: who owns it, whether it can mint more, pause trading, blacklist wallets or change fees, and whether it sits behind an upgradeable proxy.</p>
-    <div class="chips"><span>audit_admin_powers</span><span>inspect_address</span><span>get_token_info</span></div>
+  <section class="ch" data-name="Check">
+    <p class="k"><em>04</em> · Check</p>
+    <h2 class="h">Every launch,<br><span class="g">an Avio report.</span></h2>
+    <p class="t">Each token links to a live Avio report: supply, holders, admin powers and an Avio Score, read straight from the chain. The same checks your AI can run through the Avio MCP endpoint.</p>
+    <div class="chips"><span>Avio Score</span><span>Holders</span><span>Admin powers</span><span>Works in Claude &amp; ChatGPT</span></div>
   </section>
 
-  <section class="ch ch5" data-name="Live">
-    <p class="k"><em>05</em> · Live</p>
-    <h2 class="h">Five chains,<br><span class="g">one runway.</span></h2>
-    <p class="t">Robinhood Chain, Base, BNB Chain, Ink and Solana — all live behind the same endpoint.</p>
-    <div data-cp="endpoint"></div>
+  <section class="ch ch5" data-name="Launch">
+    <p class="k"><em>05</em> · Launch</p>
+    <h2 class="h">Your token,<br><span class="g">live on Ink.</span></h2>
+    <p class="t">Connect a wallet, fill in four fields and sign. Then watch it on Explore and track your fees in Portfolio.</p>
+    <p class="lpstat" data-lp-status></p>
     <div data-cp="token"></div>
     <div data-cp="tokenbase"></div>
     <div class="ctas">
-      <a class="btn p" href="clients.html"><small>01</small>Connect your AI</a>
-      <a class="btn g fr" href="product.html#tools"><small>02</small>See the tools</a>
+      <a class="btn p" href="launch.html"><small>01</small>Launch a token</a>
+      <a class="btn g fr" href="explore.html"><small>02</small>Explore launches</a>
     </div>
   </section>
 </main>
