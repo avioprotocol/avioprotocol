@@ -17,6 +17,8 @@ window.AVIO = {
   launchpad: {
     // true = the launch form is closed on the website (set to false to open it)
     locked: true,
+    // wallets that still see the launch form while it is locked (website only: the contract itself is open)
+    earlyAccess: ['0x686EF0DEBABF3B273C79793437da49D7D529FD97'],
     address: '',
     chainId: 57073,
     rpc: 'https://rpc-gel.inkonchain.com',

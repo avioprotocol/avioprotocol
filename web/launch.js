@@ -99,6 +99,7 @@ async function doConnect() {
 async function launchToken(e) {
   e.preventDefault();
   if (!getAccount()) return doConnect();
+  if (cfg.launchpad && cfg.launchpad.locked && !isEarly(getAccount())) { $('lerr').textContent = 'Launching is not open yet.'; return; }
   const f = readForm();
   if (f.errs.length) { $('lerr').textContent = f.errs[0]; return; }
   $('lgo').disabled = true;
@@ -154,17 +155,39 @@ async function loadRecent() {
   }
 }
 
+// while launching is locked, only these wallets see the form (a website-only lock: the contract itself is open)
+const EARLY = ((cfg.launchpad && cfg.launchpad.earlyAccess) || []).map((x) => x.toLowerCase());
+const isEarly = (a) => !!a && EARLY.includes(a.toLowerCase());
+let started = false;
+
 async function init() {
   if (cfg.launchpad && cfg.launchpad.locked) {
     // launching is closed for now: show the lock panel instead of the form
+    const grid = document.querySelector('.lgrid');
     $('llock').hidden = false;
-    document.querySelector('.lgrid').remove();
+    grid.hidden = true;
     $('lpad').innerHTML = '<span class="soon">Locked · opening soon</span>';
     ['lfee', 'lmin'].forEach((id) => ($(id).textContent = '—'));
     loadRecent();
+    const openFor = (a) => {
+      if (started || !isEarly(a)) return;
+      $('llock').hidden = true;
+      grid.hidden = false;
+      $('lmsg').innerHTML = '<b class="early">Early access</b> — launching is still closed to everyone else.';
+      start();
+    };
+    onAccountChange(openFor);
+    openFor(await eagerConnect());
     return;
   }
+  start();
+}
+
+async function start() {
+  if (started) return;
+  started = true;
   $('lpad').innerHTML = PAD ? link('address', PAD, PAD) : '<span class="soon">Not deployed yet</span>';
+  const early = $('lmsg').innerHTML;
   if (PAD) {
     try {
       [fee, minLiq] = await Promise.all([
@@ -176,7 +199,7 @@ async function init() {
     } catch (err) { $('lmsg').textContent = 'Could not read the launchpad: ' + errText(err); }
   } else {
     $('lfee').textContent = '—'; $('lmin').textContent = '—';
-    $('lmsg').textContent = 'The launchpad contract is not deployed yet. The form opens when it goes live.';
+    $('lmsg').innerHTML = (early ? early + '<br>' : '') + 'The launchpad contract is not deployed yet. The form opens when it goes live.';
   }
   ['lname', 'lsym', 'lpool', 'ldev', 'lfeepct'].forEach((id) => $(id).addEventListener('input', updateSummary));
   $('lack').addEventListener('change', updateSummary);
@@ -187,7 +210,7 @@ async function init() {
   const a = await eagerConnect();
   if (a) { $('lconn').textContent = short(a); $('lconn').classList.add('on'); }
   updateSummary();
-  loadRecent();
+  if (!(cfg.launchpad && cfg.launchpad.locked)) loadRecent();
 }
 
 init();
