@@ -499,3 +499,4 @@ code,pre{font-family:var(--mono)}
 @media (max-width:1000px){.tgrid{grid-template-columns:1fr}.tright{position:static}#tstats.lst{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){#tstats.lst{grid-template-columns:1fr 1fr}.tchart{height:300px}}
 .xacts{display:flex;justify-content:space-between;align-items:center}.xrep{font:400 11px var(--mono);color:var(--mute)}
+.lown[hidden]{display:none}.lown .lgrid{grid-template-columns:minmax(0,560px)}

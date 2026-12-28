@@ -1,7 +1,7 @@
 // Deploy page: deploys the Avio Launchpad (Uniswap V4) from the connected wallet, through the standard CREATE2
 // deployer, at an address that carries the hook permission. The wallet signs; no key ever touches this page.
 import { encodeAbiParameters, encodeDeployData, getCreate2Address, keccak256, concat, pad as padHex, numberToHex, parseEther, formatEther, isAddress, getAddress } from 'viem';
-import { cfg, CHAIN, pub, $, esc, short, link, row, errText, connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
+import { cfg, PAD, CHAIN, pub, $, esc, short, link, row, errText, connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
 import { LAUNCHPAD_BYTECODE } from './launchpad-bytecode.js';
 
 const POOL_MANAGER = '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32'; // Uniswap V4 on Ink
@@ -117,7 +117,52 @@ async function showDeployed(addr, hash) {
   }
 }
 
+// ---------- owner settings for the launchpad the site uses ----------
+const ownerAbi = [
+  { type: 'function', name: 'setLaunchFee', stateMutability: 'nonpayable', inputs: [{ type: 'uint256' }], outputs: [] },
+  { type: 'function', name: 'setFeeRecipient', stateMutability: 'nonpayable', inputs: [{ type: 'address' }], outputs: [] },
+];
+async function ownerPanel() {
+  const a = getAccount();
+  if (!PAD || !a) { $('lown').hidden = true; return; }
+  try {
+    const [owner, recipient, fee] = await Promise.all(['owner', 'feeRecipient', 'launchFee'].map((fn) => pub.readContract({ address: PAD, abi: padAbi, functionName: fn })));
+    if (owner.toLowerCase() !== a.toLowerCase()) { $('lown').hidden = true; return; }
+    $('lown').hidden = false;
+    $('ocur').innerHTML = row('Launchpad', link('address', PAD, PAD)) + row('Launch fee now', formatEther(fee) + ' ETH') + row('Fee recipient now', esc(recipient));
+    if (!$('ofee').value) $('ofee').value = formatEther(fee);
+    if (!$('orecip').value) $('orecip').value = recipient;
+  } catch (err) { $('oout').textContent = 'Could not read the launchpad: ' + errText(err); }
+}
+async function ownerSend(fn, arg, btn) {
+  const out = $('oout');
+  btn.disabled = true;
+  try {
+    const w = getWallet();
+    if ((await w.getChainId()) !== CHAIN.id) await w.switchChain({ id: CHAIN.id });
+    const { request } = await pub.simulateContract({ account: getAccount(), address: PAD, abi: ownerAbi, functionName: fn, args: [arg] });
+    out.textContent = 'Confirm in your wallet…';
+    const hash = await w.writeContract(request);
+    out.innerHTML = 'Waiting for Ink… ' + link('tx', hash, short(hash));
+    const rc = await pub.waitForTransactionReceipt({ hash });
+    if (rc.status !== 'success') throw new Error('The transaction reverted.');
+    out.innerHTML = 'Saved ' + link('tx', hash, short(hash));
+    for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 1500)); await ownerPanel(); }
+  } catch (err) { out.innerHTML = '<span class="e">' + esc(errText(err)) + '</span>'; }
+  btn.disabled = false;
+}
+
 async function init() {
+  $('ofeego').addEventListener('click', () => {
+    let v; try { v = parseEther($('ofee').value.trim() || '0'); } catch { $('oout').textContent = 'Launch fee must be a number.'; return; }
+    if (v > parseEther('0.05')) { $('oout').textContent = 'Launch fee can be at most 0.05 ETH.'; return; }
+    ownerSend('setLaunchFee', v, $('ofeego'));
+  });
+  $('orecipgo').addEventListener('click', () => {
+    const v = $('orecip').value.trim();
+    if (!isAddress(v)) { $('oout').textContent = 'Fee recipient must be a wallet address.'; return; }
+    ownerSend('setFeeRecipient', getAddress(v), $('orecipgo'));
+  });
   ['downer', 'drecip', 'dfee'].forEach((id) => $(id).addEventListener('input', refresh));
   $('dack').addEventListener('change', refresh);
   $('df').addEventListener('submit', deploy);
@@ -125,6 +170,7 @@ async function init() {
     if (a && !$('downer').value) $('downer').value = getAddress(a);
     if (a && !$('drecip').value) $('drecip').value = getAddress(a);
     refresh();
+    ownerPanel();
   };
   onAccountChange(fill);
   fill(await eagerConnect());
