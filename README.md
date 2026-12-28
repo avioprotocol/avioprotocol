@@ -50,7 +50,7 @@ same read-only tools your AI can use through the **Avio MCP** endpoint on five c
 | **Token** | Plain ERC-20, 1,000,000,000 supply, no owner: no mint, pause, blacklist, tax or upgrade |
 | **Creator fee** | The pool's fee, 1%–10% on buys and sells, fixed forever; 0.4% to the platform, the rest to the creator, paid in ETH |
 | **Logo** | Stored on-chain with the launch (PNG, JPEG, WebP or GIF) |
-| **Pages** | [Launch](https://www.avioprotocol.xyz/launch) · [Explore](https://www.avioprotocol.xyz/explore) · [Portfolio](https://www.avioprotocol.xyz/portfolio) |
+| **Pages** | [Launch](https://www.avioprotocol.xyz/launch) · [Explore](https://www.avioprotocol.xyz/explore) · [Portfolio](https://www.avioprotocol.xyz/portfolio) · a token page per launch with candles, trades and Buy/Sell |
 | **Wallets** | Every browser wallet (EIP-6963), and wallet apps on phones |
 
 Guide: [docs/launchpad.md](docs/launchpad.md) · Contracts, tests and deploy script: [launchpad/](launchpad/)
@@ -214,6 +214,11 @@ Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Website: [www.avioprotocol.xyz](https://www.avioprotocol.xyz)
 - X / Twitter: [@avioprotocol](https://x.com/avioprotocol)
 - Email: [hello@avioprotocol.xyz](mailto:hello@avioprotocol.xyz)
+
+## Third-party
+
+Charts use [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0).
+Trading goes through Uniswap's Universal Router; the launchpad vendors only MIT-licensed Uniswap V4 sources.
 
 ## License
 

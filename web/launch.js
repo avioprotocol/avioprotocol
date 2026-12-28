@@ -1,6 +1,6 @@
 // Launch page: create a token and its pool, with an optional on-chain logo.
 import { parseEther, formatEther, decodeEventLog, toHex } from 'viem';
-import { cfg, PAD, SUPPLY, MAX_LOGO, PLATFORM_FEE_BPS, pct, padAbi, pub, $, esc, short, eth, tok, report, link, row, errText,
+import { cfg, tokenUrl, PAD, SUPPLY, MAX_LOGO, PLATFORM_FEE_BPS, pct, padAbi, pub, $, esc, short, eth, tok, report, link, row, errText,
   allLaunches, withMarket, avatar, fillLogos, ago, connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
 
 let fee = 0n, logoBytes = null;
@@ -129,7 +129,7 @@ async function launchToken(e) {
       row('Trading fee', pct(f.feeBps) + ' · you earn ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ' in ETH') +
       (a.devBuyTokens > 0n ? row('You bought', tok(a.devBuyTokens) + ' $' + esc(a.symbol)) : '') +
       row('Transaction', link('tx', hash, short(hash))) +
-      '<p class="act"><a class="btn" href="' + report(a.token) + '">→ Avio report for your token</a> <a class="btn" href="portfolio.html">→ Portfolio</a></p></div>';
+      '<p class="act"><a class="btn p" href="' + tokenUrl(a.token) + '">→ Open the token page</a> <a class="btn" href="' + report(a.token) + '">Avio report</a></p></div>';
     loadRecent();
   } catch (err) {
     out.innerHTML = '<p class="st e">' + esc(errText(err)) + '</p>';
@@ -146,7 +146,7 @@ async function loadRecent() {
     const list = await withMarket((await allLaunches(6)).slice(0, 6));
     if (!list.length) { box.innerHTML = '<p class="st">No launches yet. Be the first.</p>'; return; }
     box.innerHTML = '<div class="lpcards">' + list.map((x) =>
-      '<a class="lpcard" href="' + report(x.token) + '">' + avatar(x, x.symbol, 44) +
+      '<a class="lpcard" href="' + tokenUrl(x.token) + '">' + avatar(x, x.symbol, 44) +
       '<span class="nm"><b>' + esc(x.name) + '</b><em>$' + esc(x.symbol) + '</em></span>' +
       '<span class="mc">' + eth(x.mcap) + ' ETH<small>' + pct(x.feeBps) + ' fee · ' + ago(x.launchedAt) + '</small></span></a>').join('') + '</div>' +
       '<p class="act"><a class="btn" href="explore.html">→ Explore all launches</a></p>';

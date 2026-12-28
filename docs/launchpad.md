@@ -45,6 +45,19 @@ You pay: **launch fee + creator buy (if any) + gas**, all in ETH on Ink.
   the creator and the platform.
 - If a wallet refuses ETH, its share waits in the launchpad. Claim it on Portfolio.
 
+## Token page
+
+Every launch has a page at `token.html?t=<token address>` (Explore links to it):
+
+- market cap, price, change since launch, ETH in the pool, 24h volume and trade count
+- a **candle chart** of the market cap (1m to 1d), built from the pool's Uniswap V4 `Swap` events on Ink
+- the latest **trades** with the trader, amounts and a link to each transaction
+- a **Buy/Sell panel**: quotes from Uniswap's V4 Quoter, slippage 0.5–5%, and swaps through Uniswap's
+  **Universal Router** (`0x1129…1fa0`) on Ink. Selling needs two one-time approvals (token → Permit2, Permit2 → router).
+
+The public Ink RPC serves 1,000 blocks of logs per request, so the page reads history in steps; very long histories
+load more slowly.
+
 ## Explore and Portfolio
 
 - [**Explore**](https://www.avioprotocol.xyz/explore): every launch with its logo, market cap, ETH in the pool, fee and

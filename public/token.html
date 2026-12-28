@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Token — Avio Protocol</title>
+<meta name="description" content="A token on the Avio Launchpad: live market cap, candles, trades and a buy/sell panel on Ink.">
+<meta name="theme-color" content="#050407">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avio Protocol">
+<meta property="og:title" content="Token — Avio Protocol">
+<meta property="og:description" content="Every token launched on the Avio Launchpad on Ink, with its logo, market cap, pool and Avio report.">
+<meta property="og:url" content="https://www.avioprotocol.xyz/explore">
+<meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="2" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap launch tpage" id="tmain">
+<section class="thead rv" id="thead"><p class="st">Loading the token from Ink…</p></section>
+<section class="lst tstats rv" id="tstats"></section>
+
+<section class="tgrid rv">
+  <div class="tleft">
+    <div class="tcard">
+      <div class="tbar"><b>Market cap (ETH)</b><span class="tint" id="tint"><button type="button" data-s="60">1m</button><button type="button" data-s="300" class="on">5m</button><button type="button" data-s="900">15m</button><button type="button" data-s="3600">1h</button><button type="button" data-s="14400">4h</button><button type="button" data-s="86400">1d</button></span></div>
+      <div id="tchart" class="tchart"></div>
+      <p class="tload" id="tload"></p>
+    </div>
+    <div class="tcard">
+      <div class="tbar"><b>Trades</b><a id="treport" href="#">Avio report →</a></div>
+      <div id="ttrades"></div>
+    </div>
+  </div>
+  <aside class="tright">
+    <div class="tcard ttrade">
+      <div class="tside" id="tside"><button type="button" data-side="buy" class="on">Buy</button><button type="button" data-side="sell">Sell</button></div>
+      <label class="tamt"><input id="tamt" inputmode="decimal" placeholder="0.0" autocomplete="off"><span id="tunit">ETH</span></label>
+      <div class="tquick" id="tquick"></div>
+      <div class="tslip" id="tslip"><span>Slippage</span><button type="button" data-bps="50">0.5%</button><button type="button" data-bps="100">1%</button><button type="button" data-bps="200" class="on">2%</button><button type="button" data-bps="500">5%</button></div>
+      <p class="tq" id="tq"></p>
+      <p class="lerr" id="terr"></p>
+      <button type="button" class="lgo" id="tgo">Connect wallet</button>
+      <p class="tbal" id="tbal"></p>
+      <p class="tout" id="tout"></p>
+      <p class="disc">Trades go through Uniswap's Universal Router on Ink and are signed in your wallet. New tokens are risky; the contracts are not audited.</p>
+    </div>
+  </aside>
+</section>
+<nav class="next rv"><a href="explore.html">← All launches</a><a href="portfolio.html">→ Your portfolio</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/lp/token.js"></script>
+</body>
+</html>

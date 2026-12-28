@@ -1,7 +1,7 @@
 // Portfolio page: launchpad tokens held by a wallet, valued at each pool's price.
 import { isAddress, getAddress } from 'viem';
 import { getWallet } from './lib.js';
-import { PAD, SUPPLY, pct, padAbi, ethValue, pub, $, esc, short, eth, tok, report, link, errText, allLaunches, withMarket, balancesOf, avatar, fillLogos, ago,
+import { PAD, SUPPLY, pct, padAbi, ethValue, tokenUrl, pub, $, esc, short, eth, tok, report, link, errText, allLaunches, withMarket, balancesOf, avatar, fillLogos, ago,
   connect, getAccount, onAccountChange, eagerConnect } from './lib.js';
 
 let launches = null;
@@ -27,7 +27,7 @@ async function show(addr) {
       ? '<div class="tblw"><table class="tbl ptbl"><thead><tr><th>Token</th><th>Balance</th><th>Share of supply</th><th>Value</th><th></th></tr></thead><tbody>' +
         held.map((x) => '<tr><td><span class="ptok">' + avatar(x, x.symbol, 32) + '<span><b>' + esc(x.name) + '</b> <em>$' + esc(x.symbol) + '</em></span></span></td>' +
           '<td>' + tok(x.bal) + '</td><td>' + (Number((x.bal * 1000000n) / SUPPLY) / 10000).toFixed(4) + '%</td><td>' + pct(x.feeBps) + '</td><td>' + eth(x.value) + ' ETH</td>' +
-          '<td><a href="' + report(x.token) + '">Avio report</a></td></tr>').join('') +
+          '<td><a href="' + tokenUrl(x.token) + '">Trade</a> · <a href="' + report(x.token) + '">Report</a></td></tr>').join('') +
         '</tbody></table></div><p class="disc">Value is the balance at the pool\'s current price, minus the token\'s sell fee. Selling a large amount moves the price, so you would get less.</p>'
       : '<p class="st">No Avio Launchpad tokens in this wallet.</p>';
     const mine = launches.filter((l) => l.creator.toLowerCase() === addr.toLowerCase());
@@ -43,7 +43,7 @@ async function show(addr) {
           earned += paid;
           return '<div class="lpcard pcard">' + avatar(x, x.symbol, 44) +
             '<span class="nm"><b>' + esc(x.name) + '</b><em>$' + esc(x.symbol) + ' · ' + pct(x.feeBps) + ' fee</em></span>' +
-            '<span class="mc">' + eth(paid) + ' ETH<small>fees paid · <a href="' + report(x.token) + '">report</a></small></span>' +
+            '<span class="mc">' + eth(paid) + ' ETH<small>fees paid · <a href="' + tokenUrl(x.token) + '">token page</a></small></span>' +
             '<span class="pend">Fees build up in the pool <button type="button" class="lconn" data-collect="' + x.token + '">Collect to ETH</button></span>' +
             '</div>';
         }).join('') + '</div>'

@@ -25,6 +25,8 @@ export const padAbi = [
   { type: 'function', name: 'creatorEthPaid', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'pendingEth', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'heldTokenFees', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'launchIndexPlusOne', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'launchAt', stateMutability: 'view', inputs: [{ type: 'uint256' }], outputs: [{ type: 'tuple', components: launchTuple.components }] },
   { type: 'function', name: 'collectFees', stateMutability: 'nonpayable', inputs: [{ name: 'token', type: 'address' }], outputs: [{ type: 'uint256' }, { type: 'uint256' }] },
   { type: 'function', name: 'claimEth', stateMutability: 'nonpayable', inputs: [], outputs: [] },
   { type: 'event', name: 'Launched', inputs: [{ name: 'token', type: 'address', indexed: true }, { name: 'creator', type: 'address', indexed: true }, { name: 'feeBps', type: 'uint256' }, { name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'startTick', type: 'int24' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'devBuyTokens', type: 'uint256' }] },
@@ -38,6 +40,22 @@ const erc20Abi = [
 const Q192 = 1n << 192n;
 /** ETH value of `amount` tokens at the pool price (sqrtPriceX96 = tokens per ETH, as a Q64.96 root). */
 export const ethValue = (amount, sqrtP) => (sqrtP > 0n ? (amount * Q192) / (sqrtP * sqrtP) : 0n);
+
+export const POOL_MANAGER = '0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32';
+export const UNIVERSAL_ROUTER = '0x112908dac86e20e7241b0927479ea3bf935d1fa0'; // Uniswap Universal Router v2.0 on Ink
+export const PERMIT2 = '0x000000000022D473030F116dDEE9F6B43aC78BA3';
+export const V4_QUOTER = '0x8928074ca1b241d8ec02815881c1af11e8bc5219';
+export const keyType = { type: 'tuple', components: [{ name: 'currency0', type: 'address' }, { name: 'currency1', type: 'address' }, { name: 'fee', type: 'uint24' }, { name: 'tickSpacing', type: 'int24' }, { name: 'hooks', type: 'address' }] };
+/** The Uniswap V4 pool key of a launch. */
+export const poolKeyOf = (l) => ({ currency0: '0x0000000000000000000000000000000000000000', currency1: l.token, fee: Number(l.feeBps) * 100, tickSpacing: 200, hooks: PAD });
+export const erc20 = [
+  { type: 'function', name: 'name', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
+  { type: 'function', name: 'symbol', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
+  { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'allowance', stateMutability: 'view', inputs: [{ type: 'address' }, { type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'approve', stateMutability: 'nonpayable', inputs: [{ type: 'address' }, { type: 'uint256' }], outputs: [{ type: 'bool' }] },
+];
+export const tokenUrl = (a) => 'token.html?t=' + a;
 
 export const pub = createPublicClient({ chain: CHAIN, transport: http(), batch: { multicall: true } });
 
