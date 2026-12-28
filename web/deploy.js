@@ -38,7 +38,9 @@ function initCode(f) {
   return concat([LAUNCHPAD_BYTECODE, args]);
 }
 
-/** Find a salt whose CREATE2 address has exactly the beforeInitialize hook bit in its lowest 14 bits. */
+/** Find the first salt whose CREATE2 address has exactly the beforeInitialize hook bit in its lowest 14 bits.
+ *  The address depends only on the settings, so the same settings always give the same address: if a launchpad
+ *  is already there, it is this exact contract, deployed before. */
 async function mine(code) {
   const hash = keccak256(code);
   for (let i = 0n; i < 2_000_000n; i++) {
@@ -46,7 +48,7 @@ async function mine(code) {
     const addr = getCreate2Address({ from: CREATE2_DEPLOYER, salt, bytecodeHash: hash });
     if ((BigInt(addr) & FLAG_MASK) === BEFORE_INITIALIZE) {
       const codeThere = await pub.getCode({ address: addr });
-      if (!codeThere || codeThere === '0x') return { salt, addr, tries: Number(i) + 1 };
+      return { salt, addr, tries: Number(i) + 1, exists: !!codeThere && codeThere !== '0x' };
     }
     if (i % 20000n === 0n) { $('dstep').textContent = 'Searching for the launchpad address… ' + i.toLocaleString('en-US') + ' tried'; await new Promise((r) => setTimeout(r)); }
   }
@@ -76,6 +78,7 @@ async function deploy(e) {
     $('dstep').textContent = 'Searching for the launchpad address…';
     mined = await mine(code);
     $('dstep').innerHTML = 'Address found after ' + mined.tries.toLocaleString('en-US') + ' tries: <code>' + mined.addr + '</code>';
+    if (mined.exists) { await showDeployed(mined.addr, null); return; }
     const data = concat([mined.salt, code]);
     // dry-run first: the deployer returns the new address
     const sim = await pub.call({ account: getAccount(), to: CREATE2_DEPLOYER, data });
@@ -85,20 +88,36 @@ async function deploy(e) {
     out.innerHTML = '<p class="st">Sent. Waiting for Ink to confirm ' + link('tx', hash, short(hash)) + '…</p>';
     const rc = await pub.waitForTransactionReceipt({ hash });
     if (rc.status !== 'success') throw new Error('The deployment reverted.');
-    const [owner, recipient, fee, min, pm] = await Promise.all(['owner', 'feeRecipient', 'launchFee', 'minLiquidity', 'poolManager']
-      .map((fn) => pub.readContract({ address: mined.addr, abi: padAbi, functionName: fn })));
-    out.innerHTML = '<div class="lres"><span class="tag">Deployed</span><h3>Avio Launchpad is on Ink</h3>' +
-      row('Launchpad address', '<b>' + esc(mined.addr) + '</b>') +
-      row('Owner', esc(owner)) + row('Fee recipient', esc(recipient)) +
-      row('Launch fee', formatEther(fee) + ' ETH') + row('Minimum pool', formatEther(min) + ' ETH') +
-      row('Uniswap V4 PoolManager', pm.toLowerCase() === POOL_MANAGER.toLowerCase() ? 'correct' : '<span class="e">unexpected</span>') +
-      row('Transaction', link('tx', hash, short(hash))) +
-      '<p class="act"><button type="button" class="btn p" id="dcopy">Copy launchpad address</button></p>' +
-      '<p class="disc">Next: send this address to the Avio team to switch the website to it. Launch your official token right after, before you announce the address.</p></div>';
-    $('dcopy').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(mined.addr); $('dcopy').textContent = 'Copied'; });
+    await showDeployed(mined.addr, hash);
   } catch (err) {
     out.innerHTML = '<p class="st e">' + esc(errText(err)) + '</p>';
   } finally { refresh(); }
+}
+
+/** Read the launchpad back. Public nodes can lag a block behind the receipt, so retry for a while. */
+async function showDeployed(addr, hash) {
+  const out = $('dout');
+  out.innerHTML = '<p class="st">Reading the launchpad back from Ink…</p>';
+  let vals = null;
+  for (let i = 0; i < 15 && !vals; i++) {
+    try {
+      vals = await Promise.all(['owner', 'feeRecipient', 'launchFee', 'minLiquidity', 'poolManager']
+        .map((fn) => pub.readContract({ address: addr, abi: padAbi, functionName: fn })));
+    } catch { await new Promise((r) => setTimeout(r, 2000)); }
+  }
+  if (!vals) { out.innerHTML = '<p class="st">Deployed at <b>' + esc(addr) + '</b>, but Ink has not shown it yet. Reload this page in a minute — do not deploy again.</p>'; return; }
+  const [owner, recipient, fee, min, pm] = vals;
+  {
+    out.innerHTML = '<div class="lres"><span class="tag">' + (hash ? 'Deployed' : 'Already deployed') + '</span><h3>Avio Launchpad is on Ink</h3>' +
+      row('Launchpad address', '<b>' + esc(addr) + '</b>') +
+      row('Owner', esc(owner)) + row('Fee recipient', esc(recipient)) +
+      row('Launch fee', formatEther(fee) + ' ETH') + row('Minimum pool', formatEther(min) + ' ETH') +
+      row('Uniswap V4 PoolManager', pm.toLowerCase() === POOL_MANAGER.toLowerCase() ? 'correct' : '<span class="e">unexpected</span>') +
+      (hash ? row('Transaction', link('tx', hash, short(hash))) : row('Note', 'These settings were deployed before; nothing new was sent.')) +
+      '<p class="act"><button type="button" class="btn p" id="dcopy">Copy launchpad address</button></p>' +
+      '<p class="disc">Next: send this address to the Avio team to switch the website to it. Launch your official token right after, before you announce the address.</p></div>';
+    $('dcopy').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(addr); $('dcopy').textContent = 'Copied'; });
+  }
 }
 
 async function init() {
