@@ -30,14 +30,14 @@
 <header class="hero rv">
   <p class="k">Launchpad · Ink</p>
   <h1 class="h">Launch on Ink.<br><span class="g">Liquidity locked for good.</span></h1>
-  <p>Create a token and open its Uniswap V4 pool at the market cap you choose, in one transaction and without depositing ETH. The whole supply goes into the pool, the liquidity is locked forever, and the token has no owner. You sign everything in your own wallet.</p>
+  <p>Create a token and open its Uniswap V4 pool at a 2 ETH starting market cap, in one transaction and without depositing ETH. The whole supply goes into the pool, the liquidity is locked forever, and the token has no owner. You sign everything in your own wallet.</p>
 </header>
 
 <section class="lst rv" aria-label="Launchpad status">
   <div><span>Network</span><b>Ink · 57073</b></div>
   <div><span>Launchpad</span><b id="lpad">—</b></div>
   <div><span>Launch fee (once)</span><b id="lfee">—</b></div>
-  <div><span>Starting market cap</span><b id="lmin">0.1 – 10,000 ETH</b></div>
+  <div><span>Starting market cap</span><b id="lmin">2 ETH · fixed</b></div>
 </section>
 
 <section class="llock rv" id="llock" hidden>
@@ -57,8 +57,7 @@
       <label class="lfile"><input type="file" id="llogo" accept="image/png,image/jpeg,image/webp,image/gif"><b>Choose image</b><small>PNG, JPEG, WebP or GIF. Cropped to a square, shrunk to 256×256 and stored on-chain with the launch. It can never be changed.</small></label>
       <div id="llogoprev" class="lprev"></div><p class="lerr" id="llogoerr"></p></div>
     <label class="lfee">Trading fee <b id="lfeeval">5%</b><input id="lfeepct" type="range" min="1" max="10" step="0.1" value="5" aria-label="Trading fee in percent"><small id="lfeesplit"></small></label>
-    <label>Starting market cap (ETH)<input id="lpool" inputmode="decimal" placeholder="5"><small>Sets the opening price. You do not deposit this ETH: the whole supply goes in as single-sided liquidity. 0.1 to 10,000 ETH.</small></label>
-    <label>Creator buy (optional)<input id="ldev" inputmode="decimal" placeholder="0"><small>ETH you spend buying from the new pool in the same transaction. Max a quarter of the starting market cap.</small></label>
+    <label>Creator buy (optional)<input id="ldev" inputmode="decimal" placeholder="0"><small>ETH you spend buying from the new pool in the same transaction. Max 0.5 ETH.</small></label>
     <label class="ack"><input type="checkbox" id="lack"><span>I understand the launchpad is not audited, the liquidity can never be withdrawn, and new tokens can lose all their value.</span></label>
     <p class="lerr" id="lerr" role="alert"></p>
     <button type="submit" id="lgo" class="lgo" disabled>→ Connect wallet</button>

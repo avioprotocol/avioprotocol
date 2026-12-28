@@ -19,7 +19,7 @@ import {LaunchToken} from "./LaunchToken.sol";
 
 /// @title AvioLaunchpad (Uniswap V4)
 /// @notice Launches a fixed-supply ERC-20 and, in the same transaction, opens a Uniswap V4 ETH/token pool at a
-///         starting market cap chosen by the creator. The whole supply goes in as single-sided token liquidity,
+///         fixed starting market cap of 2 ETH, the same for every launch. The whole supply goes in as single-sided token liquidity,
 ///         from the starting price up to the highest price, so no ETH is needed to launch. The launchpad owns that
 ///         liquidity and has no function to remove it, so it is locked forever.
 /// @dev The creator's trading fee (1%-10%) is the pool's LP fee. Fees accrue to the locked position;
@@ -33,10 +33,9 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     /// @notice Supply of every launched token: 1,000,000,000 with 18 decimals.
     uint256 public constant TOKEN_SUPPLY = 1_000_000_000 ether;
     uint256 public constant MAX_LAUNCH_FEE = 0.05 ether;
-    /// @notice Starting market cap range, in ETH.
-    uint256 public constant MIN_START_MCAP = 0.1 ether;
-    uint256 public constant MAX_START_MCAP = 10_000 ether;
-    /// @notice The creator buy is capped at a quarter of the starting market cap (about 20% of supply).
+    /// @notice Starting market cap of every launch, in ETH. Fixed: nobody can change it.
+    uint256 public constant START_MCAP = 2 ether;
+    /// @notice The creator buy is capped at a quarter of the starting market cap (0.5 ETH, about 20% of supply).
     uint256 public constant MAX_DEV_BUY_DIVISOR = 4;
     uint256 public constant MAX_LOGO_BYTES = 24_000;
     /// @notice Trading fee range, in basis points: 1% to 10%.
@@ -86,7 +85,6 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         uint256 feeBps,
         string name,
         string symbol,
-        uint256 startMcapEth,
         int24 startTick,
         uint256 devBuyEth,
         uint256 devBuyTokens
@@ -101,7 +99,6 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     error BadSymbol();
     error BadLogo();
     error BadTradeFee();
-    error BadStartMcap();
     error WrongEth();
     error DevBuyTooLarge();
     error FeeTooHigh();
@@ -142,26 +139,23 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
 
     /// @notice Launch a token and its pool.
     /// @param feeBps Trading fee on buys and sells, 100 (1%) to 1000 (10%). 40 (0.4%) of it goes to the platform.
-    /// @param startMcapEth Starting market cap in ETH (MIN_START_MCAP to MAX_START_MCAP). It sets the opening price;
-    ///        no ETH is deposited for it.
     /// @param devBuyEth ETH the creator spends buying from the new pool right after it opens (0 for none),
-    ///        at most a quarter of the starting market cap.
+    ///        at most a quarter of START_MCAP.
     /// @param logo Image bytes (PNG, JPEG, WebP or GIF, at most MAX_LOGO_BYTES), or empty for no logo.
     /// @dev msg.value must equal launchFee + devBuyEth.
     function launch(
         string calldata name,
         string calldata symbol,
         uint256 feeBps,
-        uint256 startMcapEth,
         uint256 devBuyEth,
         bytes calldata logo
     ) external payable nonReentrant returns (address token) {
-        _checkLaunch(name, symbol, feeBps, startMcapEth, devBuyEth);
+        _checkLaunch(name, symbol, feeBps, devBuyEth);
         _checkLogo(logo);
 
         token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender));
         (int24 tickUpper, uint128 liquidity, uint256 devBuyTokens) = abi.decode(
-            poolManager.unlock(abi.encode(Action.Launch, abi.encode(token, feeBps, startMcapEth, devBuyEth, msg.sender))),
+            poolManager.unlock(abi.encode(Action.Launch, abi.encode(token, feeBps, devBuyEth, msg.sender))),
             (int24, uint128, uint256)
         );
 
@@ -179,7 +173,7 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
             )
         );
         launchIndexPlusOne[token] = _launches.length;
-        emit Launched(token, msg.sender, feeBps, name, symbol, startMcapEth, tickUpper, devBuyEth, devBuyTokens);
+        emit Launched(token, msg.sender, feeBps, name, symbol, tickUpper, devBuyEth, devBuyTokens);
         if (logo.length != 0) emit TokenLogo(token, logo);
     }
 
@@ -219,9 +213,9 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     function unlockCallback(bytes calldata data) external onlyPoolManager returns (bytes memory) {
         (Action action, bytes memory args) = abi.decode(data, (Action, bytes));
         if (action == Action.Launch) {
-            (address token, uint256 feeBps, uint256 startMcapEth, uint256 devBuyEth, address creator) =
-                abi.decode(args, (address, uint256, uint256, uint256, address));
-            return _launchInPool(token, feeBps, startMcapEth, devBuyEth, creator);
+            (address token, uint256 feeBps, uint256 devBuyEth, address creator) =
+                abi.decode(args, (address, uint256, uint256, address));
+            return _launchInPool(token, feeBps, devBuyEth, creator);
         }
         (address t, uint256 f, int24 tickUpper) = abi.decode(args, (address, uint256, int24));
         return _collectInPool(t, f, tickUpper);
@@ -233,21 +227,21 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         revert OnlyLaunchpadPools();
     }
 
-    /// @notice The pool's starting tick for a starting market cap: the price in tokens per ETH is
-    ///         TOKEN_SUPPLY / startMcapEth, rounded down to the tick spacing (so the start is at most ~2% higher).
-    function startTick(uint256 startMcapEth) public pure returns (int24 tick) {
-        uint160 sqrtPriceX96 = uint160(Math.sqrt(TOKEN_SUPPLY.mulDiv(uint256(1) << 192, startMcapEth)));
+    /// @notice The pool's starting tick: the price in tokens per ETH is TOKEN_SUPPLY / START_MCAP, rounded down to
+    ///         the tick spacing (so the start is at most ~2% above 2 ETH).
+    function startTick() public pure returns (int24 tick) {
+        uint160 sqrtPriceX96 = uint160(Math.sqrt(TOKEN_SUPPLY.mulDiv(uint256(1) << 192, START_MCAP)));
         tick = TickMath.getTickAtSqrtPrice(sqrtPriceX96);
         int24 r = tick % TICK_SPACING;
         tick -= r < 0 ? r + TICK_SPACING : r;
     }
 
-    function _launchInPool(address token, uint256 feeBps, uint256 startMcapEth, uint256 devBuyEth, address creator)
+    function _launchInPool(address token, uint256 feeBps, uint256 devBuyEth, address creator)
         private
         returns (bytes memory)
     {
         PoolKey memory key = poolKey(token, feeBps);
-        int24 tickUpper = startTick(startMcapEth);
+        int24 tickUpper = startTick();
         uint160 sqrtStart = TickMath.getSqrtPriceAtTick(tickUpper);
         // the pool opens exactly at the top of the position, so the position holds only tokens
         poolManager.initialize(key, sqrtStart);
@@ -326,21 +320,17 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
 
     // ---------- checks and payouts ----------
 
-    function _checkLaunch(
-        string calldata name,
-        string calldata symbol,
-        uint256 feeBps,
-        uint256 startMcapEth,
-        uint256 devBuyEth
-    ) private view {
+    function _checkLaunch(string calldata name, string calldata symbol, uint256 feeBps, uint256 devBuyEth)
+        private
+        view
+    {
         uint256 nameLen = bytes(name).length;
         uint256 symbolLen = bytes(symbol).length;
         if (nameLen == 0 || nameLen > 32) revert BadName();
         if (symbolLen == 0 || symbolLen > 12) revert BadSymbol();
         if (feeBps < MIN_TRADE_FEE_BPS || feeBps > MAX_TRADE_FEE_BPS) revert BadTradeFee();
-        if (startMcapEth < MIN_START_MCAP || startMcapEth > MAX_START_MCAP) revert BadStartMcap();
         if (msg.value != launchFee + devBuyEth) revert WrongEth();
-        if (devBuyEth > startMcapEth / MAX_DEV_BUY_DIVISOR) revert DevBuyTooLarge();
+        if (devBuyEth > START_MCAP / MAX_DEV_BUY_DIVISOR) revert DevBuyTooLarge();
     }
 
     /// @dev Accepts PNG, JPEG, GIF or WebP by their magic bytes; SVG and anything else is refused.

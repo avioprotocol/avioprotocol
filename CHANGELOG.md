@@ -6,6 +6,7 @@
 - Official token contract addresses, from the website, Search examples and README.
 
 ### Changed
+- The starting market cap is now fixed at **2 ETH** for every launch (`START_MCAP` in the contract, no parameter); the creator buy is capped at 0.5 ETH. `launch(name, symbol, feeBps, devBuyEth, logo)`.
 - Launches are now **single-sided**: the creator picks a starting market cap (0.1–10,000 ETH) and deposits no ETH; the whole supply goes in from that price upward, still locked forever. `launch(name, symbol, feeBps, startMcapEth, devBuyEth, logo)`, `msg.value = launch fee + creator buy`. The minimum-pool setting is gone. The earlier launchpad deployment (0xFa9B…E000) is retired; the site waits for the new deployment. 21 tests.
 - Deploy page: same settings always give the same address, so it now reports an existing deployment instead of deploying a second copy, and it retries reading the new contract while public nodes catch up.
 - Ink is now first in every network list: the MCP server (`list_networks`, tool descriptions), Search (auto-detect checks Ink first; Ink examples), the site, README, docs and the Claude skill.

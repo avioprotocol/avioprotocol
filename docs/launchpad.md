@@ -15,9 +15,10 @@ the token has no owner, and the creator earns the pool's trading fee, paid in ET
    - **Name** (1–32 characters) and **symbol** (1–12)
    - **Logo** (optional): PNG, JPEG, WebP or GIF; the page crops it to a square and shrinks it to 256×256
    - **Trading fee**: 1% to 10%
-   - **Starting market cap**: 0.1 to 10,000 ETH; it sets the opening price. You do not deposit it: the whole supply
-     goes in as single-sided liquidity
-   - **Creator buy** (optional): ETH you spend buying from the new pool, at most a quarter of the starting market cap
+   - **Creator buy** (optional): ETH you spend buying from the new pool, at most 0.5 ETH
+
+Every token starts at a **2 ETH market cap**, fixed in the contract. You deposit no ETH: the whole supply goes in as
+single-sided liquidity.
 3. Check the summary (starting price, market cap, your share of the fee, what you pay) and sign.
 
 You pay: **launch fee + creator buy (if any) + gas**, all in ETH on Ink.
@@ -71,8 +72,7 @@ function launch(
     string calldata name,
     string calldata symbol,
     uint256 feeBps,        // 100 (1%) to 1000 (10%)
-    uint256 startMcapEth,  // starting market cap: 0.1 to 10,000 ETH, nothing deposited
-    uint256 devBuyEth,     // optional first buy
+    uint256 devBuyEth,     // optional first buy, max 0.5 ETH
     bytes calldata logo  // PNG, JPEG, WebP or GIF, max 24,000 bytes, or empty
 ) external payable returns (address token);
 // msg.value = launch fee + devBuyEth

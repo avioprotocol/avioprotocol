@@ -4,22 +4,21 @@ import { cfg, PAD, SUPPLY, MAX_LOGO, PLATFORM_FEE_BPS, pct, padAbi, pub, $, esc,
   allLaunches, withMarket, avatar, fillLogos, ago, connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
 
 let fee = 0n, logoBytes = null;
-const MIN_MCAP = 10n ** 17n, MAX_MCAP = 10_000n * 10n ** 18n;
+const START_MCAP = 2n * 10n ** 18n; // fixed in the contract
 
 function toWei(v) { try { return v.trim() === '' ? 0n : parseEther(v.trim()); } catch { return null; } }
 
 function readForm() {
   const name = $('lname').value.trim(), symbol = $('lsym').value.trim().toUpperCase();
-  const pool = toWei($('lpool').value), dev = toWei($('ldev').value);
+  const pool = START_MCAP, dev = toWei($('ldev').value);
   const feeBps = Math.round(Number($('lfeepct').value) * 100);
   const errs = [];
   if (!(feeBps >= 100 && feeBps <= 1000)) errs.push('Trading fee: 1% to 10%.');
   if (!name || new TextEncoder().encode(name).length > 32) errs.push('Name: 1 to 32 characters.');
   if (!symbol || new TextEncoder().encode(symbol).length > 12) errs.push('Symbol: 1 to 12 characters.');
-  if (pool === null || dev === null) errs.push('Amounts must be numbers, like 0.5.');
+  if (dev === null) errs.push('Creator buy must be a number, like 0.1.');
   else {
-    if (pool < MIN_MCAP || pool > MAX_MCAP) errs.push('Starting market cap: 0.1 to 10,000 ETH.');
-    if (dev > pool / 4n) errs.push('Creator buy can be at most a quarter of the starting market cap.');
+    if (dev > pool / 4n) errs.push('Creator buy can be at most 0.5 ETH.');
   }
   return { name, symbol, pool: pool || 0n, dev: dev || 0n, feeBps, errs };
 }
@@ -37,7 +36,7 @@ function updateSummary() {
   $('lsum').innerHTML =
     row('Supply', '1,000,000,000 ' + esc(f.symbol || 'tokens') + ' — all of it goes into the pool') +
     row('Pool', 'Uniswap V4 · whole supply, single-sided · locked forever') +
-    row('Starting market cap', f.pool > 0n ? eth(f.pool) + ' ETH' : '—') +
+    row('Starting market cap', '2 ETH (fixed for every launch)') +
     row('Starting price', f.pool > 0n ? (Number(formatEther(f.pool)) / 1e9).toExponential(3) + ' ETH per token' : '—') +
     row('ETH you deposit', 'none') +
     row('Trading fee', feeOk ? pct(f.feeBps) + ' per buy and sell · you ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ', platform ' + pct(PLATFORM_FEE_BPS) : '—') +
@@ -45,7 +44,7 @@ function updateSummary() {
     row('Logo', logoBytes ? (logoBytes.length / 1000).toFixed(1) + ' KB, stored on-chain' : 'none') +
     row('Launch fee', PAD ? eth(fee, 6) + ' ETH' : 'set at deployment') +
     row('You pay', '<b>' + eth(total, 6) + ' ETH</b>' + (PAD ? '' : ' + launch fee') + ' + gas');
-  $('lerr').textContent = f.errs.length && ($('lname').value || $('lpool').value) ? f.errs[0] : '';
+  $('lerr').textContent = f.errs.length && ($('lname').value || $('ldev').value) ? f.errs[0] : '';
   $('lgo').disabled = !PAD || !$('lack').checked || f.errs.length > 0;
   $('lgo').textContent = getAccount() ? '→ Launch token' : '→ Connect wallet';
 }
@@ -111,7 +110,7 @@ async function launchToken(e) {
     const wallet = getWallet();
     if ((await wallet.getChainId()) !== pub.chain.id) await wallet.switchChain({ id: pub.chain.id });
     const value = fee + f.dev;
-    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, BigInt(f.feeBps), f.pool, f.dev, logoBytes ? toHex(logoBytes) : '0x'], value, account: getAccount() });
+    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, BigInt(f.feeBps), f.dev, logoBytes ? toHex(logoBytes) : '0x'], value, account: getAccount() });
     const hash = await wallet.writeContract(request);
     out.innerHTML = '<p class="st">Sent. Waiting for Ink to confirm ' + link('tx', hash, short(hash)) + '…</p>';
     const rc = await pub.waitForTransactionReceipt({ hash });
@@ -126,7 +125,7 @@ async function launchToken(e) {
     const logoImg = logoBytes ? '<img class="lpimg" src="' + URL.createObjectURL(new Blob([logoBytes])) + '" alt="">' : '';
     out.innerHTML = '<div class="lres"><span class="tag">Launched</span><h3>' + logoImg + esc(a.name) + ' <em>$' + esc(a.symbol) + '</em></h3>' +
       row('Token', link('token', a.token, a.token)) +
-      row('Starting market cap', eth(a.startMcapEth) + ' ETH') + row('Liquidity', 'whole supply, locked forever in Uniswap V4') +
+      row('Starting market cap', '2 ETH') + row('Liquidity', 'whole supply, locked forever in Uniswap V4') +
       row('Trading fee', pct(f.feeBps) + ' · you earn ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ' in ETH') +
       (a.devBuyTokens > 0n ? row('You bought', tok(a.devBuyTokens) + ' $' + esc(a.symbol)) : '') +
       row('Transaction', link('tx', hash, short(hash))) +
@@ -199,7 +198,7 @@ async function start() {
     $('lfee').textContent = '—';
     $('lmsg').innerHTML = (early ? early + '<br>' : '') + 'The launchpad contract is not deployed yet. The form opens when it goes live.';
   }
-  ['lname', 'lsym', 'lpool', 'ldev', 'lfeepct'].forEach((id) => $(id).addEventListener('input', updateSummary));
+  ['lname', 'lsym', 'ldev', 'lfeepct'].forEach((id) => $(id).addEventListener('input', updateSummary));
   $('lack').addEventListener('change', updateSummary);
   $('llogo').addEventListener('change', onLogo);
   $('lconn').addEventListener('click', doConnect);
