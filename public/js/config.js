@@ -14,6 +14,9 @@ window.AVIO = {
   tokenBaseCA: '',
   tokenBaseExplorer: '',
   // Avio Launchpad on Ink: set the contract address once it is deployed
+  // Privy app id (public; safe in the page). Adds email, Google, X and WalletConnect sign-in to Connect wallet.
+  privyAppId: 'cmy7077j300fo0hl6n9dl1o8t',
+
   launchpad: {
     // true = the launch form is closed on the website (set to false to open it)
     locked: true,

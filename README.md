@@ -218,6 +218,7 @@ Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Third-party
 
 Charts use [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0).
+Email and social sign-in use [Privy](https://www.privy.io) (`privyAppId` in `public/js/config.js`).
 Trading goes through Uniswap's Universal Router; the launchpad vendors only MIT-licensed Uniswap V4 sources.
 
 ## License

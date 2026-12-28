@@ -118,13 +118,42 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.wx')) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dlg.hidden) close(); });
 
+    // ---------- Privy (email, social, WalletConnect), loaded on demand ----------
+    var PRIVY = (window.AVIO || {}).privyAppId || '';
+    var privyMod = null;
+    function loadPrivy() {
+      if (!privyMod) {
+        privyMod = import('/js/lp/privy.js').then(function (m) {
+          return m.start(PRIVY, function (w) {
+            if (w) {
+              use({ provider: w.provider, info: { uuid: 'privy', rdns: 'privy', name: w.name || 'Privy', icon: w.icon || '' } }, [w.address]);
+              dlg.hidden = true;
+              if (pending) { pending.resolve(account); pending = null; }
+            } else if (info && info.rdns === 'privy') {
+              account = null; provider = null; info = null; localStorage.removeItem(KEY); emit();
+            }
+          }).then(function () { return m; });
+        });
+        privyMod.catch(function () { privyMod = null; });
+      }
+      return privyMod;
+    }
+
     function renderList() {
       var list = all(), here = location.host + location.pathname + location.search;
       document.getElementById('werr').textContent = '';
-      document.getElementById('wl').innerHTML = list.length ? list.map(function (w, i) {
+      document.getElementById('wl').innerHTML = (PRIVY ? '<button type="button" class="wopt wprivy" id="wprivy"><span class="wph">@</span><span>Email or social login</span><i>Privy</i></button>' : '') + (list.length ? list.map(function (w, i) {
         var ic = safeIcon(w.info.icon);
         return '<button type="button" class="wopt" data-i="' + i + '">' + (ic ? '<img src="' + esc(ic) + '" alt="">' : '<span class="wph">' + esc((w.info.name || '?').slice(0, 1)) + '</span>') + '<span>' + esc(w.info.name || 'Wallet') + '</span><i>Detected</i></button>';
-      }).join('') : '<p class="wnone">No browser wallet found on this device.</p>';
+      }).join('') : '<p class="wnone">No browser wallet found on this device.</p>');
+      var pb = document.getElementById('wprivy');
+      if (pb) pb.addEventListener('click', function () {
+        pb.classList.add('busy');
+        loadPrivy().then(function (m) { dlg.hidden = true; pb.classList.remove('busy'); return m.login(); }).catch(function (err) {
+          pb.classList.remove('busy'); dlg.hidden = false;
+          document.getElementById('werr').textContent = 'Could not open Privy: ' + ((err && err.message) || 'unknown error');
+        });
+      });
       // open this page inside a wallet app (phones), or install one
       var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       var links = mobile ? [
@@ -140,7 +169,7 @@
       ];
       document.getElementById('wapp').innerHTML = '<span>' + (mobile ? 'Open this page in a wallet app' : (list.length ? 'Other wallets' : 'Get a wallet')) + '</span><div>' +
         links.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>'; }).join('') + '</div>';
-      [].forEach.call(document.querySelectorAll('#wl .wopt'), function (b) {
+      [].forEach.call(document.querySelectorAll('#wl .wopt[data-i]'), function (b) {
         b.addEventListener('click', function () {
           var w = list[+b.getAttribute('data-i')];
           b.classList.add('busy');
@@ -180,6 +209,7 @@
         });
       },
       disconnect: function () {
+        if (info && info.rdns === 'privy' && privyMod) privyMod.then(function (m) { m.logout(); }).catch(function () {});
         try { provider && provider.request && provider.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }).catch(function () {}); } catch (e) {}
         account = null; provider = null; info = null; localStorage.removeItem(KEY); emit();
       },
@@ -190,6 +220,15 @@
       ready: new Promise(function (resolve) {
         var want = localStorage.getItem(KEY);
         if (!want) return resolve(null);
+        if (want === 'privy') {
+          if (!PRIVY) return resolve(null);
+          // Privy restores its own session; wait briefly for it to hand over the wallet
+          var t = setTimeout(function () { resolve(account); }, 8000);
+          loadPrivy().then(function () {
+            var n = 0, iv = setInterval(function () { if (account || ++n > 30) { clearInterval(iv); clearTimeout(t); resolve(account); } }, 200);
+          }).catch(function () { clearTimeout(t); resolve(null); });
+          return;
+        }
         setTimeout(function () {
           var w = all().filter(function (x) { return (x.info.rdns || x.info.uuid) === want || (want === 'injected' && x.info.uuid === 'injected'); })[0];
           if (!w) return resolve(null);

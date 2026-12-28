@@ -8,7 +8,7 @@
     "dev": "node --watch src/server.js",
     "test": "node --test test/*.test.js",
     "build:pages": "python3 scripts/build-pages.py",
-    "build:web": "rm -rf public/js/lp && esbuild web/launch.js web/explore.js web/portfolio.js web/deploy.js web/token.js --bundle --minify --splitting --format=esm --target=es2020 --outdir=public/js/lp",
+    "build:web": "rm -rf public/js/lp && esbuild web/launch.js web/explore.js web/portfolio.js web/deploy.js web/token.js web/privy.js --bundle --minify --splitting --format=esm --target=es2020 --define:process.env.NODE_ENV='\"production\"' --define:global=globalThis --outdir=public/js/lp --log-level=error",
     "build:bytecode": "node -e \"const j=require('./launchpad/out/AvioLaunchpad.sol/AvioLaunchpad.json');require('fs').writeFileSync('web/launchpad-bytecode.js','// AvioLaunchpad creation code, compiled from launchpad/src (solc 0.8.28, via-IR, 200 runs).\\n// Regenerate with: npm run build:bytecode (after forge build in launchpad/)\\nexport const LAUNCHPAD_BYTECODE = \\''+j.bytecode.object+'\\';\\n')\""
   },
   "repository": {
@@ -43,7 +43,10 @@
     "web3"
   ],
   "devDependencies": {
+    "@privy-io/react-auth": "3.54.0",
     "esbuild": "0.28.2",
-    "lightweight-charts": "5.4.0"
+    "lightweight-charts": "5.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
