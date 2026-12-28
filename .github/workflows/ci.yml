@@ -24,5 +24,11 @@ jobs:
         with:
           node-version: 22
       - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/cache@v4
+        with:
+          path: ~/.foundry/cache/rpc
+          key: foundry-rpc-ink-64926478
       - run: npm ci
       - run: forge test -vv
+        env:
+          FOUNDRY_FUZZ_RUNS: 32

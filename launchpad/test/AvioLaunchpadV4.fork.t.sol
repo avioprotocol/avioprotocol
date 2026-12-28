@@ -104,7 +104,10 @@ contract AvioLaunchpadV4ForkTest is Test {
     uint256 constant SUPPLY = 1_000_000_000 ether;
 
     function setUp() public {
-        vm.createSelectFork(vm.envOr("INK_RPC_URL", string("https://rpc-gel.inkonchain.com")));
+        // a pinned block lets Foundry cache what it reads from the public RPC (it rate-limits)
+        vm.createSelectFork(
+            vm.envOr("INK_RPC_URL", string("https://rpc-gel.inkonchain.com")), vm.envOr("INK_FORK_BLOCK", uint256(64_926_478))
+        );
         // well-known test addresses carry EIP-7702 "sweeper" code on Ink mainnet: clear it
         address[4] memory actors = [owner, treasury, alice, bob];
         for (uint256 i; i < actors.length; ++i) vm.etch(actors[i], "");
