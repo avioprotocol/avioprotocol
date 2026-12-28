@@ -205,7 +205,7 @@ Name, symbol, decimals, total supply, burned amount and owner of an ERC-20 token
 
 Holder count and the largest holders of a token, with each share of the supply, burn addresses and contracts flagged, and concentration figures. EVM: counted from the chain itself (or the explorer API on Ink); tokens with very long histories may be refused. Solana: the largest token accounts.
 
-**Try asking:** “Who are the top holders of $AVIO?”
+**Try asking:** “Who are the top holders of this token?”
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -213,77 +213,7 @@ Holder count and the largest holders of a token, with each share of the supply, 
 | `token` | string | yes | Token contract or mint address. |
 | `limit` | integer | no | How many top holders to return (default 10). |
 
-**Example call**
-
-```json
-{
-  "network": "robinhood",
-  "token": "0x7EABA7B21691b590153501C838f73eD5cCa675aa",
-  "limit": 5
-}
-```
-
-**Example result**
-
-```json
-{
-  "network": "robinhood",
-  "token": "0x7EABA7B21691b590153501C838f73eD5cCa675aa",
-  "symbol": "AVIO",
-  "decimals": 18,
-  "totalSupply": "1000000000",
-  "holderCount": 56,
-  "complete": true,
-  "top10Percent": 83.2372,
-  "largestWalletPercent": 3.267,
-  "top10WalletsPercent": 19.2247,
-  "burnedPercent": 1.4583,
-  "topHolders": [
-    {
-      "rank": 1,
-      "address": "0x8366a39CC670B4001A1121B8F6A443A643e40951",
-      "balance": "630906358.563927084122902439",
-      "percent": 63.0906,
-      "isBurn": false,
-      "isContract": true
-    },
-    {
-      "rank": 2,
-      "address": "0x197b3Ab8C95Fd61e4BDfA254ac4Dd0CC2B67fED3",
-      "balance": "32670142.118094633911963725",
-      "percent": 3.267,
-      "isBurn": false,
-      "isContract": false
-    },
-    {
-      "rank": 3,
-      "address": "0x2A716B891D0D550ccd3f417aCFf7A018eb8E82EC",
-      "balance": "31382894.468500372012129463",
-      "percent": 3.1382,
-      "isBurn": false,
-      "isContract": false
-    },
-    {
-      "rank": 4,
-      "address": "0x4D356f15A97A2BC6978780f7A105D7806B413BE6",
-      "balance": "29586187.755141519884262764",
-      "percent": 2.9586,
-      "isBurn": false,
-      "isContract": true
-    },
-    {
-      "rank": 5,
-      "address": "0x054bA7aea30797D9Adf02c0d84b9e12a2C87d891",
-      "balance": "29582247.64817321264047407",
-      "percent": 2.9582,
-      "isBurn": false,
-      "isContract": false
-    }
-  ],
-  "source": "Transfer events replayed from the Robinhood Chain node (557 events)",
-  "note": null
-}
-```
+**Returns** `holderCount`, `complete`, `largestWalletPercent`, `top10WalletsPercent`, `burnedPercent` and `topHolders` (rank, address, balance, percent, `isBurn`, `isContract`).
 
 ---
 

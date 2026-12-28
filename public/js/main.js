@@ -87,7 +87,7 @@
   [].forEach.call(document.querySelectorAll('[data-cp]'), function (el) {
     var kind = el.getAttribute('data-cp'), label, val, shown;
     // no contract address yet: hide the token field entirely
-    if (kind === 'token' && !cfg.tokenCA) { el.remove(); return; }
+    if ((kind === 'token' && !cfg.tokenCA) || (kind === 'tokenbase' && !cfg.tokenBaseCA)) { el.remove(); return; }
     var explorer = '';
     if (kind === 'endpoint') { label = 'Endpoint · MCP'; val = cfg.endpoint; }
     else if (kind === 'tokenbase') { label = '$AVIO · CA · Base'; val = cfg.tokenBaseCA; explorer = val ? cfg.tokenBaseExplorer : ''; }

@@ -199,7 +199,7 @@
 
 
   function walletEvm(el, addr, nets) {
-    // $AVIO lives on Robinhood Chain and Base: show the holder's balance on each
+    // if official token addresses are configured, show the wallet's balance of them too
     var avioNets = [['robinhood', cfg.tokenCA], ['base', cfg.tokenBaseCA]].filter(function (a) { return a[1] && nets.indexOf(a[0]) >= 0; });
     var s = step(el, 'Reading native balances' + (avioNets.length ? ' and the $AVIO balance' : '') + '…');
     var jobs = nets.map(function (n) { return call('get_balance', { network: n, address: addr }); });
