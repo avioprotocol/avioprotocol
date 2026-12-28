@@ -106,6 +106,12 @@ Full reference with parameters and **real mainnet output**: [docs/tools.md](docs
 | Ink | `ink` | 57073 | ETH |
 | Solana | `solana` | — | SOL |
 
+## Launchpad (in development)
+
+[`launchpad/`](launchpad/) holds the Avio Launchpad contracts for Ink: launch a fixed-supply token and open its
+Uniswap V2 pool in one transaction, with the LP tokens burned. Tested on a fork of Ink mainnet, **not audited
+and not deployed**. It is separate from the read-only MCP server.
+
 ## Claude skill
 
 [`skills/avio-protocol/SKILL.md`](skills/avio-protocol/SKILL.md) teaches Claude to use Avio well: answer from the chain,

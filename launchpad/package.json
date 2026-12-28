@@ -1,0 +1,14 @@
+{
+  "name": "avio-launchpad",
+  "version": "1.0.0",
+  "description": "Avio Launchpad: launch a fixed-supply token with a Uniswap V2 pool on Ink, LP burned.",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@openzeppelin/contracts": "5.6.1"
+  },
+  "private": true
+}

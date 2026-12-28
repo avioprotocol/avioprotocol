@@ -13,3 +13,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+  launchpad:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: launchpad
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: npm ci
+      - run: forge test -vv

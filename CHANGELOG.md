@@ -6,6 +6,7 @@
 - Official token contract addresses, from the website, Search examples and README.
 
 ### Added
+- `launchpad/`: Avio Launchpad contracts for Ink (token + Uniswap V2 pool in one transaction, LP burned), with 13 tests on an Ink mainnet fork. Not audited, not deployed.
 - `get_token_holders` tool: holder count and top holders, counted from the chain itself (explorer API on Ink).
 - Search page: paste a contract, wallet or tx hash for a live report with an Avio Score and holders.
 
