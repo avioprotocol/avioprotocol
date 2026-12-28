@@ -6,6 +6,7 @@
 - Official token contract addresses, from the website, Search examples and README.
 
 ### Changed
+- Ink is now first in every network list: the MCP server (`list_networks`, tool descriptions), Search (auto-detect checks Ink first; Ink examples), the site, README, docs and the Claude skill.
 - Launchpad moved to **Uniswap V4**: a plain ERC-20 token (no tax); the creator fee is the pool's LP fee; the whole supply and the pool ETH are a full-range position the launchpad holds and cannot withdraw; the launchpad is the pools' hook (beforeInitialize) so nobody can open a launch pool first; `collectFees` turns fees into ETH and pays 0.4% to the platform. Deploy script mines the hook address. 19 tests on an Ink mainnet fork. Website reads pool state from the launchpad and adds Collect on Portfolio.
 
 ### Added

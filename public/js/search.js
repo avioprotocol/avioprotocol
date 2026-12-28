@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   var cfg = window.AVIO || {};
-  var EVM = [['robinhood', 'Robinhood Chain'], ['base', 'Base'], ['bnb', 'BNB Chain'], ['ink', 'Ink']];
-  var NAME = { robinhood: 'Robinhood Chain', base: 'Base', bnb: 'BNB Chain', ink: 'Ink', solana: 'Solana' };
+  var EVM = [['ink', 'Ink'], ['robinhood', 'Robinhood Chain'], ['base', 'Base'], ['bnb', 'BNB Chain']];
+  var NAME = { ink: 'Ink', robinhood: 'Robinhood Chain', base: 'Base', bnb: 'BNB Chain', solana: 'Solana' };
   var form = document.getElementById('agf'), q = document.getElementById('agq'), net = document.getElementById('agn');
   var log = document.getElementById('log'), hint = document.getElementById('hint');
   var busy = false, rpcId = 0;
@@ -324,7 +324,7 @@
     q.value = b.getAttribute('data-q'); net.value = b.getAttribute('data-n') || '';
     run(q.value, net.value || null);
   });
-  // deep link: search.html?q=0x…&network=robinhood
+  // deep link: search.html?q=0x…&network=ink
   var u = new URLSearchParams(location.search);
   if (u.get('q')) { q.value = u.get('q'); if (u.get('network')) net.value = u.get('network'); run(q.value, net.value || null); }
 })();

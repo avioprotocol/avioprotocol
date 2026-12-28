@@ -75,7 +75,7 @@ TOOLS=[
 ('get_balance','Native balance of any address: ETH, BNB or SOL.','“How much ETH is in this wallet on Base?”'),
 ('get_token_balance','ERC-20 or SPL token balance of a holder, with symbol and decimals.','“How much USDC does 0x9f…a21 hold on Base?”'),
 ('get_token_info','Name, symbol, supply, burned amount and owner; for Solana, mint and freeze authority.','“What is the total supply of this token?”'),
-('get_block','Latest or given block (or Solana slot): hash, time, age, transactions.','“What is the latest block on Robinhood Chain?”'),
+('get_block','Latest or given block (or Solana slot): hash, time, age, transactions.','“What is the latest block on Ink?”'),
 ('get_transaction','A transaction with its status, fee and token transfers.','“Did this transaction succeed and what did it cost?”'),
 ('inspect_address','Wallet or contract? Bytecode size and proxy implementation; for Solana, account type.','“Is this address a wallet or a contract?”'),
 ('get_logs','Event logs from a contract over up to 2,000 blocks, decoded by event signature.','“Show the last Transfer events of this token on Ink.”'),
@@ -87,7 +87,7 @@ TOOLS=[
 ('get_token_holders','Holder count and the largest holders, with burn addresses and contracts flagged.','“Who are the top holders of this token?”'),
 ]
 rows=''.join(f'<tr><td><code>{a}</code></td><td>{b}</td><td>{c}</td></tr>' for a,b,c in TOOLS)
-NETS=[('EVM','Robinhood Chain','Chain ID 4663 · ETH · robinhood'),('EVM','Base','Chain ID 8453 · ETH · base'),('EVM','BNB Chain','Chain ID 56 · BNB · bnb'),('EVM','Ink','Chain ID 57073 · ETH · ink'),('SVM','Solana','Mainnet · SOL · solana')]
+NETS=[('EVM','Ink','Chain ID 57073 · ETH · ink'),('EVM','Robinhood Chain','Chain ID 4663 · ETH · robinhood'),('EVM','Base','Chain ID 8453 · ETH · base'),('EVM','BNB Chain','Chain ID 56 · BNB · bnb'),('SVM','Solana','Mainnet · SOL · solana')]
 
 page('product.html',dict(title='Product',desc='Avio Launchpad: launch a token with a logo and its Uniswap V4 pool on Ink in one transaction, earn a 1–10% creator fee in ETH, and check any token with Avio.',shape=1,kicker='Product',h1='A launchpad on Ink.<br><span class="g">Checked by Avio.</span>',lead='Launch a token and its pool in one transaction, earn from every trade, and see every launch through a live Avio report.'),[
  sec('how','01','How a launch works','Four fields. One signature.','No code and no setup. The launchpad contract does everything in a single transaction that you sign in your own wallet.',

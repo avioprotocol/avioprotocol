@@ -2,7 +2,7 @@
 
 > Looking to launch a token? See [Launchpad](launchpad.md).
 
-Avio Protocol gives your AI a way to read five blockchains — **Robinhood Chain, Base, BNB Chain, Ink and Solana** — through one URL.
+Avio Protocol gives your AI a way to read five blockchains — **Ink, Robinhood Chain, Base, BNB Chain and Solana** — through one URL.
 There is no account, no API key and nothing to install.
 
 ## 1. Add the endpoint
@@ -24,7 +24,7 @@ Other apps: see [Connect your AI client](connect-clients.md).
 Start a new chat and try:
 
 - *Which networks can you reach?*
-- *What is the latest block on Robinhood Chain?*
+- *What is the latest block on Ink?*
 - *How much USDC does `0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A` hold on Base?*
 - *Can the owner of this token mint more or freeze my balance? `0x8335…2913` on Base*
 - *Would sending 50 USDC from my wallet go through right now?*

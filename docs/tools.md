@@ -3,14 +3,14 @@
 Avio Protocol exposes **14 tools** over MCP. Every tool is read-only: none of them can sign or send a transaction.
 Your AI client picks the right tool by itself; you only ask in plain words.
 
-Networks: `robinhood`, `base`, `bnb`, `ink`, `solana` (aliases like `bsc`, `sol`, `robinhood chain` also work).
+Networks: `ink`, `robinhood`, `base`, `bnb`, `solana` (aliases like `bsc`, `sol`, `robinhood chain` also work).
 
 The example outputs below are **real responses** from mainnet, captured on 2026-12-21 when these docs were generated.
 
 | Tool | Networks | What it does |
 |---|---|---|
 | [`list_networks`](#list_networks) | all | Lists the blockchains Avio Protocol can query, with chain IDs, native currency and explorer. |
-| [`get_balance`](#get_balance) | all | Native coin balance of an address (ETH on Robinhood Chain, Base and Ink; BNB on BNB Chain; SOL on Solana). |
+| [`get_balance`](#get_balance) | all | Native coin balance of an address (ETH on Ink, Robinhood Chain and Base; BNB on BNB Chain; SOL on Solana). |
 | [`get_token_balance`](#get_token_balance) | all | Balance of an ERC-20 token (EVM) or SPL token (Solana) held by an address, with symbol and decimals. |
 | [`get_token_info`](#get_token_info) | all | Name, symbol, decimals, total supply, burned amount and owner of an ERC-20 token; or supply, decimals and mint/freeze authorities of an SPL token. |
 | [`get_token_holders`](#get_token_holders) | all | Holder count and the largest holders of a token, with each share of the supply, burn addresses and contracts flagged, and concentration figures. |
@@ -45,6 +45,14 @@ _No parameters._
 ```json
 [
   {
+    "id": "ink",
+    "name": "Ink",
+    "type": "evm",
+    "chainId": 57073,
+    "currency": "ETH",
+    "explorer": "https://explorer.inkonchain.com"
+  },
+  {
     "id": "robinhood",
     "name": "Robinhood Chain",
     "type": "evm",
@@ -69,14 +77,6 @@ _No parameters._
     "explorer": "https://bscscan.com"
   },
   {
-    "id": "ink",
-    "name": "Ink",
-    "type": "evm",
-    "chainId": 57073,
-    "currency": "ETH",
-    "explorer": "https://explorer.inkonchain.com"
-  },
-  {
     "id": "solana",
     "name": "Solana",
     "type": "solana",
@@ -91,13 +91,13 @@ _No parameters._
 
 ## `get_balance`
 
-Native coin balance of an address (ETH on Robinhood Chain, Base and Ink; BNB on BNB Chain; SOL on Solana).
+Native coin balance of an address (ETH on Ink, Robinhood Chain and Base; BNB on BNB Chain; SOL on Solana).
 
 **Try asking:** “How much ETH is in this wallet on Base?”
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `address` | string | yes | Wallet or contract address (0x… for EVM, base58 for Solana). |
 
 **Example call**
@@ -132,7 +132,7 @@ Balance of an ERC-20 token (EVM) or SPL token (Solana) held by an address, with 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `token` | string | yes | Token contract address (EVM) or mint address (Solana). |
 | `holder` | string | yes | Holder wallet address. |
 
@@ -170,7 +170,7 @@ Name, symbol, decimals, total supply, burned amount and owner of an ERC-20 token
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `token` | string | yes | Token contract or mint address. |
 
 **Example call**
@@ -209,7 +209,7 @@ Holder count and the largest holders of a token, with each share of the supply, 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `token` | string | yes | Token contract or mint address. |
 | `limit` | integer | no | How many top holders to return (default 10). |
 
@@ -221,11 +221,11 @@ Holder count and the largest holders of a token, with each share of the supply, 
 
 A block (or Solana slot): number, hash, time, age and transaction count. Omit number for the latest.
 
-**Try asking:** “What is the latest block on Robinhood Chain?”
+**Try asking:** “What is the latest block on Ink?”
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `number` | integer \| string | no | Block number or Solana slot. Omit for latest. |
 
 **Example call**
@@ -263,7 +263,7 @@ A transaction with its status, fee and token transfers. EVM: 0x hash. Solana: ba
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `hash` | string | yes | Transaction hash or Solana signature. |
 
 **Example call**
@@ -306,7 +306,7 @@ Whether an address is a wallet or a contract/program. EVM: bytecode size and EIP
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `address` | string | yes |  |
 
 **Example call**
@@ -344,7 +344,7 @@ Event logs emitted by a contract over a block range (at most 2,000 blocks; defau
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | EVM network id: robinhood, base, bnb, ink. |
+| `network` | string | yes | EVM network id: ink, robinhood, base, bnb. |
 | `address` | string | yes | Contract address. |
 | `fromBlock` | integer \| string | no |  |
 | `toBlock` | integer \| string | no |  |
@@ -406,7 +406,7 @@ Reads a raw 32-byte storage slot of a contract. EVM only.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | EVM network id: robinhood, base, bnb, ink. |
+| `network` | string | yes | EVM network id: ink, robinhood, base, bnb. |
 | `address` | string | yes |  |
 | `slot` | string | yes | Slot as a number or 0x hex. |
 
@@ -441,7 +441,7 @@ Calls a view/pure function and decodes the result. Signature example: "balanceOf
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | EVM network id: robinhood, base, bnb, ink. |
+| `network` | string | yes | EVM network id: ink, robinhood, base, bnb. |
 | `address` | string | yes | Contract address. |
 | `signature` | string | yes | Function signature with return types. |
 | `args` | array | no | Arguments in order. Big numbers as strings. |
@@ -483,7 +483,7 @@ Dry-runs a transaction on current state without signing or sending it. Returns s
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `from` | string | no |  |
 | `to` | string | no |  |
 | `value` | string | no | Native amount in whole units, e.g. "0.05". |
@@ -534,7 +534,7 @@ Current gas price (EVM, in gwei) or recent priority fees (Solana).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 
 **Example call**
 
@@ -563,7 +563,7 @@ Quick risk check of a token or contract: looks for mint, pause, blacklist, fee, 
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `network` | string | yes | Network id: robinhood, base, bnb, ink, solana. |
+| `network` | string | yes | Network id: ink, robinhood, base, bnb, solana. |
 | `address` | string | yes | Contract or mint address. |
 
 **Example call**

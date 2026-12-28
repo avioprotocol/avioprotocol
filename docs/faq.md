@@ -29,7 +29,7 @@ Any app that supports remote MCP servers: Claude, Claude Code, Cursor, VS Code, 
 See [Connect your AI client](connect-clients.md).
 
 **Which chains?**
-Robinhood Chain, Base, BNB Chain, Ink and Solana. See [Networks](networks.md).
+Ink, Robinhood Chain, Base, BNB Chain and Solana. See [Networks](networks.md).
 
 **Does it store my questions or addresses?**
 No. The server is stateless and has no database.

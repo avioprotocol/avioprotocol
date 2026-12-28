@@ -2,10 +2,10 @@
 
 | id | Network | Type | Chain ID | Gas token | Explorer |
 |---|---|---|---|---|---|
+| `ink` | Ink | EVM (OP Stack) | 57073 | ETH | [explorer.inkonchain.com](https://explorer.inkonchain.com) |
 | `robinhood` | Robinhood Chain | EVM (Arbitrum Orbit) | 4663 | ETH | [robinhoodchain.blockscout.com](https://robinhoodchain.blockscout.com) |
 | `base` | Base | EVM (OP Stack) | 8453 | ETH | [basescan.org](https://basescan.org) |
 | `bnb` | BNB Chain | EVM | 56 | BNB | [bscscan.com](https://bscscan.com) |
-| `ink` | Ink | EVM (OP Stack) | 57073 | ETH | [explorer.inkonchain.com](https://explorer.inkonchain.com) |
 | `solana` | Solana | SVM | — | SOL | [solscan.io](https://solscan.io) |
 
 Aliases are accepted: `bsc`, `binance`, `bnb chain`, `robinhood chain`, `rh`, `sol`.
@@ -14,10 +14,10 @@ Aliases are accepted: `bsc`, `binance`, `bnb chain`, `robinhood chain`, `rh`, `s
 
 | Network | Default RPC | Used for logs | Override |
 |---|---|---|---|
+| Ink | `rpc-gel.inkonchain.com` | same | `RPC_INK` |
 | Robinhood Chain | `rpc.mainnet.chain.robinhood.com` | same | `RPC_ROBINHOOD` |
 | Base | `mainnet.base.org` | `base-rpc.publicnode.com` | `RPC_BASE` |
 | BNB Chain | `bsc-dataseed.bnbchain.org` | `bsc-rpc.publicnode.com` | `RPC_BNB` |
-| Ink | `rpc-gel.inkonchain.com` | same | `RPC_INK` |
 | Solana | `api.mainnet-beta.solana.com` | — | `RPC_SOLANA` |
 
 The official public Base and BNB nodes refuse `eth_getLogs`, so log queries on those two networks go to PublicNode.

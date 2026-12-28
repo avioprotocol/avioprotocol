@@ -1,12 +1,12 @@
 ---
 name: avio-protocol
-description: Answer blockchain questions with live on-chain data through the Avio Protocol MCP server (Robinhood Chain, Base, BNB Chain, Ink, Solana). Use when the user asks about wallet or token balances, transactions, blocks, contract state or events, gas, whether a transaction would succeed, or whether a token's owner can mint, pause, blacklist or upgrade it.
+description: Answer blockchain questions with live on-chain data through the Avio Protocol MCP server (Ink, Robinhood Chain, Base, BNB Chain, Solana). Use when the user asks about wallet or token balances, transactions, blocks, contract state or events, gas, whether a transaction would succeed, or whether a token's owner can mint, pause, blacklist or upgrade it.
 ---
 
 # Avio Protocol — on-chain answers for AI
 
-Avio Protocol is a read-only MCP server at `https://www.avioprotocol.xyz/mcp`. It reaches **Robinhood Chain (`robinhood`), Base (`base`),
-BNB Chain (`bnb`), Ink (`ink`) and Solana (`solana`)**. It holds no keys: nothing it does can move funds.
+Avio Protocol is a read-only MCP server at `https://www.avioprotocol.xyz/mcp`. It reaches **Ink (`ink`), Robinhood Chain (`robinhood`),
+Base (`base`), BNB Chain (`bnb`) and Solana (`solana`)**. It holds no keys: nothing it does can move funds.
 
 If the Avio tools are not available in this session, tell the user how to connect:
 

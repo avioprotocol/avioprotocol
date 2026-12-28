@@ -19,7 +19,7 @@ async function connect() {
 }
 
 test('serves exactly five networks with the expected chain IDs', () => {
-  assert.deepEqual(NETWORK_IDS, ['robinhood', 'base', 'bnb', 'ink', 'solana']);
+  assert.deepEqual(NETWORK_IDS, ['ink', 'robinhood', 'base', 'bnb', 'solana']);
   assert.equal(NETWORKS.base.chainId, 8453);
   assert.equal(NETWORKS.bnb.chainId, 56);
   assert.equal(NETWORKS.robinhood.chainId, 4663);
@@ -63,7 +63,7 @@ test('list_networks works without touching the network', async () => {
   const r = await c.callTool({ name: 'list_networks', arguments: {} });
   const nets = JSON.parse(r.content[0].text);
   assert.equal(nets.length, 5);
-  assert.equal(nets[0].id, 'robinhood');
+  assert.equal(nets[0].id, 'ink');
   await c.close();
 });
 

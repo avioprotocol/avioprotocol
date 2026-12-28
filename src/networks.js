@@ -2,6 +2,14 @@
 // environment variable (e.g. RPC_BASE=https://...) to use a private provider.
 
 export const NETWORKS = {
+  ink: {
+    id: 'ink', name: 'Ink', kind: 'evm', chainId: 57073,
+    currency: { symbol: 'ETH', decimals: 18 },
+    rpc: process.env.RPC_INK || 'https://rpc-gel.inkonchain.com',
+    explorer: 'https://explorer.inkonchain.com',
+    // public Blockscout API: holder counts for tokens with long histories
+    blockscout: 'https://explorer.inkonchain.com',
+  },
   robinhood: {
     id: 'robinhood', name: 'Robinhood Chain', kind: 'evm', chainId: 4663,
     currency: { symbol: 'ETH', decimals: 18 },
@@ -22,14 +30,6 @@ export const NETWORKS = {
     rpc: process.env.RPC_BNB || 'https://bsc-dataseed.bnbchain.org',
     logsRpc: process.env.RPC_BNB || 'https://bsc-rpc.publicnode.com',
     explorer: 'https://bscscan.com',
-  },
-  ink: {
-    id: 'ink', name: 'Ink', kind: 'evm', chainId: 57073,
-    currency: { symbol: 'ETH', decimals: 18 },
-    rpc: process.env.RPC_INK || 'https://rpc-gel.inkonchain.com',
-    explorer: 'https://explorer.inkonchain.com',
-    // public Blockscout API: holder counts for tokens with long histories
-    blockscout: 'https://explorer.inkonchain.com',
   },
   solana: {
     id: 'solana', name: 'Solana', kind: 'solana', chainId: null,

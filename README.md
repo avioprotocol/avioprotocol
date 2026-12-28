@@ -57,7 +57,7 @@ Guide: [docs/launchpad.md](docs/launchpad.md) · Contracts, tests and deploy scr
 
 ## Avio MCP
 
-One endpoint gives any AI client live access to **Robinhood Chain, Base, BNB Chain, Ink and Solana**: read chain state,
+One endpoint gives any AI client live access to **Ink, Robinhood Chain, Base, BNB Chain and Solana**: read chain state,
 dry-run transactions before you sign, and check what a token's owner can do. It holds **no keys**.
 
 ```
@@ -91,7 +91,7 @@ Claude apps, ChatGPT and others: [docs/connect-clients.md](docs/connect-clients.
 
 Then ask:
 
-> *What is the latest block on Robinhood Chain?*
+> *What is the latest block on Ink?*
 > *Can the owner of this token on Base mint more or freeze my balance?*
 > *Would sending 50 USDC from my wallet go through right now, and what would it cost?*
 
@@ -126,10 +126,10 @@ Full reference with parameters and **real mainnet output**: [docs/tools.md](docs
 
 | Network | id | Chain ID | Gas |
 |---|---|---|---|
+| Ink | `ink` | 57073 | ETH |
 | Robinhood Chain | `robinhood` | 4663 | ETH |
 | Base | `base` | 8453 | ETH |
 | BNB Chain | `bnb` | 56 | BNB |
-| Ink | `ink` | 57073 | ETH |
 | Solana | `solana` | — | SOL |
 
 ## Claude skill

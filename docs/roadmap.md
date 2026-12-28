@@ -19,7 +19,7 @@
 - [x] Read the chain: balances, tokens, blocks, transactions, logs, bytecode, storage, contract calls
 - [x] Transaction simulation with revert reasons and fee estimates
 - [x] Admin-power check with proxy detection (EIP-1967, beacon, ZeppelinOS, EIP-1167)
-- [x] Five networks: Robinhood Chain, Base, BNB Chain, Ink, Solana
+- [x] Five networks: Ink, Robinhood Chain, Base, BNB Chain, Solana
 - [x] Search page: paste a contract, wallet or transaction hash for a live report
 - [x] Stateless deployment on Vercel
 - [x] Claude skill
