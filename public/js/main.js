@@ -132,6 +132,8 @@
             } else if (info && info.rdns === 'privy') {
               account = null; provider = null; info = null; localStorage.removeItem(KEY); emit();
             }
+          }, function (err) {
+            if (pending && !account) { pending.reject(err || new Error('Login closed.')); pending = null; }
           }).then(function () { return m; });
         });
         privyMod.catch(function () { privyMod = null; });
@@ -205,7 +207,12 @@
           if (pending) pending.reject(new Error('Replaced by a new request.'));
           pending = { resolve: resolve, reject: reject };
           window.dispatchEvent(new Event('eip6963:requestProvider'));
-          renderList(); dlg.hidden = false;
+          var picker = function () { renderList(); dlg.hidden = false; };
+          if (!PRIVY) return picker();
+          // Privy shows wallets (browser, mobile via WalletConnect) and email in one window
+          var b = document.getElementById('wbtn'); if (b) b.classList.add('busy');
+          loadPrivy().then(function (m) { if (b) b.classList.remove('busy'); return m.login(); })
+            .catch(function () { if (b) b.classList.remove('busy'); picker(); }); // Privy unavailable: our own wallet list
         });
       },
       disconnect: function () {

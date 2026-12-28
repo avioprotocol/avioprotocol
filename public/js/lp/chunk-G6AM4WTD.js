@@ -1,1 +1,0 @@
-import{T as t}from"./chunk-QOJBTVE5.js";import{b as r,g as s,h as i}from"./chunk-AH3YVQJI.js";import{b as e}from"./chunk-T2NWH3K7.js";import{e as c}from"./chunk-ZRMVGYCP.js";var o=c(e(),1);var p=({onClick:a,text:l})=>(0,o.jsxs)(s,{onClick:a,children:[(0,o.jsx)(i,{children:(0,o.jsx)(t,{})}),(0,o.jsx)(r,{children:l})]});export{p as a};
