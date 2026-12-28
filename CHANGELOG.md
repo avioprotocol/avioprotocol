@@ -13,6 +13,7 @@
 - Launchpad moved to **Uniswap V4**: a plain ERC-20 token (no tax); the creator fee is the pool's LP fee; the whole supply and the pool ETH are a full-range position the launchpad holds and cannot withdraw; the launchpad is the pools' hook (beforeInitialize) so nobody can open a launch pool first; `collectFees` turns fees into ETH and pays 0.4% to the platform. Deploy script mines the hook address. 19 tests on an Ink mainnet fork. Website reads pool state from the launchpad and adds Collect on Portfolio.
 
 ### Added
+- Launchpad deployed on Ink mainnet at `0xE4F252f6b349B58dfCEda769B49827d350B92000` (fixed 2 ETH start, owner and fee recipient `0x686E…FD97`); the website uses it, launching still locked except for early access.
 - Launchpad deployed on Ink mainnet at `0xFa9B17426f7D1BEdE852D98cf76C9DCee4b7E000` (owner and fee recipient `0x686E…FD97`); the website uses it, launching still locked except for early access.
 - Deploy page (`/deploy`, unlisted, noindex): an early-access wallet deploys the launchpad from the browser — the page finds the hook address (CREATE2 salt), dry-runs, sends one transaction through the standard CREATE2 deployer, then reads back owner, fee recipient, fees and PoolManager. Bytecode in `web/launchpad-bytecode.js` (`npm run build:bytecode`).
 - `launchpad.earlyAccess` in `public/js/config.js`: wallets that still see the launch form while it is locked, so the official token can launch first (website only; the contract itself is open once deployed).

@@ -19,7 +19,7 @@ window.AVIO = {
     locked: true,
     // wallets that still see the launch form while it is locked (website only: the contract itself is open)
     earlyAccess: ['0x686EF0DEBABF3B273C79793437da49D7D529FD97'],
-    address: '',
+    address: '0xE4F252f6b349B58dfCEda769B49827d350B92000',
     chainId: 57073,
     rpc: 'https://rpc-gel.inkonchain.com',
     explorer: 'https://explorer.inkonchain.com'
