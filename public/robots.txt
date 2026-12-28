@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /mcp
+Disallow: /deploy
 
 Sitemap: https://www.avioprotocol.xyz/sitemap.xml

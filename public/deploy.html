@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deploy — Avio Protocol</title>
+<meta name="description" content="Launch a token on Ink with its Uniswap V4 pool in one transaction. The whole supply goes into the pool and the liquidity is locked forever.">
+<meta name="theme-color" content="#050407">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avio Protocol">
+<meta property="og:title" content="Launch — Avio Protocol">
+<meta property="og:description" content="Launch a token on Ink with its Uniswap V4 pool in one transaction. Liquidity locked forever, no owner, no mint.">
+<meta property="og:url" content="https://www.avioprotocol.xyz/launch">
+<meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="2" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap launch">
+<header class="hero rv">
+  <p class="k">Launchpad · Deploy</p>
+  <h1 class="h">Deploy the launchpad.<br><span class="g">From your own wallet.</span></h1>
+  <p>Put the Avio Launchpad contract on Ink with one transaction. Your wallet signs it; this page never sees your keys. Only wallets with early access can deploy here.</p>
+</header>
+
+<section class="lgrid rv">
+  <form id="df" class="lform" autocomplete="off" novalidate>
+    <div class="lhd"><h2>Launchpad settings</h2></div>
+    <label>Owner<input id="downer" spellcheck="false" placeholder="0x…"><small>Can change the launch fee, the minimum pool and the fee recipient — nothing else. A multisig is safest.</small></label>
+    <label>Fee recipient<input id="drecip" spellcheck="false" placeholder="0x…"><small>Receives every launch fee and the 0.4% platform share of trading fees, in ETH.</small></label>
+    <label>Launch fee (ETH)<input id="dfee" inputmode="decimal" value="0.001"><small>Paid once per launch. Max 0.05 ETH; the owner can change it later.</small></label>
+    <label>Minimum pool (ETH)<input id="dmin" inputmode="decimal" value="0.01"><small>The least ETH a launch must put in its pool. Max 10 ETH.</small></label>
+    <label class="ack"><input type="checkbox" id="dack"><span>I understand the contracts are not audited, the deployment cannot be undone, and I pay the gas on Ink.</span></label>
+    <p class="lerr" id="derr" role="alert"></p>
+    <button type="submit" id="dgo" class="lgo" disabled>→ Connect wallet</button>
+    <p class="lmsg" id="dstep"></p>
+  </form>
+  <aside class="lside">
+    <div class="lsum">
+      <div class="r"><span>Network</span><span>Ink · 57073</span></div>
+      <div class="r"><span>Uniswap V4 PoolManager</span><span>0x360E…FB32</span></div>
+      <div class="r"><span>Deployed through</span><span>CREATE2 deployer 0x4e59…956C</span></div>
+      <div class="r"><span>Address</span><span>found by this page so it carries the hook permission</span></div>
+      <div class="r"><span>You pay</span><span>gas only</span></div>
+    </div>
+    <div id="dout" aria-live="polite"></div>
+  </aside>
+</section>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/lp/deploy.js"></script>
+</body>
+</html>

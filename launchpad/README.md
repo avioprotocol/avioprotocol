@@ -112,6 +112,11 @@ OWNER=<your address> forge script script/Deploy.s.sol --rpc-url http://127.0.0.1
 
 ## Deploy
 
+**From the browser:** open `/deploy` on the website with an early-access wallet (listed in
+`launchpad.earlyAccess`). The page finds the hook address, dry-runs and sends one transaction from your wallet.
+
+**From the terminal:**
+
 ```bash
 OWNER=<owner address> FEE_RECIPIENT=<treasury> LAUNCH_FEE=1000000000000000 \
 forge script script/Deploy.s.sol --rpc-url https://rpc-gel.inkonchain.com --broadcast --account <cast keystore>
