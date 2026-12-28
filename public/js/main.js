@@ -15,7 +15,7 @@
       ['search.html#wallet', 'Inspect a wallet', 'Balances across five chains'],
       ['search.html#tx', 'Look up a transaction', 'Status, fee and token transfers']] },
     { t: 'Product', h: 'product.html', d: 'How a launch works, what creators earn, and the checks behind every report.', l: [
-      ['product.html#how', 'How it works', 'Four fields, one signature'],
+      ['product.html#how', 'How it works', 'One form, one signature'],
       ['product.html#fees', 'Creator fees', '1% to 10%, paid in ETH'],
       ['product.html#tools', 'Avio checks', 'The tools behind every report']] },
     { t: 'Connect', h: 'clients.html', d: 'Connect a wallet to launch, or your AI to check tokens.', l: [

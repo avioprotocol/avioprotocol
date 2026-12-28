@@ -3,7 +3,7 @@
 ## Launchpad
 
 **Which chain does the launchpad use?**
-Ink (chain 57073), with Uniswap V4 pools. You need ETH on Ink for the pool, the launch fee and gas.
+Ink (chain 57073), with Uniswap V4 pools. You need a little ETH on Ink for the launch fee, an optional first buy and gas — no ETH goes into the pool.
 
 **Can the creator pull the liquidity?**
 No. The liquidity is a Uniswap V4 position held by the launchpad, which has no function to remove it, and the token

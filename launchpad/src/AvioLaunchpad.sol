@@ -18,8 +18,9 @@ import {LiquidityAmounts} from "@uniswap/v4-periphery/src/libraries/LiquidityAmo
 import {LaunchToken} from "./LaunchToken.sol";
 
 /// @title AvioLaunchpad (Uniswap V4)
-/// @notice Launches a fixed-supply ERC-20 and, in the same transaction, opens a Uniswap V4 ETH/token pool
-///         with the creator's ETH and the whole supply as full-range liquidity. The launchpad owns that
+/// @notice Launches a fixed-supply ERC-20 and, in the same transaction, opens a Uniswap V4 ETH/token pool at a
+///         starting market cap chosen by the creator. The whole supply goes in as single-sided token liquidity,
+///         from the starting price up to the highest price, so no ETH is needed to launch. The launchpad owns that
 ///         liquidity and has no function to remove it, so it is locked forever.
 /// @dev The creator's trading fee (1%-10%) is the pool's LP fee. Fees accrue to the locked position;
 ///      collectFees() (callable by anyone) turns them into ETH and pays 0.4 percentage points of the fee
@@ -32,8 +33,10 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     /// @notice Supply of every launched token: 1,000,000,000 with 18 decimals.
     uint256 public constant TOKEN_SUPPLY = 1_000_000_000 ether;
     uint256 public constant MAX_LAUNCH_FEE = 0.05 ether;
-    uint256 public constant MAX_MIN_LIQUIDITY = 10 ether;
-    /// @notice The creator buy is capped at a quarter of the pool ETH.
+    /// @notice Starting market cap range, in ETH.
+    uint256 public constant MIN_START_MCAP = 0.1 ether;
+    uint256 public constant MAX_START_MCAP = 10_000 ether;
+    /// @notice The creator buy is capped at a quarter of the starting market cap (about 20% of supply).
     uint256 public constant MAX_DEV_BUY_DIVISOR = 4;
     uint256 public constant MAX_LOGO_BYTES = 24_000;
     /// @notice Trading fee range, in basis points: 1% to 10%.
@@ -44,17 +47,15 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     /// @notice At most 0.2% of supply in collected token fees is sold for ETH per collection.
     uint256 public constant FEE_SELL_MAX_DIVISOR = 500;
     int24 public constant TICK_SPACING = 200;
-    int24 public constant TICK_LOWER = -887_200; // full range for a 200 tick spacing
-    int24 public constant TICK_UPPER = 887_200;
+    /// @notice Lowest usable tick for a 200 spacing: the position reaches up to the highest token price.
+    int24 public constant TICK_LOWER = -887_200;
     address public constant DEAD = 0x000000000000000000000000000000000000dEaD;
     uint256 private constant SEND_GAS = 30_000;
     bytes32 private constant POOLS_SLOT = bytes32(uint256(6)); // Uniswap V4 PoolManager storage layout
-    uint256 private constant LIQUIDITY_OFFSET = 3;
 
     IPoolManager public immutable poolManager;
 
     uint256 public launchFee;
-    uint256 public minLiquidity;
     address public feeRecipient;
 
     struct Launch {
@@ -64,6 +65,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         uint64 launchBlock;
         bool hasLogo;
         uint16 feeBps;
+        int24 tickUpper;
+        uint128 liquidity;
     }
 
     Launch[] private _launches;
@@ -83,8 +86,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         uint256 feeBps,
         string name,
         string symbol,
-        uint256 liquidityEth,
-        uint128 liquidity,
+        uint256 startMcapEth,
+        int24 startTick,
         uint256 devBuyEth,
         uint256 devBuyTokens
     );
@@ -92,18 +95,16 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     event FeesCollected(address indexed token, uint256 creatorEth, uint256 platformEth, uint256 tokensSold);
     event EthClaimed(address indexed to, uint256 amount);
     event LaunchFeeSet(uint256 fee);
-    event MinLiquiditySet(uint256 minLiquidity);
     event FeeRecipientSet(address recipient);
 
     error BadName();
     error BadSymbol();
     error BadLogo();
     error BadTradeFee();
-    error NotEnoughEth();
-    error LiquidityTooLow();
+    error BadStartMcap();
+    error WrongEth();
     error DevBuyTooLarge();
     error FeeTooHigh();
-    error MinLiquidityTooHigh();
     error ZeroAddress();
     error FeeTransferFailed();
     error TransferFailed();
@@ -124,16 +125,12 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         _;
     }
 
-    constructor(IPoolManager poolManager_, address owner_, address feeRecipient_, uint256 launchFee_, uint256 minLiquidity_)
-        Ownable(owner_)
-    {
+    constructor(IPoolManager poolManager_, address owner_, address feeRecipient_, uint256 launchFee_) Ownable(owner_) {
         if (address(poolManager_) == address(0) || feeRecipient_ == address(0)) revert ZeroAddress();
         if (launchFee_ > MAX_LAUNCH_FEE) revert FeeTooHigh();
-        if (minLiquidity_ > MAX_MIN_LIQUIDITY) revert MinLiquidityTooHigh();
         poolManager = poolManager_;
         feeRecipient = feeRecipient_;
         launchFee = launchFee_;
-        minLiquidity = minLiquidity_;
     }
 
     /// @dev ETH only arrives from the PoolManager (takes of ETH).
@@ -145,31 +142,44 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
 
     /// @notice Launch a token and its pool.
     /// @param feeBps Trading fee on buys and sells, 100 (1%) to 1000 (10%). 40 (0.4%) of it goes to the platform.
-    /// @param devBuyEth ETH the creator spends buying from the new pool right after it opens (0 for none).
+    /// @param startMcapEth Starting market cap in ETH (MIN_START_MCAP to MAX_START_MCAP). It sets the opening price;
+    ///        no ETH is deposited for it.
+    /// @param devBuyEth ETH the creator spends buying from the new pool right after it opens (0 for none),
+    ///        at most a quarter of the starting market cap.
     /// @param logo Image bytes (PNG, JPEG, WebP or GIF, at most MAX_LOGO_BYTES), or empty for no logo.
-    /// @dev msg.value = launchFee + pool ETH + devBuyEth.
-    function launch(string calldata name, string calldata symbol, uint256 feeBps, uint256 devBuyEth, bytes calldata logo)
-        external
-        payable
-        nonReentrant
-        returns (address token)
-    {
-        uint256 liquidityEth = _checkLaunch(name, symbol, devBuyEth);
+    /// @dev msg.value must equal launchFee + devBuyEth.
+    function launch(
+        string calldata name,
+        string calldata symbol,
+        uint256 feeBps,
+        uint256 startMcapEth,
+        uint256 devBuyEth,
+        bytes calldata logo
+    ) external payable nonReentrant returns (address token) {
+        _checkLaunch(name, symbol, feeBps, startMcapEth, devBuyEth);
         _checkLogo(logo);
-        if (feeBps < MIN_TRADE_FEE_BPS || feeBps > MAX_TRADE_FEE_BPS) revert BadTradeFee();
 
         token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender));
-        (uint128 liquidity, uint256 devBuyTokens) = abi.decode(
-            poolManager.unlock(abi.encode(Action.Launch, abi.encode(token, feeBps, liquidityEth, devBuyEth, msg.sender))),
-            (uint128, uint256)
+        (int24 tickUpper, uint128 liquidity, uint256 devBuyTokens) = abi.decode(
+            poolManager.unlock(abi.encode(Action.Launch, abi.encode(token, feeBps, startMcapEth, devBuyEth, msg.sender))),
+            (int24, uint128, uint256)
         );
 
         _payLaunchFee();
         _launches.push(
-            Launch(token, msg.sender, uint64(block.timestamp), uint64(block.number), logo.length != 0, uint16(feeBps))
+            Launch(
+                token,
+                msg.sender,
+                uint64(block.timestamp),
+                uint64(block.number),
+                logo.length != 0,
+                uint16(feeBps),
+                tickUpper,
+                liquidity
+            )
         );
         launchIndexPlusOne[token] = _launches.length;
-        emit Launched(token, msg.sender, feeBps, name, symbol, liquidityEth, liquidity, devBuyEth, devBuyTokens);
+        emit Launched(token, msg.sender, feeBps, name, symbol, startMcapEth, tickUpper, devBuyEth, devBuyTokens);
         if (logo.length != 0) emit TokenLogo(token, logo);
     }
 
@@ -181,8 +191,9 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         uint256 idx = launchIndexPlusOne[token];
         if (idx == 0) revert UnknownToken();
         Launch memory l = _launches[idx - 1];
-        (uint256 ethOut, uint256 sold) =
-            abi.decode(poolManager.unlock(abi.encode(Action.Collect, abi.encode(token, uint256(l.feeBps)))), (uint256, uint256));
+        (uint256 ethOut, uint256 sold) = abi.decode(
+            poolManager.unlock(abi.encode(Action.Collect, abi.encode(token, uint256(l.feeBps), l.tickUpper))), (uint256, uint256)
+        );
         if (ethOut == 0) return (0, 0);
         platformEth = (ethOut * PLATFORM_FEE_BPS) / l.feeBps;
         creatorEth = ethOut - platformEth;
@@ -208,12 +219,12 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     function unlockCallback(bytes calldata data) external onlyPoolManager returns (bytes memory) {
         (Action action, bytes memory args) = abi.decode(data, (Action, bytes));
         if (action == Action.Launch) {
-            (address token, uint256 feeBps, uint256 liquidityEth, uint256 devBuyEth, address creator) =
+            (address token, uint256 feeBps, uint256 startMcapEth, uint256 devBuyEth, address creator) =
                 abi.decode(args, (address, uint256, uint256, uint256, address));
-            return _launchInPool(token, feeBps, liquidityEth, devBuyEth, creator);
+            return _launchInPool(token, feeBps, startMcapEth, devBuyEth, creator);
         }
-        (address t, uint256 f) = abi.decode(args, (address, uint256));
-        return _collectInPool(t, f);
+        (address t, uint256 f, int24 tickUpper) = abi.decode(args, (address, uint256, int24));
+        return _collectInPool(t, f, tickUpper);
     }
 
     /// @notice Hook: the only permission is beforeInitialize. The PoolManager skips the hook when the
@@ -222,31 +233,34 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         revert OnlyLaunchpadPools();
     }
 
-    function _launchInPool(address token, uint256 feeBps, uint256 liquidityEth, uint256 devBuyEth, address creator)
+    /// @notice The pool's starting tick for a starting market cap: the price in tokens per ETH is
+    ///         TOKEN_SUPPLY / startMcapEth, rounded down to the tick spacing (so the start is at most ~2% higher).
+    function startTick(uint256 startMcapEth) public pure returns (int24 tick) {
+        uint160 sqrtPriceX96 = uint160(Math.sqrt(TOKEN_SUPPLY.mulDiv(uint256(1) << 192, startMcapEth)));
+        tick = TickMath.getTickAtSqrtPrice(sqrtPriceX96);
+        int24 r = tick % TICK_SPACING;
+        tick -= r < 0 ? r + TICK_SPACING : r;
+    }
+
+    function _launchInPool(address token, uint256 feeBps, uint256 startMcapEth, uint256 devBuyEth, address creator)
         private
         returns (bytes memory)
     {
         PoolKey memory key = poolKey(token, feeBps);
-        // price = tokens per ETH, as a Q64.96 square root
-        uint160 sqrtPriceX96 = uint160(Math.sqrt(TOKEN_SUPPLY.mulDiv(uint256(1) << 192, liquidityEth)));
-        poolManager.initialize(key, sqrtPriceX96);
+        int24 tickUpper = startTick(startMcapEth);
+        uint160 sqrtStart = TickMath.getSqrtPriceAtTick(tickUpper);
+        // the pool opens exactly at the top of the position, so the position holds only tokens
+        poolManager.initialize(key, sqrtStart);
 
-        uint128 liquidity = LiquidityAmounts.getLiquidityForAmounts(
-            sqrtPriceX96,
-            TickMath.getSqrtPriceAtTick(TICK_LOWER),
-            TickMath.getSqrtPriceAtTick(TICK_UPPER),
-            liquidityEth,
-            TOKEN_SUPPLY
-        );
+        uint128 liquidity =
+            LiquidityAmounts.getLiquidityForAmount1(TickMath.getSqrtPriceAtTick(TICK_LOWER), sqrtStart, TOKEN_SUPPLY);
         (BalanceDelta delta,) = poolManager.modifyLiquidity(
-            key, ModifyLiquidityParams(TICK_LOWER, TICK_UPPER, int256(uint256(liquidity)), bytes32(0)), ""
+            key, ModifyLiquidityParams(TICK_LOWER, tickUpper, int256(uint256(liquidity)), bytes32(0)), ""
         );
-        uint256 ethIn = uint256(uint128(-delta.amount0()));
         uint256 tokensIn = uint256(uint128(-delta.amount1()));
-        poolManager.settle{value: ethIn}();
         _settleToken(token, tokensIn);
 
-        // rounding dust: tokens that did not fit are burned, ETH that did not fit goes back to the creator
+        // rounding dust that did not fit is burned
         uint256 tokenDust = TOKEN_SUPPLY - tokensIn;
         if (tokenDust != 0 && !LaunchToken(token).transfer(DEAD, tokenDust)) revert TransferFailed();
 
@@ -255,20 +269,20 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
             BalanceDelta d = poolManager.swap(
                 key, SwapParams(true, -int256(devBuyEth), TickMath.MIN_SQRT_PRICE + 1), ""
             );
-            poolManager.settle{value: uint256(uint128(-d.amount0()))}();
+            uint256 ethIn = uint256(uint128(-d.amount0()));
+            poolManager.settle{value: ethIn}();
             devBuyTokens = uint256(uint128(d.amount1()));
             poolManager.take(key.currency1, creator, devBuyTokens);
+            if (devBuyEth > ethIn) _sendEth(creator, devBuyEth - ethIn);
         }
-        uint256 ethDust = liquidityEth - ethIn;
-        if (ethDust != 0) _sendEth(creator, ethDust);
-        return abi.encode(liquidity, devBuyTokens);
+        return abi.encode(tickUpper, liquidity, devBuyTokens);
     }
 
-    function _collectInPool(address token, uint256 feeBps) private returns (bytes memory) {
+    function _collectInPool(address token, uint256 feeBps, int24 tickUpper) private returns (bytes memory) {
         PoolKey memory key = poolKey(token, feeBps);
         // a zero-liquidity change on the locked position returns the fees it earned
         (BalanceDelta fees,) =
-            poolManager.modifyLiquidity(key, ModifyLiquidityParams(TICK_LOWER, TICK_UPPER, 0, bytes32(0)), "");
+            poolManager.modifyLiquidity(key, ModifyLiquidityParams(TICK_LOWER, tickUpper, 0, bytes32(0)), "");
         uint256 ethFees = uint256(uint128(fees.amount0()));
         uint256 tokenFees = uint256(uint128(fees.amount1()));
 
@@ -276,9 +290,15 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         uint256 cap = TOKEN_SUPPLY / FEE_SELL_MAX_DIVISOR;
         uint256 sell = available < cap ? available : cap;
         uint256 ethOut;
+        uint160 upper = TickMath.getSqrtPriceAtTick(tickUpper);
+        // nothing to sell into while the price sits at the start: no one has bought yet
+        if (_sqrtPrice(key) >= upper) sell = 0;
         if (sell != 0) {
-            BalanceDelta d = poolManager.swap(key, SwapParams(false, -int256(sell), TickMath.MAX_SQRT_PRICE - 1), "");
+            // limit the sale to the position's range: above the starting price there is no ETH to sell into
+            BalanceDelta d =
+                poolManager.swap(key, SwapParams(false, -int256(sell), upper), "");
             ethOut = uint256(uint128(d.amount0()));
+            sell = uint256(uint128(-d.amount1())); // what was actually sold
         }
         // settle the token side: fees in, sale out
         if (tokenFees > sell) {
@@ -292,6 +312,11 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         return abi.encode(ethTotal, sell);
     }
 
+    function _sqrtPrice(PoolKey memory key) private view returns (uint160) {
+        bytes32 stateSlot = keccak256(abi.encodePacked(keccak256(abi.encode(key)), POOLS_SLOT));
+        return uint160(uint256(poolManager.extsload(stateSlot)));
+    }
+
     function _settleToken(address token, uint256 amount) private {
         Currency c = Currency.wrap(token);
         poolManager.sync(c);
@@ -301,20 +326,21 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
 
     // ---------- checks and payouts ----------
 
-    function _checkLaunch(string calldata name, string calldata symbol, uint256 devBuyEth)
-        private
-        view
-        returns (uint256 liquidityEth)
-    {
+    function _checkLaunch(
+        string calldata name,
+        string calldata symbol,
+        uint256 feeBps,
+        uint256 startMcapEth,
+        uint256 devBuyEth
+    ) private view {
         uint256 nameLen = bytes(name).length;
         uint256 symbolLen = bytes(symbol).length;
         if (nameLen == 0 || nameLen > 32) revert BadName();
         if (symbolLen == 0 || symbolLen > 12) revert BadSymbol();
-        uint256 fee = launchFee;
-        if (msg.value < fee + devBuyEth) revert NotEnoughEth();
-        liquidityEth = msg.value - fee - devBuyEth;
-        if (liquidityEth == 0 || liquidityEth < minLiquidity) revert LiquidityTooLow();
-        if (devBuyEth > liquidityEth / MAX_DEV_BUY_DIVISOR) revert DevBuyTooLarge();
+        if (feeBps < MIN_TRADE_FEE_BPS || feeBps > MAX_TRADE_FEE_BPS) revert BadTradeFee();
+        if (startMcapEth < MIN_START_MCAP || startMcapEth > MAX_START_MCAP) revert BadStartMcap();
+        if (msg.value != launchFee + devBuyEth) revert WrongEth();
+        if (devBuyEth > startMcapEth / MAX_DEV_BUY_DIVISOR) revert DevBuyTooLarge();
     }
 
     /// @dev Accepts PNG, JPEG, GIF or WebP by their magic bytes; SVG and anything else is refused.
@@ -356,7 +382,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         });
     }
 
-    /// @notice Live pool state for the website: price, liquidity and the ETH and tokens it holds.
+    /// @notice Live pool state for the website: price, the launch position's liquidity, and the ETH and tokens
+    ///         that position holds at the current price.
     function poolState(address token)
         external
         view
@@ -367,9 +394,12 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         bytes32 id = PoolId.unwrap(poolIdOf(token));
         bytes32 stateSlot = keccak256(abi.encodePacked(id, POOLS_SLOT));
         sqrtPriceX96 = uint160(uint256(poolManager.extsload(stateSlot)));
-        liquidity = uint128(uint256(poolManager.extsload(bytes32(uint256(stateSlot) + LIQUIDITY_OFFSET))));
-        ethInPool = SqrtPriceMath.getAmount0Delta(sqrtPriceX96, TickMath.getSqrtPriceAtTick(TICK_UPPER), liquidity, false);
-        tokensInPool = SqrtPriceMath.getAmount1Delta(TickMath.getSqrtPriceAtTick(TICK_LOWER), sqrtPriceX96, liquidity, false);
+        liquidity = _launches[idx - 1].liquidity;
+        uint160 lower = TickMath.getSqrtPriceAtTick(TICK_LOWER);
+        uint160 upper = TickMath.getSqrtPriceAtTick(_launches[idx - 1].tickUpper);
+        uint160 p = sqrtPriceX96 < lower ? lower : sqrtPriceX96 > upper ? upper : sqrtPriceX96;
+        ethInPool = SqrtPriceMath.getAmount0Delta(p, upper, liquidity, false);
+        tokensInPool = SqrtPriceMath.getAmount1Delta(lower, p, liquidity, false);
     }
 
     function poolIdOf(address token) public view returns (PoolId) {
@@ -404,12 +434,6 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         if (fee > MAX_LAUNCH_FEE) revert FeeTooHigh();
         launchFee = fee;
         emit LaunchFeeSet(fee);
-    }
-
-    function setMinLiquidity(uint256 value) external onlyOwner {
-        if (value > MAX_MIN_LIQUIDITY) revert MinLiquidityTooHigh();
-        minLiquidity = value;
-        emit MinLiquiditySet(value);
     }
 
     function setFeeRecipient(address recipient) external onlyOwner {

@@ -3,7 +3,8 @@ import { parseEther, formatEther, decodeEventLog, toHex } from 'viem';
 import { cfg, PAD, SUPPLY, MAX_LOGO, PLATFORM_FEE_BPS, pct, padAbi, pub, $, esc, short, eth, tok, report, link, row, errText,
   allLaunches, withMarket, avatar, fillLogos, ago, connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
 
-let fee = 0n, minLiq = 0n, logoBytes = null;
+let fee = 0n, logoBytes = null;
+const MIN_MCAP = 10n ** 17n, MAX_MCAP = 10_000n * 10n ** 18n;
 
 function toWei(v) { try { return v.trim() === '' ? 0n : parseEther(v.trim()); } catch { return null; } }
 
@@ -17,8 +18,8 @@ function readForm() {
   if (!symbol || new TextEncoder().encode(symbol).length > 12) errs.push('Symbol: 1 to 12 characters.');
   if (pool === null || dev === null) errs.push('Amounts must be numbers, like 0.5.');
   else {
-    if (pool === 0n || pool < minLiq) errs.push('Pool ETH must be at least ' + eth(minLiq || 1n, 6) + ' ETH.');
-    if (dev > pool / 4n) errs.push('Creator buy can be at most a quarter of the pool ETH.');
+    if (pool < MIN_MCAP || pool > MAX_MCAP) errs.push('Starting market cap: 0.1 to 10,000 ETH.');
+    if (dev > pool / 4n) errs.push('Creator buy can be at most a quarter of the starting market cap.');
   }
   return { name, symbol, pool: pool || 0n, dev: dev || 0n, feeBps, errs };
 }
@@ -32,12 +33,13 @@ function updateSummary() {
   $('lfeeval').textContent = feeOk ? pct(f.feeBps) : '—';
   $('lfeesplit').textContent = feeOk ? 'You get ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ' of every buy and sell, platform ' + pct(PLATFORM_FEE_BPS) + '. Paid in ETH.' : '';
   const devPct = devTokens > 0n ? Number((devTokens * 10000n) / SUPPLY) / 100 : 0;
-  const total = fee + f.pool + f.dev;
+  const total = fee + f.dev;
   $('lsum').innerHTML =
     row('Supply', '1,000,000,000 ' + esc(f.symbol || 'tokens') + ' — all of it goes into the pool') +
-    row('Pool', 'Uniswap V4 · liquidity locked forever') +
+    row('Pool', 'Uniswap V4 · whole supply, single-sided · locked forever') +
     row('Starting market cap', f.pool > 0n ? eth(f.pool) + ' ETH' : '—') +
     row('Starting price', f.pool > 0n ? (Number(formatEther(f.pool)) / 1e9).toExponential(3) + ' ETH per token' : '—') +
+    row('ETH you deposit', 'none') +
     row('Trading fee', feeOk ? pct(f.feeBps) + ' per buy and sell · you ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ', platform ' + pct(PLATFORM_FEE_BPS) : '—') +
     row('Creator buy', f.dev > 0n ? '≈ ' + tok(devTokens) + ' tokens (' + devPct.toFixed(2) + '% of supply)' : 'none') +
     row('Logo', logoBytes ? (logoBytes.length / 1000).toFixed(1) + ' KB, stored on-chain' : 'none') +
@@ -108,8 +110,8 @@ async function launchToken(e) {
   try {
     const wallet = getWallet();
     if ((await wallet.getChainId()) !== pub.chain.id) await wallet.switchChain({ id: pub.chain.id });
-    const value = fee + f.pool + f.dev;
-    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, BigInt(f.feeBps), f.dev, logoBytes ? toHex(logoBytes) : '0x'], value, account: getAccount() });
+    const value = fee + f.dev;
+    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, BigInt(f.feeBps), f.pool, f.dev, logoBytes ? toHex(logoBytes) : '0x'], value, account: getAccount() });
     const hash = await wallet.writeContract(request);
     out.innerHTML = '<p class="st">Sent. Waiting for Ink to confirm ' + link('tx', hash, short(hash)) + '…</p>';
     const rc = await pub.waitForTransactionReceipt({ hash });
@@ -124,7 +126,7 @@ async function launchToken(e) {
     const logoImg = logoBytes ? '<img class="lpimg" src="' + URL.createObjectURL(new Blob([logoBytes])) + '" alt="">' : '';
     out.innerHTML = '<div class="lres"><span class="tag">Launched</span><h3>' + logoImg + esc(a.name) + ' <em>$' + esc(a.symbol) + '</em></h3>' +
       row('Token', link('token', a.token, a.token)) +
-      row('Pool ETH', eth(a.liquidityEth) + ' ETH') + row('Liquidity', 'locked forever in Uniswap V4') +
+      row('Starting market cap', eth(a.startMcapEth) + ' ETH') + row('Liquidity', 'whole supply, locked forever in Uniswap V4') +
       row('Trading fee', pct(f.feeBps) + ' · you earn ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ' in ETH') +
       (a.devBuyTokens > 0n ? row('You bought', tok(a.devBuyTokens) + ' $' + esc(a.symbol)) : '') +
       row('Transaction', link('tx', hash, short(hash))) +
@@ -167,7 +169,7 @@ async function init() {
     $('llock').hidden = false;
     grid.hidden = true;
     $('lpad').innerHTML = '<span class="soon">Locked · opening soon</span>';
-    ['lfee', 'lmin'].forEach((id) => ($(id).textContent = '—'));
+    $('lfee').textContent = '—';
     loadRecent();
     const openFor = (a) => {
       if (started || !isEarly(a)) return;
@@ -190,15 +192,11 @@ async function start() {
   const early = $('lmsg').innerHTML;
   if (PAD) {
     try {
-      [fee, minLiq] = await Promise.all([
-        pub.readContract({ address: PAD, abi: padAbi, functionName: 'launchFee' }),
-        pub.readContract({ address: PAD, abi: padAbi, functionName: 'minLiquidity' }),
-      ]);
+      fee = await pub.readContract({ address: PAD, abi: padAbi, functionName: 'launchFee' });
       $('lfee').textContent = eth(fee, 6) + ' ETH';
-      $('lmin').textContent = eth(minLiq, 6) + ' ETH';
     } catch (err) { $('lmsg').textContent = 'Could not read the launchpad: ' + errText(err); }
   } else {
-    $('lfee').textContent = '—'; $('lmin').textContent = '—';
+    $('lfee').textContent = '—';
     $('lmsg').innerHTML = (early ? early + '<br>' : '') + 'The launchpad contract is not deployed yet. The form opens when it goes live.';
   }
   ['lname', 'lsym', 'lpool', 'ldev', 'lfeepct'].forEach((id) => $(id).addEventListener('input', updateSummary));

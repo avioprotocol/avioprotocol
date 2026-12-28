@@ -37,7 +37,7 @@
   <p class="k"><em>01</em> · Status</p>
   <h2>Where things stand.</h2>
   <p>Only shipped features are marked Live.</p>
-  <div class="grid"><article class="card"><span class="tag">Ready</span><h3>Launchpad contracts</h3><p>Token, Uniswap V4 pool and logo in one transaction, liquidity locked, 1–10% creator fees in ETH. 19 tests on an Ink mainnet fork.</p></article><article class="card"><span class="tag">Ready</span><h3>Launch, Explore, Portfolio</h3><p>The launchpad pages, with wallet connect, logo upload and fee claims, tested end to end on a fork of Ink.</p></article><article class="card"><span class="tag am">Planned</span><h3>Audit, then Ink mainnet</h3><p>The launchpad opens after an independent audit and deployment. Until then the pages show “Not deployed yet”.</p></article><article class="card"><span class="tag">Live</span><h3>Avio Search & MCP</h3><p>Token reports with holders and an Avio Score, and 14 read-only tools on five networks.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag">Ready</span><h3>Launchpad contracts</h3><p>Token, Uniswap V4 pool and logo in one transaction, liquidity locked, 1–10% creator fees in ETH. 21 tests on an Ink mainnet fork.</p></article><article class="card"><span class="tag">Ready</span><h3>Launch, Explore, Portfolio</h3><p>The launchpad pages, with wallet connect, logo upload and fee claims, tested end to end on a fork of Ink.</p></article><article class="card"><span class="tag am">Planned</span><h3>Audit, then Ink mainnet</h3><p>The launchpad opens after an independent audit and deployment. Until then the pages show “Not deployed yet”.</p></article><article class="card"><span class="tag">Live</span><h3>Avio Search & MCP</h3><p>Token reports with holders and an Avio Score, and 14 read-only tools on five networks.</p></article></div>
 </section>
 
 <section class="sec rv" id="roadmap">
@@ -54,11 +54,12 @@
   <div class="code"><div class="bar"><span>Launch a token (Solidity interface)</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>function launch(
     string calldata name,
     string calldata symbol,
-    uint256 feeBps,      // 100 (1%) to 1000 (10%)
-    uint256 devBuyEth,   // optional first buy, max a quarter of the pool ETH
+    uint256 feeBps,        // 100 (1%) to 1000 (10%)
+    uint256 startMcapEth,  // starting market cap: 0.1 to 10,000 ETH, nothing deposited
+    uint256 devBuyEth,     // optional first buy, max a quarter of the starting market cap
     bytes calldata logo  // PNG, JPEG, WebP or GIF, max 24,000 bytes, or empty
 ) external payable returns (address token);
-// msg.value = launch fee + pool ETH + devBuyEth</pre></div><div class="code"><div class="bar"><span>Call an Avio tool</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
+// msg.value = launch fee + devBuyEth</pre></div><div class="code"><div class="bar"><span>Call an Avio tool</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
   -H &#x27;Content-Type: application/json&#x27; \
   -H &#x27;Accept: application/json, text/event-stream&#x27; \
   -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;tools/call&quot;,

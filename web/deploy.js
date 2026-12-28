@@ -12,7 +12,6 @@ const padAbi = [
   { type: 'function', name: 'owner', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
   { type: 'function', name: 'feeRecipient', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
   { type: 'function', name: 'launchFee', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
-  { type: 'function', name: 'minLiquidity', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'poolManager', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
 ];
 
@@ -23,18 +22,16 @@ function readForm() {
   const owner = $('downer').value.trim(), recipient = $('drecip').value.trim();
   if (!isAddress(owner)) errs.push('Owner must be a wallet address (0x…).');
   if (!isAddress(recipient)) errs.push('Fee recipient must be a wallet address (0x…).');
-  let fee = null, min = null;
+  let fee = null;
   try { fee = parseEther($('dfee').value.trim() || '0'); } catch { errs.push('Launch fee must be a number.'); }
-  try { min = parseEther($('dmin').value.trim() || '0'); } catch { errs.push('Minimum pool must be a number.'); }
   if (fee !== null && fee > parseEther('0.05')) errs.push('Launch fee can be at most 0.05 ETH.');
-  if (min !== null && min > parseEther('10')) errs.push('Minimum pool can be at most 10 ETH.');
-  return { owner: isAddress(owner) ? getAddress(owner) : owner, recipient: isAddress(recipient) ? getAddress(recipient) : recipient, fee, min, errs };
+  return { owner: isAddress(owner) ? getAddress(owner) : owner, recipient: isAddress(recipient) ? getAddress(recipient) : recipient, fee, errs };
 }
 
 function initCode(f) {
   const args = encodeAbiParameters(
-    [{ type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'uint256' }, { type: 'uint256' }],
-    [POOL_MANAGER, f.owner, f.recipient, f.fee, f.min]);
+    [{ type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'uint256' }],
+    [POOL_MANAGER, f.owner, f.recipient, f.fee]);
   return concat([LAUNCHPAD_BYTECODE, args]);
 }
 
@@ -101,17 +98,17 @@ async function showDeployed(addr, hash) {
   let vals = null;
   for (let i = 0; i < 15 && !vals; i++) {
     try {
-      vals = await Promise.all(['owner', 'feeRecipient', 'launchFee', 'minLiquidity', 'poolManager']
+      vals = await Promise.all(['owner', 'feeRecipient', 'launchFee', 'poolManager']
         .map((fn) => pub.readContract({ address: addr, abi: padAbi, functionName: fn })));
     } catch { await new Promise((r) => setTimeout(r, 2000)); }
   }
   if (!vals) { out.innerHTML = '<p class="st">Deployed at <b>' + esc(addr) + '</b>, but Ink has not shown it yet. Reload this page in a minute — do not deploy again.</p>'; return; }
-  const [owner, recipient, fee, min, pm] = vals;
+  const [owner, recipient, fee, pm] = vals;
   {
     out.innerHTML = '<div class="lres"><span class="tag">' + (hash ? 'Deployed' : 'Already deployed') + '</span><h3>Avio Launchpad is on Ink</h3>' +
       row('Launchpad address', '<b>' + esc(addr) + '</b>') +
       row('Owner', esc(owner)) + row('Fee recipient', esc(recipient)) +
-      row('Launch fee', formatEther(fee) + ' ETH') + row('Minimum pool', formatEther(min) + ' ETH') +
+      row('Launch fee', formatEther(fee) + ' ETH') +
       row('Uniswap V4 PoolManager', pm.toLowerCase() === POOL_MANAGER.toLowerCase() ? 'correct' : '<span class="e">unexpected</span>') +
       (hash ? row('Transaction', link('tx', hash, short(hash))) : row('Note', 'These settings were deployed before; nothing new was sent.')) +
       '<p class="act"><button type="button" class="btn p" id="dcopy">Copy launchpad address</button></p>' +
@@ -121,7 +118,7 @@ async function showDeployed(addr, hash) {
 }
 
 async function init() {
-  ['downer', 'drecip', 'dfee', 'dmin'].forEach((id) => $(id).addEventListener('input', refresh));
+  ['downer', 'drecip', 'dfee'].forEach((id) => $(id).addEventListener('input', refresh));
   $('dack').addEventListener('change', refresh);
   $('df').addEventListener('submit', deploy);
   const fill = (a) => {

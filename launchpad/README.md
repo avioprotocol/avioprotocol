@@ -1,8 +1,8 @@
 # Avio Launchpad (Ink · Uniswap V4)
 
 Launch a token on [Ink](https://inkonchain.com) and open its **Uniswap V4** pool in **one transaction**.
-The whole supply and the creator's ETH go in as full-range liquidity that the launchpad holds and has **no function
-to withdraw**, so it is locked forever. The creator's trading fee is the pool's fee, paid out in ETH.
+The creator picks a **starting market cap** and deposits no ETH: the whole supply goes in as single-sided liquidity
+from that price upward, held by the launchpad, which has **no function to withdraw it**, so it is locked forever. The creator's trading fee is the pool's fee, paid out in ETH.
 
 > **Status: not audited. Do not deploy to mainnet with real funds before an independent audit.**
 > The contracts are tested against a fork of Ink mainnet and its live Uniswap V4 PoolManager, not yet deployed.
@@ -12,15 +12,17 @@ moves funds. Keep the two apart in how you describe them.
 
 ## How a launch works
 
-`launch(name, symbol, feeBps, devBuyEth, logo)` with `msg.value = launch fee + pool ETH + devBuyEth`:
+`launch(name, symbol, feeBps, startMcapEth, devBuyEth, logo)` with `msg.value = launch fee + devBuyEth` exactly:
 
 1. Deploys a `LaunchToken`: a plain ERC-20, 1,000,000,000 tokens, 18 decimals, all minted to the launchpad.
-2. Opens the ETH/token Uniswap V4 pool with the creator's fee (`feeBps`, 100 = 1% to 1000 = 10%) as its LP fee,
-   tick spacing 200, priced so that the pool ETH pairs with the whole supply.
-3. Adds the whole supply and the pool ETH as one full-range position owned by the launchpad. Rounding dust in
-   tokens is burned; dust in ETH goes back to the creator.
+2. Opens the ETH/token Uniswap V4 pool with the creator's fee (`feeBps`, 100 = 1% to 1000 = 10%) as its LP fee and
+   tick spacing 200, at the tick for `startMcapEth` (0.1 to 10,000 ETH; rounded down to the spacing, so the start
+   is at most ~2% higher). See `startTick()`.
+3. Adds the whole supply as one position from the lowest usable tick up to that starting tick. The pool opens
+   exactly at the top of the position, so it holds only tokens: no ETH is needed. Buys move the price into the
+   range; the position is owned by the launchpad. Rounding dust in tokens is burned.
 4. Optional creator buy: swaps `devBuyEth` into the new pool (it pays the pool fee like any buy), capped at a
-   quarter of the pool ETH.
+   quarter of the starting market cap (about 20% of supply).
 5. Pays the launch fee to the fee recipient, records the launch, and emits the logo in a `TokenLogo(token, logo)`
    event if one was given (PNG, JPEG, WebP or GIF by their first bytes, max 24,000 bytes; SVG is refused).
 
@@ -54,7 +56,6 @@ moves funds. Keep the two apart in how you describe them.
 | Change the trading fee | — | no (fixed in the pool key) | no |
 | Withdraw the liquidity | — | no (no function exists) | no |
 | Change the launch fee | — | — | yes, max 0.05 ETH |
-| Change the minimum pool ETH | — | — | yes, max 10 ETH |
 | Change the fee recipient | — | — | yes |
 
 ## Addresses used on Ink mainnet (chain 57073)
@@ -88,11 +89,12 @@ forge test            # runs against a fork of Ink mainnet via the public RPC (s
 `INK_RPC_URL` overrides the RPC used by the tests. `lib/` vendors forge-std and only the MIT-licensed Uniswap V4
 interfaces, types and libraries the launchpad uses (see `lib/UNISWAP-V4-VENDORED.md`).
 
-### Tests (19, all on an Ink mainnet fork with the real Uniswap V4)
+### Tests (21, all on an Ink mainnet fork with the real Uniswap V4)
 
-- launch: full-range pool holds the pool ETH and the supply; dust burned; the launchpad keeps no ETH or tokens
+- launch: single-sided, no ETH needed (the creator pays only the launch fee); opens at the chosen market cap
+  across 0.1–10,000 ETH; dust burned; the launchpad keeps no ETH or tokens
 - the token is plain: no mint, owner, pause, burn, blacklist or upgrade; wallet transfers move the full amount
-- creator buy stays under 20% of supply
+- creator buy stays under 20% of supply; collecting before any trade is harmless
 - nobody can open a launch pool first (hook), and nobody can pull the liquidity
 - exact-in buys and sells, exact-out buys
 - `collectFees`: anyone can call it; ETH split 0.4% to the platform; token sales capped per call

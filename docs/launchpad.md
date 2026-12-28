@@ -3,7 +3,7 @@
 Launch a token on **Ink** and open its **Uniswap V4** pool in **one transaction**. The liquidity is locked forever,
 the token has no owner, and the creator earns the pool's trading fee, paid in ETH, on every buy and sell.
 
-> **Status:** the contracts are written and tested (19 tests on a fork of Ink mainnet with the live Uniswap V4) but **not audited and not
+> **Status:** the contracts are written and tested (21 tests on a fork of Ink mainnet with the live Uniswap V4) but **not audited and not
 > deployed yet**. Until they are, [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch) shows
 > "Not deployed yet".
 
@@ -15,18 +15,19 @@ the token has no owner, and the creator earns the pool's trading fee, paid in ET
    - **Name** (1–32 characters) and **symbol** (1–12)
    - **Logo** (optional): PNG, JPEG, WebP or GIF; the page crops it to a square and shrinks it to 256×256
    - **Trading fee**: 1% to 10%
-   - **Pool ETH**: the ETH that pairs with the whole supply; it sets the starting price
-   - **Creator buy** (optional): bought from the new pool at its price, at most a quarter of the pool ETH
+   - **Starting market cap**: 0.1 to 10,000 ETH; it sets the opening price. You do not deposit it: the whole supply
+     goes in as single-sided liquidity
+   - **Creator buy** (optional): ETH you spend buying from the new pool, at most a quarter of the starting market cap
 3. Check the summary (starting price, market cap, your share of the fee, what you pay) and sign.
 
-You pay: **launch fee + pool ETH + creator buy + gas**, all in ETH on Ink.
+You pay: **launch fee + creator buy (if any) + gas**, all in ETH on Ink.
 
 ## What every token gets
 
 | | |
 |---|---|
 | Supply | 1,000,000,000, 18 decimals, all placed in the pool |
-| Liquidity | Uniswap V4 full-range position held by the launchpad, which has no function to remove it |
+| Liquidity | The whole supply as a Uniswap V4 position from the starting price upward, held by the launchpad, which has no function to remove it |
 | Owner | None: a plain ERC-20 with no mint, pause, blacklist, tax or upgrade |
 | Logo | Stored on Ink in the launch transaction; can never change |
 | Trading fee | The pool's fee, fixed at launch, 1%–10% |
@@ -45,15 +46,14 @@ You pay: **launch fee + pool ETH + creator buy + gas**, all in ETH on Ink.
 
 ## Explore and Portfolio
 
-- [**Explore**](https://www.avioprotocol.xyz/explore): every launch with its logo, market cap, pool ETH, fee and
+- [**Explore**](https://www.avioprotocol.xyz/explore): every launch with its logo, market cap, ETH in the pool, fee and
   age; search by name, symbol or address.
 - [**Portfolio**](https://www.avioprotocol.xyz/portfolio): a wallet's launchpad tokens valued at the pool price
   after the sell fee, the tokens it launched, fees paid out, **Collect** for each token and **Claim** for waiting ETH.
 
 ## What the launchpad owner can change
 
-Only three settings, each capped in the contract: the launch fee (max 0.05 ETH), the minimum pool ETH
-(max 10 ETH) and the fee recipient. The owner has no power over launched tokens or their pools.
+Only two settings: the launch fee (max 0.05 ETH, capped in the contract) and the fee recipient. The owner has no power over launched tokens or their pools.
 
 ## Safety
 
@@ -70,9 +70,10 @@ Contracts, tests and the deploy script: [`launchpad/README.md`](../launchpad/REA
 function launch(
     string calldata name,
     string calldata symbol,
-    uint256 feeBps,      // 100 (1%) to 1000 (10%)
-    uint256 devBuyEth,   // optional first buy
+    uint256 feeBps,        // 100 (1%) to 1000 (10%)
+    uint256 startMcapEth,  // starting market cap: 0.1 to 10,000 ETH, nothing deposited
+    uint256 devBuyEth,     // optional first buy
     bytes calldata logo  // PNG, JPEG, WebP or GIF, max 24,000 bytes, or empty
 ) external payable returns (address token);
-// msg.value = launch fee + pool ETH + devBuyEth
+// msg.value = launch fee + devBuyEth
 ```
