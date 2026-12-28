@@ -1,0 +1,150 @@
+// Shared code for the launchpad pages (launch, explore, portfolio).
+import { createPublicClient, createWalletClient, custom, http, formatEther, isAddress, parseAbiItem } from 'viem';
+import { ink } from 'viem/chains';
+
+export const cfg = window.AVIO || {};
+const L = cfg.launchpad || {};
+export const PAD = L.address && isAddress(L.address) ? L.address : null;
+export const CHAIN = { ...ink, id: L.chainId || ink.id, rpcUrls: { default: { http: [L.rpc || ink.rpcUrls.default.http[0]] } } };
+export const EXPLORER = (L.explorer || 'https://explorer.inkonchain.com').replace(/\/$/, '');
+export const SUPPLY = 1_000_000_000n * 10n ** 18n;
+export const MAX_LOGO = 24_000;
+
+const launchTuple = { type: 'tuple[]', components: [
+  { name: 'token', type: 'address' }, { name: 'pair', type: 'address' }, { name: 'creator', type: 'address' },
+  { name: 'launchedAt', type: 'uint64' }, { name: 'launchBlock', type: 'uint64' }, { name: 'hasLogo', type: 'bool' }] };
+export const padAbi = [
+  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'logo', type: 'bytes' }], outputs: [{ name: 'token', type: 'address' }, { name: 'pair', type: 'address' }] },
+  { type: 'function', name: 'launchFee', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'minLiquidity', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'launchCount', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'recentLaunches', stateMutability: 'view', inputs: [{ name: 'offset', type: 'uint256' }, { name: 'limit', type: 'uint256' }], outputs: [launchTuple] },
+  { type: 'event', name: 'Launched', inputs: [{ name: 'token', type: 'address', indexed: true }, { name: 'pair', type: 'address', indexed: true }, { name: 'creator', type: 'address', indexed: true }, { name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'liquidityEth', type: 'uint256' }, { name: 'lpBurned', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'devBuyTokens', type: 'uint256' }] },
+];
+const logoEvent = parseAbiItem('event TokenLogo(address indexed token, bytes logo)');
+const erc20Abi = [
+  { type: 'function', name: 'name', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
+  { type: 'function', name: 'symbol', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
+  { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+];
+const pairAbi = [
+  { type: 'function', name: 'getReserves', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint112' }, { type: 'uint112' }, { type: 'uint32' }] },
+  { type: 'function', name: 'token0', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
+];
+
+export const pub = createPublicClient({ chain: CHAIN, transport: http(), batch: { multicall: true } });
+
+// ---------- formatting ----------
+export const $ = (id) => document.getElementById(id);
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
+export const eth = (wei, dp = 4) => { const n = Number(formatEther(wei)); return n === 0 ? '0' : n < 10 ** -dp ? '<' + 10 ** -dp : n.toLocaleString('en-US', { maximumFractionDigits: dp }); };
+export const tok = (wei) => { const n = Number(formatEther(wei)); return n < 1 && n > 0 ? n.toPrecision(3) : n.toLocaleString('en-US', { maximumFractionDigits: 0 }); };
+export const ago = (ts) => { const s = Math.max(0, Math.floor(Date.now() / 1000) - Number(ts)); return s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
+export const report = (a) => 'search.html?q=' + a + '&network=ink';
+export const link = (path, a, text) => '<a href="' + EXPLORER + '/' + path + '/' + a + '" target="_blank" rel="noopener">' + esc(text || short(a)) + ' ↗</a>';
+export const row = (k, v) => '<div class="r"><span>' + k + '</span><span>' + v + '</span></div>';
+export const errText = (err) => err.shortMessage || err.message || String(err);
+
+// ---------- logos ----------
+export function logoMime(b) {
+  if (!b || b.length < 12) return null;
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) return 'image/gif';
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp';
+  return null;
+}
+const logoCache = new Map();
+/** Object URL for a token's on-chain logo, or null. Reads the TokenLogo event at the launch block. */
+export function logoUrl(l) {
+  if (!l.hasLogo || !PAD) return Promise.resolve(null);
+  const key = l.token.toLowerCase();
+  if (!logoCache.has(key)) {
+    logoCache.set(key, pub.getLogs({ address: PAD, event: logoEvent, args: { token: l.token }, fromBlock: l.launchBlock, toBlock: l.launchBlock })
+      .then((logs) => {
+        if (!logs.length) return null;
+        const hex = logs[0].args.logo.slice(2);
+        const b = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < b.length; i++) b[i] = parseInt(hex.substr(i * 2, 2), 16);
+        const mime = logoMime(b); // only the four raster types the contract accepts
+        return mime ? URL.createObjectURL(new Blob([b], { type: mime })) : null;
+      }).catch(() => null));
+  }
+  return logoCache.get(key);
+}
+/** Placeholder avatar markup; fill it later with fillLogos(). */
+export function avatar(l, symbol, size = 40) {
+  const hue = parseInt(l.token.slice(2, 6), 16) % 360;
+  return '<span class="lpav" data-logo="' + l.token + '" style="width:' + size + 'px;height:' + size + 'px;background:hsl(' + hue + ' 55% 30%)">' + esc((symbol || '?').slice(0, 1)) + '</span>';
+}
+export function fillLogos(root, launches) {
+  const by = new Map(launches.map((l) => [l.token.toLowerCase(), l]));
+  root.querySelectorAll('[data-logo]').forEach((el) => {
+    const l = by.get(el.getAttribute('data-logo').toLowerCase());
+    if (!l) return;
+    logoUrl(l).then((url) => { if (url) { el.textContent = ''; el.style.background = 'none'; const img = new Image(); img.alt = ''; img.src = url; el.appendChild(img); } });
+  });
+}
+
+// ---------- reads ----------
+/** Every launch, newest first (up to `max`). */
+export async function allLaunches(max = 500) {
+  if (!PAD) return [];
+  const n = Number(await pub.readContract({ address: PAD, abi: padAbi, functionName: 'launchCount' }));
+  const out = [];
+  for (let off = 0; off < Math.min(n, max); off += 100) {
+    out.push(...(await pub.readContract({ address: PAD, abi: padAbi, functionName: 'recentLaunches', args: [BigInt(off), 100n] })));
+  }
+  return out;
+}
+
+/** Adds name, symbol, reserves, price and market cap to each launch (multicall). */
+export async function withMarket(launches) {
+  const calls = launches.flatMap((l) => [
+    { address: l.token, abi: erc20Abi, functionName: 'name' },
+    { address: l.token, abi: erc20Abi, functionName: 'symbol' },
+    { address: l.pair, abi: pairAbi, functionName: 'getReserves' },
+    { address: l.pair, abi: pairAbi, functionName: 'token0' },
+  ]);
+  const res = calls.length ? await pub.multicall({ contracts: calls, allowFailure: true }) : [];
+  return launches.map((l, i) => {
+    const [n, s, r, t0] = res.slice(i * 4, i * 4 + 4).map((x) => (x.status === 'success' ? x.result : null));
+    const tokenIs0 = t0 && t0.toLowerCase() === l.token.toLowerCase();
+    const tRes = r ? (tokenIs0 ? r[0] : r[1]) : 0n, eRes = r ? (tokenIs0 ? r[1] : r[0]) : 0n;
+    return { ...l, name: n || '?', symbol: s || '?', tRes, eRes, mcap: tRes > 0n ? (eRes * SUPPLY) / tRes : 0n };
+  });
+}
+
+export async function balancesOf(launches, owner) {
+  const res = launches.length ? await pub.multicall({ contracts: launches.map((l) => ({ address: l.token, abi: erc20Abi, functionName: 'balanceOf', args: [owner] })), allowFailure: true }) : [];
+  return res.map((x) => (x.status === 'success' ? x.result : 0n));
+}
+
+// ---------- wallet ----------
+let wallet = null, account = null;
+export const getAccount = () => account;
+export const getWallet = () => wallet;
+export async function connect() {
+  if (!window.ethereum) throw new Error('No wallet found. Install a browser wallet such as MetaMask, Rabby or Kraken Wallet.');
+  wallet = createWalletClient({ chain: CHAIN, transport: custom(window.ethereum) });
+  [account] = await wallet.requestAddresses();
+  try { await wallet.switchChain({ id: CHAIN.id }); }
+  catch (e) {
+    if (e.code === 4902 || /Unrecognized chain|not been added/i.test(e.message || '')) await wallet.addChain({ chain: CHAIN });
+    else throw e;
+  }
+  return account;
+}
+export function onAccountChange(fn) {
+  if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { account = a[0] || null; fn(account); });
+}
+/** Reconnect silently if the wallet already trusts the site. */
+export async function eagerConnect() {
+  if (!window.ethereum) return null;
+  try {
+    const accs = await window.ethereum.request({ method: 'eth_accounts' });
+    if (accs && accs[0]) { wallet = createWalletClient({ chain: CHAIN, transport: custom(window.ethereum) }); account = accs[0]; }
+  } catch { /* ignore */ }
+  return account;
+}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {Test} from "forge-std/Test.sol";
+import {Test, Vm} from "forge-std/Test.sol";
 import {AvioLaunchpad} from "../src/AvioLaunchpad.sol";
 import {LaunchToken} from "../src/LaunchToken.sol";
 import {IUniswapV2Factory, IUniswapV2Pair, IWETH} from "../src/interfaces/IUniswapV2.sol";
@@ -14,7 +14,7 @@ contract ReentrantRecipient {
     receive() external payable {
         if (!tried) {
             tried = true;
-            pad.launch{value: 1 ether}("Again", "AGN", 0);
+            pad.launch{value: 1 ether}("Again", "AGN", 0, "");
         }
     }
 }
@@ -85,7 +85,7 @@ contract AvioLaunchpadForkTest is Test {
         uint256 liq = 1 ether;
         uint256 treasuryBefore = treasury.balance;
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + liq}("Rocket", "RKT", 0);
+        (address token, address pair) = pad.launch{value: FEE + liq}("Rocket", "RKT", 0, "");
 
         assertEq(FACTORY.getPair(token, address(WETH)), pair, "pair registered on the real factory");
         LaunchToken t = LaunchToken(token);
@@ -119,7 +119,7 @@ contract AvioLaunchpadForkTest is Test {
         uint256 liq = 2 ether;
         uint256 dev = 0.5 ether; // the maximum: a quarter of the pool ETH
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Dev", "DEV", dev);
+        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Dev", "DEV", dev, "");
         uint256 expected = _out(dev, liq, pad.TOKEN_SUPPLY());
         assertEq(LaunchToken(token).balanceOf(alice), expected, "creator got the pool price");
         assertLt(expected, pad.TOKEN_SUPPLY() / 5, "under 20% of supply");
@@ -131,7 +131,7 @@ contract AvioLaunchpadForkTest is Test {
 
     function test_tradersCanBuyAndSell() public {
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Trade", "TRD", 0);
+        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Trade", "TRD", 0, "");
         uint256 got = _buy(bob, token, pair, 0.1 ether);
         assertGt(got, 0);
         assertEq(LaunchToken(token).balanceOf(bob), got);
@@ -144,7 +144,7 @@ contract AvioLaunchpadForkTest is Test {
 
     function test_launchedTokenHasNoAdminSurface() public {
         vm.prank(alice);
-        (address token,) = pad.launch{value: FEE + 1 ether}("Plain", "PLN", 0);
+        (address token,) = pad.launch{value: FEE + 1 ether}("Plain", "PLN", 0, "");
         // none of the usual admin selectors exist on the token
         bytes4[6] memory sels = [bytes4(keccak256("mint(address,uint256)")), bytes4(keccak256("owner()")),
             bytes4(keccak256("pause()")), bytes4(keccak256("burn(uint256)")),
@@ -153,6 +153,69 @@ contract AvioLaunchpadForkTest is Test {
             (bool ok,) = token.call(abi.encodeWithSelector(sels[i], alice, 1));
             assertFalse(ok);
         }
+    }
+
+    // ---------- logos ----------
+
+    function _png(uint256 n) internal pure returns (bytes memory b) {
+        b = new bytes(n);
+        b[0] = 0x89; b[1] = 0x50; b[2] = 0x4E; b[3] = 0x47;
+        for (uint256 i = 4; i < n; ++i) b[i] = bytes1(uint8(i));
+    }
+
+    function test_logo_isEmittedAndFlagged() public {
+        bytes memory logo = _png(5000);
+        vm.recordLogs();
+        vm.prank(alice);
+        (address token,) = pad.launch{value: FEE + 1 ether}("Logo", "LGO", 0, logo);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        bytes32 sig = keccak256("TokenLogo(address,bytes)");
+        bool found;
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].emitter == address(pad) && logs[i].topics[0] == sig) {
+                assertEq(address(uint160(uint256(logs[i].topics[1]))), token);
+                assertEq(abi.decode(logs[i].data, (bytes)), logo);
+                found = true;
+            }
+        }
+        assertTrue(found, "TokenLogo emitted");
+        AvioLaunchpad.Launch memory l = pad.launchAt(0);
+        assertTrue(l.hasLogo);
+        assertEq(l.launchBlock, block.number);
+    }
+
+    function test_logo_acceptsJpegGifWebp() public {
+        bytes memory jpg = _png(100); jpg[0] = 0xFF; jpg[1] = 0xD8; jpg[2] = 0xFF; jpg[3] = 0xE0;
+        bytes memory gif = _png(100); gif[0] = 0x47; gif[1] = 0x49; gif[2] = 0x46; gif[3] = 0x38;
+        bytes memory webp = _png(100);
+        webp[0] = 0x52; webp[1] = 0x49; webp[2] = 0x46; webp[3] = 0x46; webp[8] = 0x57; webp[9] = 0x45; webp[10] = 0x42; webp[11] = 0x50;
+        vm.startPrank(alice);
+        pad.launch{value: FEE + 0.1 ether}("J", "J", 0, jpg);
+        pad.launch{value: FEE + 0.1 ether}("G", "G", 0, gif);
+        pad.launch{value: FEE + 0.1 ether}("W", "W", 0, webp);
+        vm.stopPrank();
+        assertEq(pad.launchCount(), 3);
+    }
+
+    function test_logo_rejectsSvgOversizeAndJunk() public {
+        vm.startPrank(alice);
+        vm.expectRevert(AvioLaunchpad.BadLogo.selector);
+        pad.launch{value: FEE + 1 ether}("S", "S", 0, bytes("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>"));
+        vm.expectRevert(AvioLaunchpad.BadLogo.selector);
+        pad.launch{value: FEE + 1 ether}("S", "S", 0, _png(24_001));
+        vm.expectRevert(AvioLaunchpad.BadLogo.selector);
+        pad.launch{value: FEE + 1 ether}("S", "S", 0, hex"89504e47");
+        vm.stopPrank();
+        // the maximum size is fine
+        vm.prank(alice);
+        pad.launch{value: FEE + 1 ether}("Max", "MAX", 0, _png(24_000));
+        assertTrue(pad.launchAt(0).hasLogo);
+    }
+
+    function test_noLogo_isFine() public {
+        vm.prank(alice);
+        pad.launch{value: FEE + 1 ether}("Bare", "BARE", 0, "");
+        assertFalse(pad.launchAt(0).hasLogo);
     }
 
     // ---------- attacks ----------
@@ -168,7 +231,7 @@ contract AvioLaunchpadForkTest is Test {
         vm.stopPrank();
 
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Front", "FRN", 0);
+        (address token, address pair) = pad.launch{value: FEE + 1 ether}("Front", "FRN", 0, "");
         assertEq(token, predicted);
         assertEq(pair, early, "the pre-created pair is used");
         (uint256 tRes, uint256 eRes) = _reserves(token, pair);
@@ -185,7 +248,7 @@ contract AvioLaunchpadForkTest is Test {
         pad.setFeeRecipient(address(r));
         vm.prank(alice);
         vm.expectRevert(AvioLaunchpad.FeeTransferFailed.selector);
-        pad.launch{value: FEE + 1 ether}("Re", "RE", 0);
+        pad.launch{value: FEE + 1 ether}("Re", "RE", 0, "");
     }
 
     function test_rejectingFeeRecipient_revertsLaunch() public {
@@ -194,7 +257,7 @@ contract AvioLaunchpadForkTest is Test {
         pad.setFeeRecipient(address(r));
         vm.prank(alice);
         vm.expectRevert(AvioLaunchpad.FeeTransferFailed.selector);
-        pad.launch{value: FEE + 1 ether}("X", "X", 0);
+        pad.launch{value: FEE + 1 ether}("X", "X", 0, "");
     }
 
     // ---------- input checks ----------
@@ -202,21 +265,21 @@ contract AvioLaunchpadForkTest is Test {
     function test_rejects_badInput() public {
         vm.startPrank(alice);
         vm.expectRevert(AvioLaunchpad.BadName.selector);
-        pad.launch{value: 1 ether}("", "A", 0);
+        pad.launch{value: 1 ether}("", "A", 0, "");
         vm.expectRevert(AvioLaunchpad.BadName.selector);
-        pad.launch{value: 1 ether}("123456789012345678901234567890123", "A", 0);
+        pad.launch{value: 1 ether}("123456789012345678901234567890123", "A", 0, "");
         vm.expectRevert(AvioLaunchpad.BadSymbol.selector);
-        pad.launch{value: 1 ether}("A", "", 0);
+        pad.launch{value: 1 ether}("A", "", 0, "");
         vm.expectRevert(AvioLaunchpad.BadSymbol.selector);
-        pad.launch{value: 1 ether}("A", "1234567890123", 0);
+        pad.launch{value: 1 ether}("A", "1234567890123", 0, "");
         vm.expectRevert(AvioLaunchpad.NotEnoughEth.selector);
-        pad.launch{value: FEE - 1}("A", "A", 0);
+        pad.launch{value: FEE - 1}("A", "A", 0, "");
         vm.expectRevert(AvioLaunchpad.LiquidityTooLow.selector);
-        pad.launch{value: FEE}("A", "A", 0);
+        pad.launch{value: FEE}("A", "A", 0, "");
         vm.expectRevert(AvioLaunchpad.LiquidityTooLow.selector);
-        pad.launch{value: FEE + MIN_LIQ - 1}("A", "A", 0);
+        pad.launch{value: FEE + MIN_LIQ - 1}("A", "A", 0, "");
         vm.expectRevert(AvioLaunchpad.DevBuyTooLarge.selector);
-        pad.launch{value: FEE + 1 ether + 0.26 ether}("A", "A", 0.26 ether);
+        pad.launch{value: FEE + 1 ether + 0.26 ether}("A", "A", 0.26 ether, "");
         vm.stopPrank();
     }
 
@@ -245,7 +308,7 @@ contract AvioLaunchpadForkTest is Test {
 
         // with no fee, every wei goes to the pool
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: 1 ether}("Free", "FRE", 0);
+        (address token, address pair) = pad.launch{value: 1 ether}("Free", "FRE", 0, "");
         (, uint256 eRes) = _reserves(token, pair);
         assertEq(eRes, 1 ether);
     }
@@ -261,9 +324,9 @@ contract AvioLaunchpadForkTest is Test {
 
     function test_recentLaunches_newestFirst() public {
         vm.startPrank(alice);
-        (address a,) = pad.launch{value: FEE + 0.1 ether}("A", "A", 0);
-        (address b,) = pad.launch{value: FEE + 0.1 ether}("B", "B", 0);
-        (address c,) = pad.launch{value: FEE + 0.1 ether}("C", "C", 0);
+        (address a,) = pad.launch{value: FEE + 0.1 ether}("A", "A", 0, "");
+        (address b,) = pad.launch{value: FEE + 0.1 ether}("B", "B", 0, "");
+        (address c,) = pad.launch{value: FEE + 0.1 ether}("C", "C", 0, "");
         vm.stopPrank();
         AvioLaunchpad.Launch[] memory page = pad.recentLaunches(0, 2);
         assertEq(page.length, 2);
@@ -280,7 +343,7 @@ contract AvioLaunchpadForkTest is Test {
         uint256 dev = bound(uint256(devRaw), 0, liq / 4);
         vm.deal(alice, liq + dev + FEE);
         vm.prank(alice);
-        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Fuzz", "FZZ", dev);
+        (address token, address pair) = pad.launch{value: FEE + liq + dev}("Fuzz", "FZZ", dev, "");
         (uint256 tRes, uint256 eRes) = _reserves(token, pair);
         assertEq(eRes, liq + dev);
         assertEq(tRes + LaunchToken(token).balanceOf(alice), pad.TOKEN_SUPPLY());

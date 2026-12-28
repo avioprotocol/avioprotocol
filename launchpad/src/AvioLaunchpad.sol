@@ -23,6 +23,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     uint256 public constant MAX_MIN_LIQUIDITY = 10 ether;
     /// @notice The creator buy is capped at a quarter of the pool's ETH (about 20% of supply).
     uint256 public constant MAX_DEV_BUY_DIVISOR = 4;
+    /// @notice Largest logo accepted, in bytes. The page shrinks images to 256x256 first.
+    uint256 public constant MAX_LOGO_BYTES = 24_000;
     /// @notice Where LP tokens go: nobody holds the key to this address.
     address public constant DEAD = 0x000000000000000000000000000000000000dEaD;
 
@@ -38,6 +40,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         address pair;
         address creator;
         uint64 launchedAt;
+        uint64 launchBlock;
+        bool hasLogo;
     }
 
     Launch[] private _launches;
@@ -55,6 +59,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         uint256 devBuyEth,
         uint256 devBuyTokens
     );
+    /// @notice The token's logo image (PNG, JPEG, WebP or GIF bytes), stored in the launch transaction's log.
+    event TokenLogo(address indexed token, bytes logo);
     event LaunchFeeSet(uint256 fee);
     event MinLiquiditySet(uint256 minLiquidity);
     event FeeRecipientSet(address recipient);
@@ -70,6 +76,7 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     error PoolNotEmpty();
     error FeeTransferFailed();
     error TransferFailed();
+    error BadLogo();
 
     constructor(
         IUniswapV2Factory dexFactory_,
@@ -95,14 +102,16 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     /// @param name Token name, 1 to 32 bytes.
     /// @param symbol Token symbol, 1 to 12 bytes.
     /// @param devBuyEth ETH the creator spends buying from the new pool right after it opens (0 for none).
+    /// @param logo Image bytes (PNG, JPEG, WebP or GIF, at most MAX_LOGO_BYTES), or empty for no logo.
     /// @dev msg.value = launchFee + pool ETH + devBuyEth. Everything above the fee and the buy goes to the pool.
-    function launch(string calldata name, string calldata symbol, uint256 devBuyEth)
+    function launch(string calldata name, string calldata symbol, uint256 devBuyEth, bytes calldata logo)
         external
         payable
         nonReentrant
         returns (address token, address pair)
     {
         uint256 liquidityEth = _checkLaunch(name, symbol, devBuyEth);
+        _checkLogo(logo);
 
         // 1. The token: whole supply minted to this contract.
         token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender, address(this)));
@@ -118,8 +127,9 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         // 5. Fee.
         _payFee();
 
-        _launches.push(Launch(token, pair, msg.sender, uint64(block.timestamp)));
+        _launches.push(Launch(token, pair, msg.sender, uint64(block.timestamp), uint64(block.number), logo.length != 0));
         launchIndexPlusOne[token] = _launches.length;
+        if (logo.length != 0) emit TokenLogo(token, logo);
         emit Launched(token, pair, msg.sender, name, symbol, liquidityEth, lpBurned, devBuyEth, devBuyTokens);
     }
 
@@ -137,6 +147,19 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         liquidityEth = msg.value - fee - devBuyEth;
         if (liquidityEth == 0 || liquidityEth < minLiquidity) revert LiquidityTooLow();
         if (devBuyEth > liquidityEth / MAX_DEV_BUY_DIVISOR) revert DevBuyTooLarge();
+    }
+
+    /// @dev Accepts PNG, JPEG, GIF or WebP by their magic bytes; SVG and anything else is refused.
+    function _checkLogo(bytes calldata logo) private pure {
+        uint256 n = logo.length;
+        if (n == 0) return;
+        if (n > MAX_LOGO_BYTES || n < 12) revert BadLogo();
+        bool png = logo[0] == 0x89 && logo[1] == 0x50 && logo[2] == 0x4E && logo[3] == 0x47;
+        bool jpg = logo[0] == 0xFF && logo[1] == 0xD8 && logo[2] == 0xFF;
+        bool gif = logo[0] == 0x47 && logo[1] == 0x49 && logo[2] == 0x46 && logo[3] == 0x38;
+        bool webp = logo[0] == 0x52 && logo[1] == 0x49 && logo[2] == 0x46 && logo[3] == 0x46 && logo[8] == 0x57
+            && logo[9] == 0x45 && logo[10] == 0x42 && logo[11] == 0x50;
+        if (!(png || jpg || gif || webp)) revert BadLogo();
     }
 
     /// @dev Someone may have created the empty pair in advance (its address is predictable),

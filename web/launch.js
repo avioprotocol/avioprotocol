@@ -1,42 +1,9 @@
-// Avio Launchpad page. Bundled into public/js/launch.js with `npm run build:web`.
-import { createPublicClient, createWalletClient, custom, http, parseEther, formatEther, decodeEventLog, isAddress } from 'viem';
-import { ink } from 'viem/chains';
+// Launch page: create a token and its pool, with an optional on-chain logo.
+import { parseEther, formatEther, decodeEventLog, toHex } from 'viem';
+import { PAD, SUPPLY, MAX_LOGO, padAbi, pub, $, esc, short, eth, tok, report, link, row, errText,
+  allLaunches, withMarket, avatar, fillLogos, ago, connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
 
-const cfg = window.AVIO || {};
-const L = cfg.launchpad || {};
-const PAD = L.address && isAddress(L.address) ? L.address : null;
-const CHAIN = { ...ink, id: L.chainId || ink.id, rpcUrls: { default: { http: [L.rpc || ink.rpcUrls.default.http[0]] } } };
-const EXPLORER = (L.explorer || 'https://explorer.inkonchain.com').replace(/\/$/, '');
-const SUPPLY = 1_000_000_000n * 10n ** 18n;
-
-const padAbi = [
-  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'devBuyEth', type: 'uint256' }], outputs: [{ name: 'token', type: 'address' }, { name: 'pair', type: 'address' }] },
-  { type: 'function', name: 'launchFee', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
-  { type: 'function', name: 'minLiquidity', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
-  { type: 'function', name: 'launchCount', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
-  { type: 'function', name: 'recentLaunches', stateMutability: 'view', inputs: [{ name: 'offset', type: 'uint256' }, { name: 'limit', type: 'uint256' }], outputs: [{ type: 'tuple[]', components: [{ name: 'token', type: 'address' }, { name: 'pair', type: 'address' }, { name: 'creator', type: 'address' }, { name: 'launchedAt', type: 'uint64' }] }] },
-  { type: 'event', name: 'Launched', inputs: [{ name: 'token', type: 'address', indexed: true }, { name: 'pair', type: 'address', indexed: true }, { name: 'creator', type: 'address', indexed: true }, { name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'liquidityEth', type: 'uint256' }, { name: 'lpBurned', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'devBuyTokens', type: 'uint256' }] },
-];
-const erc20Abi = [
-  { type: 'function', name: 'name', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
-  { type: 'function', name: 'symbol', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
-];
-const pairAbi = [
-  { type: 'function', name: 'getReserves', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint112' }, { type: 'uint112' }, { type: 'uint32' }] },
-  { type: 'function', name: 'token0', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
-];
-
-const pub = createPublicClient({ chain: CHAIN, transport: http() });
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const short = (a) => a.slice(0, 6) + '…' + a.slice(-4);
-const eth = (wei, dp = 4) => { const n = Number(formatEther(wei)); return n === 0 ? '0' : n < 10 ** -dp ? '<' + 10 ** -dp : n.toLocaleString('en-US', { maximumFractionDigits: dp }); };
-const tok = (wei) => Number(formatEther(wei)).toLocaleString('en-US', { maximumFractionDigits: 0 });
-const ago = (ts) => { const s = Math.max(0, Math.floor(Date.now() / 1000) - Number(ts)); return s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
-const report = (a) => 'search.html?q=' + a + '&network=ink';
-const link = (path, a, text) => '<a href="' + EXPLORER + '/' + path + '/' + a + '" target="_blank" rel="noopener">' + esc(text || short(a)) + ' ↗</a>';
-
-let fee = 0n, minLiq = 0n, account = null, wallet = null;
+let fee = 0n, minLiq = 0n, logoBytes = null;
 
 function toWei(v) { try { return v.trim() === '' ? 0n : parseEther(v.trim()); } catch { return null; } }
 
@@ -64,42 +31,75 @@ function updateSummary() {
     row('Starting market cap', f.pool > 0n ? eth(f.pool) + ' ETH' : '—') +
     row('Starting price', f.pool > 0n ? (Number(formatEther(f.pool)) / 1e9).toExponential(3) + ' ETH per token' : '—') +
     row('Creator buy', f.dev > 0n ? '≈ ' + tok(devTokens) + ' tokens (' + pct.toFixed(2) + '% of supply)' : 'none') +
+    row('Logo', logoBytes ? (logoBytes.length / 1000).toFixed(1) + ' KB, stored on-chain' : 'none') +
     row('Launch fee', eth(fee, 6) + ' ETH') +
     row('You pay', '<b>' + eth(total, 6) + ' ETH</b> + gas');
   $('lerr').textContent = f.errs.length && ($('lname').value || $('lpool').value) ? f.errs[0] : '';
   $('lgo').disabled = !PAD || !$('lack').checked || f.errs.length > 0;
+  $('lgo').textContent = getAccount() ? '→ Launch token' : '→ Connect wallet';
 }
-function row(k, v) { return '<div class="r"><span>' + k + '</span><span>' + v + '</span></div>'; }
 
-async function connect() {
-  if (!window.ethereum) { $('lmsg').innerHTML = 'No wallet found. Install a browser wallet such as MetaMask, Rabby or Kraken Wallet.'; return; }
-  wallet = createWalletClient({ chain: CHAIN, transport: custom(window.ethereum) });
-  const accs = await wallet.requestAddresses();
-  account = accs[0];
-  try { await wallet.switchChain({ id: CHAIN.id }); }
-  catch (e) {
-    if (e.code === 4902 || /Unrecognized chain|not been added/i.test(e.message || '')) await wallet.addChain({ chain: CHAIN });
-    else throw e;
+// ---------- logo: crop to a square, shrink, re-encode, keep it under MAX_LOGO bytes ----------
+function encode(canvas, type, q) { return new Promise((res) => canvas.toBlob(res, type, q)); }
+async function prepareLogo(file) {
+  if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('Use a PNG, JPEG, WebP or GIF image.');
+  if (file.size > 10_000_000) throw new Error('That image is over 10 MB.');
+  const bmp = await createImageBitmap(file);
+  const side = Math.min(bmp.width, bmp.height);
+  for (const size of [256, 192, 128, 96]) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0b0912';
+    g.fillRect(0, 0, size, size);
+    g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+    for (const [type, q] of [['image/webp', 0.86], ['image/webp', 0.7], ['image/jpeg', 0.85], ['image/jpeg', 0.7]]) {
+      const blob = await encode(c, type, q);
+      if (!blob || blob.type !== type) continue; // browser cannot encode this type
+      if (blob.size <= MAX_LOGO) return new Uint8Array(await blob.arrayBuffer());
+    }
   }
-  $('lconn').textContent = short(account);
-  $('lconn').classList.add('on');
-  $('lgo').textContent = '→ Launch token';
+  throw new Error('Could not shrink that image under 24 KB. Try a simpler logo.');
+}
+
+async function onLogo() {
+  const f = $('llogo').files[0];
+  $('llogoerr').textContent = '';
+  logoBytes = null;
+  $('llogoprev').innerHTML = '';
+  if (f) {
+    try {
+      logoBytes = await prepareLogo(f);
+      const url = URL.createObjectURL(new Blob([logoBytes]));
+      $('llogoprev').innerHTML = '<img src="' + url + '" alt="Logo preview"><span>' + (logoBytes.length / 1000).toFixed(1) + ' KB · 256×256 max</span><button type="button" id="llogox">Remove</button>';
+      $('llogox').addEventListener('click', () => { $('llogo').value = ''; onLogo(); });
+    } catch (err) { $('llogoerr').textContent = errText(err); $('llogo').value = ''; }
+  }
+  updateSummary();
+}
+
+async function doConnect() {
+  try {
+    const a = await connect();
+    $('lconn').textContent = short(a);
+    $('lconn').classList.add('on');
+  } catch (err) { $('lmsg').textContent = errText(err); }
   updateSummary();
 }
 
 async function launchToken(e) {
   e.preventDefault();
-  if (!account) { try { await connect(); } catch (err) { $('lmsg').textContent = err.shortMessage || err.message; } return; }
+  if (!getAccount()) return doConnect();
   const f = readForm();
   if (f.errs.length) { $('lerr').textContent = f.errs[0]; return; }
-  const btn = $('lgo'); btn.disabled = true;
+  $('lgo').disabled = true;
   const out = $('lout');
   out.innerHTML = '<p class="st">Confirm the transaction in your wallet…</p>';
   try {
-    const chainId = await wallet.getChainId();
-    if (chainId !== CHAIN.id) await wallet.switchChain({ id: CHAIN.id });
+    const wallet = getWallet();
+    if ((await wallet.getChainId()) !== pub.chain.id) await wallet.switchChain({ id: pub.chain.id });
     const value = fee + f.pool + f.dev;
-    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, f.dev], value, account });
+    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, f.dev, logoBytes ? toHex(logoBytes) : '0x'], value, account: getAccount() });
     const hash = await wallet.writeContract(request);
     out.innerHTML = '<p class="st">Sent. Waiting for Ink to confirm ' + link('tx', hash, short(hash)) + '…</p>';
     const rc = await pub.waitForTransactionReceipt({ hash });
@@ -107,19 +107,20 @@ async function launchToken(e) {
     let ev = null;
     for (const log of rc.logs) {
       if (log.address.toLowerCase() !== PAD.toLowerCase()) continue;
-      try { ev = decodeEventLog({ abi: padAbi, data: log.data, topics: log.topics }); break; } catch { /* other event */ }
+      try { const d = decodeEventLog({ abi: padAbi, data: log.data, topics: log.topics }); if (d.eventName === 'Launched') { ev = d; break; } } catch { /* other event */ }
     }
     if (!ev) throw new Error('Launched, but the Launched event was not found in the receipt.');
     const a = ev.args;
-    out.innerHTML = '<div class="lres"><span class="tag">Launched</span><h3>' + esc(a.name) + ' <em>$' + esc(a.symbol) + '</em></h3>' +
+    const logoImg = logoBytes ? '<img class="lpimg" src="' + URL.createObjectURL(new Blob([logoBytes])) + '" alt="">' : '';
+    out.innerHTML = '<div class="lres"><span class="tag">Launched</span><h3>' + logoImg + esc(a.name) + ' <em>$' + esc(a.symbol) + '</em></h3>' +
       row('Token', link('token', a.token, a.token)) + row('Pool', link('address', a.pair, a.pair)) +
       row('Pool ETH', eth(a.liquidityEth) + ' ETH') + row('LP tokens', 'burned to 0x…dEaD') +
       (a.devBuyTokens > 0n ? row('You bought', tok(a.devBuyTokens) + ' $' + esc(a.symbol)) : '') +
       row('Transaction', link('tx', hash, short(hash))) +
-      '<p class="act"><a class="btn" href="' + report(a.token) + '">→ Avio report for your token</a></p></div>';
+      '<p class="act"><a class="btn" href="' + report(a.token) + '">→ Avio report for your token</a> <a class="btn" href="portfolio.html">→ Portfolio</a></p></div>';
     loadRecent();
   } catch (err) {
-    out.innerHTML = '<p class="st e">' + esc(err.shortMessage || err.message) + '</p>';
+    out.innerHTML = '<p class="st e">' + esc(errText(err)) + '</p>';
   } finally {
     updateSummary();
   }
@@ -130,24 +131,16 @@ async function loadRecent() {
   if (!PAD) { box.innerHTML = '<p class="st">Launches will appear here once the launchpad contract is live on Ink.</p>'; return; }
   box.innerHTML = '<p class="st">Reading recent launches from Ink…</p>';
   try {
-    const list = await pub.readContract({ address: PAD, abi: padAbi, functionName: 'recentLaunches', args: [0n, 20n] });
+    const list = await withMarket((await allLaunches(6)).slice(0, 6));
     if (!list.length) { box.innerHTML = '<p class="st">No launches yet. Be the first.</p>'; return; }
-    const rows = await Promise.all(list.map(async (x) => {
-      const [name, symbol, res, t0] = await Promise.all([
-        pub.readContract({ address: x.token, abi: erc20Abi, functionName: 'name' }),
-        pub.readContract({ address: x.token, abi: erc20Abi, functionName: 'symbol' }),
-        pub.readContract({ address: x.pair, abi: pairAbi, functionName: 'getReserves' }),
-        pub.readContract({ address: x.pair, abi: pairAbi, functionName: 'token0' }),
-      ]);
-      const tokenIs0 = t0.toLowerCase() === x.token.toLowerCase();
-      const tRes = tokenIs0 ? res[0] : res[1], eRes = tokenIs0 ? res[1] : res[0];
-      const mcap = tRes > 0n ? (eRes * SUPPLY) / tRes : 0n;
-      return '<tr><td><b>' + esc(name) + '</b> <em>$' + esc(symbol) + '</em></td><td>' + ago(x.launchedAt) + '</td><td>' + eth(eRes) + ' ETH</td><td>' + eth(mcap) + ' ETH</td>' +
-        '<td><a href="' + report(x.token) + '">Avio report</a></td><td>' + link('token', x.token) + '</td></tr>';
-    }));
-    box.innerHTML = '<div class="tblw"><table class="tbl"><thead><tr><th>Token</th><th>Launched</th><th>Pool ETH</th><th>Market cap</th><th>Score</th><th>Explorer</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+    box.innerHTML = '<div class="lpcards">' + list.map((x) =>
+      '<a class="lpcard" href="' + report(x.token) + '">' + avatar(x, x.symbol, 44) +
+      '<span class="nm"><b>' + esc(x.name) + '</b><em>$' + esc(x.symbol) + '</em></span>' +
+      '<span class="mc">' + eth(x.mcap) + ' ETH<small>mcap · ' + ago(x.launchedAt) + '</small></span></a>').join('') + '</div>' +
+      '<p class="act"><a class="btn" href="explore.html">→ Explore all launches</a></p>';
+    fillLogos(box, list);
   } catch (err) {
-    box.innerHTML = '<p class="st e">Could not read launches: ' + esc(err.shortMessage || err.message) + '</p>';
+    box.innerHTML = '<p class="st e">Could not read launches: ' + esc(errText(err)) + '</p>';
   }
 }
 
@@ -161,16 +154,19 @@ async function init() {
       ]);
       $('lfee').textContent = eth(fee, 6) + ' ETH';
       $('lmin').textContent = eth(minLiq, 6) + ' ETH';
-    } catch (err) { $('lmsg').textContent = 'Could not read the launchpad: ' + (err.shortMessage || err.message); }
+    } catch (err) { $('lmsg').textContent = 'Could not read the launchpad: ' + errText(err); }
   } else {
     $('lfee').textContent = '—'; $('lmin').textContent = '—';
     $('lmsg').textContent = 'The launchpad contract is not deployed yet. The form opens when it goes live.';
   }
-  ['lname', 'lsym', 'lpool', 'ldev', 'lack'].forEach((id) => $(id).addEventListener('input', updateSummary));
+  ['lname', 'lsym', 'lpool', 'ldev'].forEach((id) => $(id).addEventListener('input', updateSummary));
   $('lack').addEventListener('change', updateSummary);
-  $('lconn').addEventListener('click', () => connect().catch((err) => { $('lmsg').textContent = err.shortMessage || err.message; }));
+  $('llogo').addEventListener('change', onLogo);
+  $('lconn').addEventListener('click', doConnect);
   $('lf').addEventListener('submit', launchToken);
-  if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', (a) => { account = a[0] || null; $('lconn').textContent = account ? short(account) : 'Connect wallet'; });
+  onAccountChange((a) => { $('lconn').textContent = a ? short(a) : 'Connect wallet'; $('lconn').classList.toggle('on', !!a); updateSummary(); });
+  const a = await eagerConnect();
+  if (a) { $('lconn').textContent = short(a); $('lconn').classList.add('on'); }
   updateSummary();
   loadRecent();
 }

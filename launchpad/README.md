@@ -11,7 +11,7 @@ while a launchpad moves funds. Keep the two apart in how you describe them.
 
 ## How a launch works
 
-`launch(name, symbol, devBuyEth)` with `msg.value = launch fee + pool ETH + devBuyEth`:
+`launch(name, symbol, devBuyEth, logo)` with `msg.value = launch fee + pool ETH + devBuyEth`:
 
 1. Deploys a `LaunchToken`: 1,000,000,000 tokens, 18 decimals, all minted to the launchpad.
 2. Creates the token/WETH pair on Uniswap V2 (or reuses an empty pair someone created in advance).
@@ -19,6 +19,9 @@ while a launchpad moves funds. Keep the two apart in how you describe them.
 4. Optional creator buy: spends `devBuyEth` buying from the new pool at its own price, capped at a
    quarter of the pool ETH (just under 20% of supply).
 5. Pays the launch fee to the fee recipient.
+6. If a logo was given, emits it in a `TokenLogo(token, logo)` event. Logos are PNG, JPEG, WebP or GIF
+   (checked by their first bytes; SVG is refused), at most 24,000 bytes. The website crops and shrinks
+   images to 256×256 before sending, and reads them back from the event at the launch's block.
 
 The launchpad keeps no tokens, ETH or WETH between transactions.
 
@@ -48,8 +51,9 @@ No Uniswap V2 deployment is known on Ink Sepolia: test on a local fork of Ink ma
 
 ## Website
 
-The launch page lives on the main site at `/launch` (`web/launch.js` in the repo root, bundled into
-`public/js/launch.js`). After deploying, put the launchpad address in `launchpad.address` in
+The pages live on the main site: `/launch` (launch with a logo), `/explore` (every launch) and
+`/portfolio` (a wallet's launchpad tokens, valued at pool prices). Sources are in `web/` in the repo root,
+bundled into `public/js/lp/` with `npm run build:web`. After deploying, put the launchpad address in `launchpad.address` in
 `public/js/config.js`; until then the page shows "Not deployed yet" and the form stays closed.
 
 ## Develop
@@ -64,7 +68,7 @@ forge test            # runs against a fork of Ink mainnet via the public RPC
 
 `INK_RPC_URL` overrides the RPC used by the tests.
 
-### Tests (13, all on an Ink mainnet fork)
+### Tests (17, all on an Ink mainnet fork)
 
 - the pool holds the whole supply and the pool ETH; all LP is burned; the launchpad keeps nothing
 - creator buy gets the pool price and stays under 20% of supply
@@ -73,6 +77,7 @@ forge test            # runs against a fork of Ink mainnet via the public RPC
 - a pre-created pair with a WETH donation is reused; the attacker gets no LP
 - the fee recipient cannot re-enter; a recipient that rejects ETH makes the launch revert
 - input checks, capped owner settings, two-step ownership transfer, launch listing
+- logos: emitted and flagged; PNG, JPEG, GIF and WebP accepted; SVG, junk and oversize refused
 - fuzzed accounting: every wei ends up in the pool or with the creator
 
 ## Try it locally (no real funds)

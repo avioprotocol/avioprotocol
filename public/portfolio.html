@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio — Avio Protocol</title>
+<meta name="description" content="Your tokens from the Avio Launchpad on Ink: balances, value in ETH from the live pool price, and the tokens you launched.">
+<meta name="theme-color" content="#050407">
+<link rel="canonical" href="https://www.avioprotocol.xyz/portfolio">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Avio Protocol">
+<meta property="og:title" content="Portfolio — Avio Protocol">
+<meta property="og:description" content="Your tokens from the Avio Launchpad on Ink: balances, value in ETH from the live pool price, and the tokens you launched.">
+<meta property="og:url" content="https://www.avioprotocol.xyz/portfolio">
+<meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page">
+<canvas id="scene" data-shape="4" aria-hidden="true"></canvas>
+<div class="noise" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<header id="nav"></header>
+<main class="wrap launch">
+<header class="hero rv">
+  <p class="k">Launchpad · Portfolio</p>
+  <h1 class="h">Your tokens.<br><span class="g">Valued at the pool price.</span></h1>
+  <p>Connect a wallet, or paste any address, to see its Avio Launchpad tokens on Ink: balances, value in ETH from each pool's live price, and the tokens it launched. Read-only: nothing is signed here.</p>
+</header>
+
+<section class="xbar rv">
+  <input id="pq" type="text" placeholder="Wallet address (0x…)" aria-label="Wallet address" spellcheck="false">
+  <button type="button" id="pgo" class="lconn">→ Show</button>
+  <button type="button" id="pconn" class="lconn">Connect wallet</button>
+</section>
+
+<section class="lst rv" aria-label="Portfolio totals">
+  <div><span>Wallet</span><b id="pwho">—</b></div>
+  <div><span>Value</span><b id="pval">—</b></div>
+  <div><span>Tokens held</span><b id="pnum">—</b></div>
+  <div><span>Launched</span><b id="pmade">—</b></div>
+</section>
+
+<section class="sec rv"><p class="k">Holdings</p><h2>What it holds.</h2><div id="phold"><p class="st">Connect a wallet or paste an address.</p></div></section>
+<section class="sec rv"><p class="k">Launched</p><h2>What it created.</h2><div id="pmine"><p class="st">—</p></div></section>
+
+<nav class="next rv"><a href="explore.html">→ Explore launches</a><a href="launch.html">→ Launch a token</a></nav>
+</main>
+<footer id="foot"></footer>
+<script src="js/config.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/lp/portfolio.js"></script>
+</body>
+</html>

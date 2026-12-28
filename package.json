@@ -8,7 +8,7 @@
     "dev": "node --watch src/server.js",
     "test": "node --test test/*.test.js",
     "build:pages": "python3 scripts/build-pages.py",
-    "build:web": "esbuild web/launch.js --bundle --minify --format=iife --target=es2020 --outfile=public/js/launch.js"
+    "build:web": "rm -rf public/js/lp && esbuild web/launch.js web/explore.js web/portfolio.js --bundle --minify --splitting --format=esm --target=es2020 --outdir=public/js/lp"
   },
   "repository": {
     "type": "git",
