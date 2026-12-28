@@ -127,8 +127,9 @@ async function ownerPanel() {
   if (!PAD || !a) { $('lown').hidden = true; return; }
   try {
     const [owner, recipient, fee] = await Promise.all(['owner', 'feeRecipient', 'launchFee'].map((fn) => pub.readContract({ address: PAD, abi: padAbi, functionName: fn })));
-    if (owner.toLowerCase() !== a.toLowerCase()) { $('lown').hidden = true; return; }
+    if (owner.toLowerCase() !== a.toLowerCase()) { $('lown').hidden = true; $('dform').hidden = false; return; }
     $('lown').hidden = false;
+    $('dform').hidden = true; // this wallet already owns the launchpad the site uses: no second deployment
     $('ocur').innerHTML = row('Launchpad', link('address', PAD, PAD)) + row('Launch fee now', formatEther(fee) + ' ETH') + row('Fee recipient now', esc(recipient));
     if (!$('ofee').value) $('ofee').value = formatEther(fee);
     if (!$('orecip').value) $('orecip').value = recipient;

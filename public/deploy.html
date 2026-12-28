@@ -33,7 +33,23 @@
   <p>Put the Avio Launchpad contract on Ink with one transaction. Your wallet signs it; this page never sees your keys. Only wallets with early access can deploy here.</p>
 </header>
 
-<section class="lgrid rv">
+<section class="sec rv lown" id="lown" hidden>
+  <p class="k">Owner settings</p>
+  <h2>Your launchpad.</h2>
+  <p>Only the launchpad owner sees this. Each change is one transaction signed in your wallet. Your launchpad is already deployed — you do not need to deploy again.</p>
+  <div class="lgrid">
+    <form class="lform" id="of" autocomplete="off" novalidate>
+      <div class="lsum" id="ocur"></div>
+      <label>Launch fee (ETH)<input id="ofee" inputmode="decimal" placeholder="0"><small>0 means creators pay only gas. Max 0.05 ETH.</small></label>
+      <button type="button" class="lgo" id="ofeego">Save launch fee</button>
+      <label>Fee recipient<input id="orecip" spellcheck="false" placeholder="0x…"><small>Receives launch fees and the 0.4% platform share of trading fees.</small></label>
+      <button type="button" class="lgo" id="orecipgo">Save fee recipient</button>
+      <p class="lmsg" id="oout"></p>
+    </form>
+  </div>
+</section>
+
+<section class="lgrid rv" id="dform">
   <form id="df" class="lform" autocomplete="off" novalidate>
     <div class="lhd"><h2>Launchpad settings</h2></div>
     <label>Owner<input id="downer" spellcheck="false" placeholder="0x…"><small>Can change the launch fee and the fee recipient — nothing else. A multisig is safest.</small></label>
@@ -56,21 +72,7 @@
   </aside>
 </section>
 
-<section class="sec rv lown" id="lown" hidden>
-  <p class="k">Owner settings</p>
-  <h2>Your launchpad.</h2>
-  <p>Only the launchpad owner sees this. Each change is one transaction signed in your wallet.</p>
-  <div class="lgrid">
-    <form class="lform" id="of" autocomplete="off" novalidate>
-      <div class="lsum" id="ocur"></div>
-      <label>Launch fee (ETH)<input id="ofee" inputmode="decimal" placeholder="0"><small>0 means creators pay only gas. Max 0.05 ETH.</small></label>
-      <button type="button" class="lgo" id="ofeego">Save launch fee</button>
-      <label>Fee recipient<input id="orecip" spellcheck="false" placeholder="0x…"><small>Receives launch fees and the 0.4% platform share of trading fees.</small></label>
-      <button type="button" class="lgo" id="orecipgo">Save fee recipient</button>
-      <p class="lmsg" id="oout"></p>
-    </form>
-  </div>
-</section>
+
 </main>
 <footer id="foot"></footer>
 <script src="js/config.js"></script>

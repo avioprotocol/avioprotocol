@@ -500,3 +500,5 @@ code,pre{font-family:var(--mono)}
 @media (max-width:560px){#tstats.lst{grid-template-columns:1fr 1fr}.tchart{height:300px}}
 .xacts{display:flex;justify-content:space-between;align-items:center}.xrep{font:400 11px var(--mono);color:var(--mute)}
 .lown[hidden]{display:none}.lown .lgrid{grid-template-columns:minmax(0,560px)}
+#dform[hidden]{display:none}
+.lown{padding-top:10px}
