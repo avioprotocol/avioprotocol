@@ -56,6 +56,8 @@
     <div class="llogo"><span>Logo (optional)</span>
       <label class="lfile"><input type="file" id="llogo" accept="image/png,image/jpeg,image/webp,image/gif"><b>Choose image</b><small>PNG, JPEG, WebP or GIF. Cropped to a square, shrunk to 256×256 and stored on-chain with the launch. It can never be changed.</small></label>
       <div id="llogoprev" class="lprev"></div><p class="lerr" id="llogoerr"></p></div>
+    <label>Description (optional)<textarea id="ldesc" rows="3" maxlength="500" placeholder="What is your token about?"></textarea><small id="ldesccount">Up to 500 characters. Stored on-chain with the launch.</small></label>
+    <div class="llinks"><label>Website<input id="lweb" placeholder="https://…" spellcheck="false"></label><label>X<input id="lx" placeholder="https://x.com/…" spellcheck="false"></label><label>Telegram<input id="ltg" placeholder="https://t.me/…" spellcheck="false"></label></div>
     <label class="lfee">Trading fee <b id="lfeeval">5%</b><input id="lfeepct" type="range" min="1" max="10" step="0.1" value="5" aria-label="Trading fee in percent"><small id="lfeesplit"></small></label>
     <label>Creator buy (optional)<input id="ldev" inputmode="decimal" placeholder="0"><small>ETH you spend buying from the new pool in the same transaction. Max 0.5 ETH.</small></label>
     <label class="ack"><input type="checkbox" id="lack"><span>I understand the launchpad is not audited, the liquidity can never be withdrawn, and new tokens can lose all their value.</span></label>

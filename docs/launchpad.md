@@ -3,7 +3,7 @@
 Launch a token on **Ink** and open its **Uniswap V4** pool in **one transaction**. The liquidity is locked forever,
 the token has no owner, and the creator earns the pool's trading fee, paid in ETH, on every buy and sell.
 
-> **Status:** the contracts are written and tested (21 tests on a fork of Ink mainnet with the live Uniswap V4) but **not audited and not
+> **Status:** the contracts are written and tested (22 tests on a fork of Ink mainnet with the live Uniswap V4) but **not audited and not
 > deployed yet**. Until they are, [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch) shows
 > "Not deployed yet".
 
@@ -44,6 +44,12 @@ You pay: **launch fee + creator buy (if any) + gas**, all in ETH on Ink.
   the fees are collected, the token part is sold for ETH (at most 0.2% of supply at a time) and the ETH is sent to
   the creator and the platform.
 - If a wallet refuses ETH, its share waits in the launchpad. Claim it on Portfolio.
+
+## Description and links
+
+The launch form takes an optional description (up to 500 characters) and Website, X and Telegram links (https only;
+X on x.com, Telegram on t.me). They are emitted once as JSON in the `TokenInfo` event (max 1,000 bytes), not
+stored, and shown on the token page and in Explore as plain text: the site never renders them as HTML.
 
 ## Token page
 

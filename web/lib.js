@@ -17,7 +17,7 @@ const launchTuple = { type: 'tuple[]', components: [
   { name: 'launchedAt', type: 'uint64' }, { name: 'launchBlock', type: 'uint64' }, { name: 'hasLogo', type: 'bool' }, { name: 'feeBps', type: 'uint16' },
   { name: 'tickUpper', type: 'int24' }, { name: 'liquidity', type: 'uint128' }] };
 export const padAbi = [
-  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'feeBps', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'logo', type: 'bytes' }], outputs: [{ name: 'token', type: 'address' }] },
+  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'feeBps', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'logo', type: 'bytes' }, { name: 'info', type: 'string' }], outputs: [{ name: 'token', type: 'address' }] },
   { type: 'function', name: 'launchFee', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'launchCount', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'recentLaunches', stateMutability: 'view', inputs: [{ name: 'offset', type: 'uint256' }, { name: 'limit', type: 'uint256' }], outputs: [launchTuple] },
@@ -32,6 +32,7 @@ export const padAbi = [
   { type: 'event', name: 'Launched', inputs: [{ name: 'token', type: 'address', indexed: true }, { name: 'creator', type: 'address', indexed: true }, { name: 'feeBps', type: 'uint256' }, { name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'startTick', type: 'int24' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'devBuyTokens', type: 'uint256' }] },
 ];
 const logoEvent = parseAbiItem('event TokenLogo(address indexed token, bytes logo)');
+const infoEvent = parseAbiItem('event TokenInfo(address indexed token, string info)');
 const erc20Abi = [
   { type: 'function', name: 'name', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
   { type: 'function', name: 'symbol', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
@@ -98,6 +99,40 @@ export function logoUrl(l) {
   }
   return logoCache.get(key);
 }
+// ---------- description and links (creator-written, untrusted) ----------
+const safeUrl = (u, hosts) => {
+  if (typeof u !== 'string' || u.length > 200) return '';
+  try { const x = new URL(u); if (x.protocol !== 'https:') return ''; if (hosts && !hosts.includes(x.hostname.replace(/^www\./, ''))) return ''; return x.href; } catch { return ''; }
+};
+/** Parse the TokenInfo JSON into plain, checked fields. */
+export function parseInfo(text) {
+  let j = {};
+  try { j = JSON.parse(text); } catch { return { description: String(text || '').slice(0, 600) }; }
+  return {
+    description: typeof j.description === 'string' ? j.description.slice(0, 600) : '',
+    website: safeUrl(j.website),
+    x: safeUrl(j.x, ['x.com', 'twitter.com']),
+    telegram: safeUrl(j.telegram, ['t.me', 'telegram.me']),
+  };
+}
+const infoCache = new Map();
+/** The launch's description and links, read from the TokenInfo event at its launch block. */
+export function tokenInfo(l) {
+  if (!PAD) return Promise.resolve(null);
+  const k = l.token.toLowerCase();
+  if (!infoCache.has(k)) {
+    infoCache.set(k, pub.getLogs({ address: PAD, event: infoEvent, args: { token: l.token }, fromBlock: l.launchBlock, toBlock: l.launchBlock })
+      .then((logs) => (logs.length ? parseInfo(logs[0].args.info) : null)).catch(() => null));
+  }
+  return infoCache.get(k);
+}
+/** Link chips for a parsed info. */
+export function infoLinks(info) {
+  if (!info) return '';
+  return [['website', 'Website'], ['x', 'X'], ['telegram', 'Telegram']].filter(([k]) => info[k])
+    .map(([k, t]) => '<a class="tlink" href="' + esc(info[k]) + '" target="_blank" rel="noopener nofollow ugc">' + t + ' ↗</a>').join('');
+}
+
 /** Placeholder avatar markup; fill it later with fillLogos(). */
 export function avatar(l, symbol, size = 40) {
   const hue = parseInt(l.token.slice(2, 6), 16) % 360;

@@ -3,7 +3,7 @@
 import { encodeAbiParameters, encodePacked, keccak256, parseEther, formatEther, isAddress, getAddress, maxUint256, parseAbiItem } from 'viem';
 import { createChart, CandlestickSeries, HistogramSeries } from 'lightweight-charts';
 import { PAD, SUPPLY, POOL_MANAGER, UNIVERSAL_ROUTER, PERMIT2, V4_QUOTER, keyType, poolKeyOf, erc20, padAbi, pub, CHAIN,
-  $, esc, short, eth, tok, pct, link, report, errText, ethValue, avatar, fillLogos, ago,
+  $, esc, short, eth, tok, pct, link, report, errText, ethValue, avatar, fillLogos, ago, tokenInfo, infoLinks,
   connect, getAccount, getWallet, onAccountChange, eagerConnect } from './lib.js';
 
 const swapEvent = parseAbiItem('event Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)');
@@ -266,6 +266,11 @@ async function init() {
   document.title = info.name + ' ($' + info.symbol + ') — Avio Protocol';
   $('treport').href = report(L.token);
   renderHeader();
+  tokenInfo(L).then((inf) => {
+    if (!inf || (!inf.description && !infoLinks(inf))) return;
+    $('tdesc').hidden = false;
+    $('tdesc').innerHTML = (inf.description ? '<p>' + esc(inf.description) + '</p>' : '') + '<div class="tlinks">' + infoLinks(inf) + '</div>';
+  });
   initChart();
   renderChart();
   $('ttrades').innerHTML = '<p class="st">Reading trades from Ink…</p>';

@@ -38,6 +38,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     /// @notice The creator buy is capped at a quarter of the starting market cap (0.5 ETH, about 20% of supply).
     uint256 public constant MAX_DEV_BUY_DIVISOR = 4;
     uint256 public constant MAX_LOGO_BYTES = 24_000;
+    /// @notice Largest token info (description and links, as JSON text) accepted, in bytes.
+    uint256 public constant MAX_INFO_BYTES = 1_000;
     /// @notice Trading fee range, in basis points: 1% to 10%.
     uint256 public constant MIN_TRADE_FEE_BPS = 100;
     uint256 public constant MAX_TRADE_FEE_BPS = 1_000;
@@ -90,6 +92,8 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         uint256 devBuyTokens
     );
     event TokenLogo(address indexed token, bytes logo);
+    /// @notice The creator's description and links, as JSON text: {"description","website","x","telegram"}.
+    event TokenInfo(address indexed token, string info);
     event FeesCollected(address indexed token, uint256 creatorEth, uint256 platformEth, uint256 tokensSold);
     event EthClaimed(address indexed to, uint256 amount);
     event LaunchFeeSet(uint256 fee);
@@ -98,6 +102,7 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     error BadName();
     error BadSymbol();
     error BadLogo();
+    error InfoTooLong();
     error BadTradeFee();
     error WrongEth();
     error DevBuyTooLarge();
@@ -142,16 +147,20 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
     /// @param devBuyEth ETH the creator spends buying from the new pool right after it opens (0 for none),
     ///        at most a quarter of START_MCAP.
     /// @param logo Image bytes (PNG, JPEG, WebP or GIF, at most MAX_LOGO_BYTES), or empty for no logo.
+    /// @param info Description and links as JSON text (at most MAX_INFO_BYTES), or empty. Emitted, not stored;
+    ///        the website treats it as untrusted text.
     /// @dev msg.value must equal launchFee + devBuyEth.
     function launch(
         string calldata name,
         string calldata symbol,
         uint256 feeBps,
         uint256 devBuyEth,
-        bytes calldata logo
+        bytes calldata logo,
+        string calldata info
     ) external payable nonReentrant returns (address token) {
         _checkLaunch(name, symbol, feeBps, devBuyEth);
         _checkLogo(logo);
+        if (bytes(info).length > MAX_INFO_BYTES) revert InfoTooLong();
 
         token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender));
         (int24 tickUpper, uint128 liquidity, uint256 devBuyTokens) = abi.decode(
@@ -175,6 +184,7 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
         launchIndexPlusOne[token] = _launches.length;
         emit Launched(token, msg.sender, feeBps, name, symbol, tickUpper, devBuyEth, devBuyTokens);
         if (logo.length != 0) emit TokenLogo(token, logo);
+        if (bytes(info).length != 0) emit TokenInfo(token, info);
     }
 
     // ---------- fees ----------

@@ -14,13 +14,27 @@ function readForm() {
   const feeBps = Math.round(Number($('lfeepct').value) * 100);
   const errs = [];
   if (!(feeBps >= 100 && feeBps <= 1000)) errs.push('Trading fee: 1% to 10%.');
+  const desc = $('ldesc').value.trim();
+  const links = { website: $('lweb').value.trim(), x: $('lx').value.trim(), telegram: $('ltg').value.trim() };
+  const hostOk = { website: null, x: ['x.com', 'twitter.com'], telegram: ['t.me', 'telegram.me'] };
+  for (const [k, v] of Object.entries(links)) {
+    if (!v) continue;
+    let ok = false;
+    try { const u = new URL(v); ok = u.protocol === 'https:' && (!hostOk[k] || hostOk[k].includes(u.hostname.replace(/^www\./, ''))); } catch { /* bad url */ }
+    if (!ok) errs.push((k === 'x' ? 'X' : k[0].toUpperCase() + k.slice(1)) + ' link must be an https:// address' + (hostOk[k] ? ' on ' + hostOk[k][0] : '') + '.');
+  }
+  const infoObj = {};
+  if (desc) infoObj.description = desc;
+  for (const [k, v] of Object.entries(links)) if (v) infoObj[k] = v;
+  const info = Object.keys(infoObj).length ? JSON.stringify(infoObj) : '';
+  if (new TextEncoder().encode(info).length > 1000) errs.push('Description and links are too long together (max 1,000 bytes).');
   if (!name || new TextEncoder().encode(name).length > 32) errs.push('Name: 1 to 32 characters.');
   if (!symbol || new TextEncoder().encode(symbol).length > 12) errs.push('Symbol: 1 to 12 characters.');
   if (dev === null) errs.push('Creator buy must be a number, like 0.1.');
   else {
     if (dev > pool / 4n) errs.push('Creator buy can be at most 0.5 ETH.');
   }
-  return { name, symbol, pool: pool || 0n, dev: dev || 0n, feeBps, errs };
+  return { name, symbol, pool: pool || 0n, dev: dev || 0n, feeBps, info, desc, errs };
 }
 
 function updateSummary() {
@@ -41,6 +55,7 @@ function updateSummary() {
     row('ETH you deposit', 'none') +
     row('Trading fee', feeOk ? pct(f.feeBps) + ' per buy and sell · you ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ', platform ' + pct(PLATFORM_FEE_BPS) : '—') +
     row('Creator buy', f.dev > 0n ? '≈ ' + tok(devTokens) + ' tokens (' + devPct.toFixed(2) + '% of supply)' : 'none') +
+    row('Description', f.desc ? f.desc.length + ' characters, stored on-chain' : 'none') +
     row('Logo', logoBytes ? (logoBytes.length / 1000).toFixed(1) + ' KB, stored on-chain' : 'none') +
     row('Launch fee', PAD ? eth(fee, 6) + ' ETH' : 'set at deployment') +
     row('You pay', '<b>' + eth(total, 6) + ' ETH</b>' + (PAD ? '' : ' + launch fee') + ' + gas');
@@ -110,7 +125,7 @@ async function launchToken(e) {
     const wallet = getWallet();
     if ((await wallet.getChainId()) !== pub.chain.id) await wallet.switchChain({ id: pub.chain.id });
     const value = fee + f.dev;
-    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, BigInt(f.feeBps), f.dev, logoBytes ? toHex(logoBytes) : '0x'], value, account: getAccount() });
+    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: 'launch', args: [f.name, f.symbol, BigInt(f.feeBps), f.dev, logoBytes ? toHex(logoBytes) : '0x', f.info], value, account: getAccount() });
     const hash = await wallet.writeContract(request);
     out.innerHTML = '<p class="st">Sent. Waiting for Ink to confirm ' + link('tx', hash, short(hash)) + '…</p>';
     const rc = await pub.waitForTransactionReceipt({ hash });
@@ -198,7 +213,8 @@ async function start() {
     $('lfee').textContent = '—';
     $('lmsg').innerHTML = (early ? early + '<br>' : '') + 'The launchpad contract is not deployed yet. The form opens when it goes live.';
   }
-  ['lname', 'lsym', 'ldev', 'lfeepct'].forEach((id) => $(id).addEventListener('input', updateSummary));
+  $('ldesc').addEventListener('input', () => { $('ldesccount').textContent = $('ldesc').value.length + ' / 500 characters. Stored on-chain with the launch.'; });
+  ['lname', 'lsym', 'ldev', 'lfeepct', 'ldesc', 'lweb', 'lx', 'ltg'].forEach((id) => $(id).addEventListener('input', updateSummary));
   $('lack').addEventListener('change', updateSummary);
   $('llogo').addEventListener('change', onLogo);
   $('lconn').addEventListener('click', doConnect);

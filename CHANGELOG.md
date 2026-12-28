@@ -13,6 +13,7 @@
 - Launchpad moved to **Uniswap V4**: a plain ERC-20 token (no tax); the creator fee is the pool's LP fee; the whole supply and the pool ETH are a full-range position the launchpad holds and cannot withdraw; the launchpad is the pools' hook (beforeInitialize) so nobody can open a launch pool first; `collectFees` turns fees into ETH and pays 0.4% to the platform. Deploy script mines the hook address. 19 tests on an Ink mainnet fork. Website reads pool state from the launchpad and adds Collect on Portfolio.
 
 ### Added
+- Token description and links: the launch form takes a description and Website, X and Telegram links, emitted on-chain in a `TokenInfo` event and shown on the token page and in Explore as plain text. `launch()` gains an `info` argument, so the launchpad must be redeployed.
 - Owner settings on `/deploy`: the launchpad owner can change the launch fee (0 = creators pay only gas) and the fee recipient from the browser wallet.
 - Token page (`token.html?t=`): market cap, price and volume, a candle chart from Uniswap V4 `Swap` events, recent trades with traders, and a Buy/Sell panel (V4 Quoter quotes, slippage, swaps through Uniswap's Universal Router with Permit2 approvals). Explore, Launch and Portfolio link to it. Charts by TradingView Lightweight Charts (Apache-2.0).
 - Launchpad deployed on Ink mainnet at `0xE4F252f6b349B58dfCEda769B49827d350B92000` (fixed 2 ETH start, owner and fee recipient `0x686E…FD97`); the website uses it, launching still locked except for early access.

@@ -1,5 +1,5 @@
 // Explore page: every launch, with logo, market cap, pool and age.
-import { PAD, pct, tokenUrl, $, esc, short, eth, ago, report, link, errText, allLaunches, withMarket, avatar, fillLogos } from './lib.js';
+import { PAD, pct, tokenUrl, tokenInfo, $, esc, short, eth, ago, report, link, errText, allLaunches, withMarket, avatar, fillLogos } from './lib.js';
 
 let all = [];
 
@@ -15,11 +15,16 @@ function render() {
   box.innerHTML = '<div class="xgrid">' + list.map((x) =>
     '<article class="xcard">' +
       '<div class="xtop">' + avatar(x, x.symbol, 52) + '<span class="nm"><b>' + esc(x.name) + '</b><em>$' + esc(x.symbol) + '</em></span><span class="age">' + ago(x.launchedAt) + '</span></div>' +
+      '<p class="xdesc" data-desc="' + x.token + '"></p>' +
       '<div class="xnum"><div><span>Market cap</span><b>' + eth(x.mcap) + ' ETH</b></div><div><span>Pool</span><b>' + eth(x.eRes) + ' ETH</b></div><div><span>Fee</span><b>' + pct(x.feeBps) + '</b></div></div>' +
       '<div class="xmeta"><span>Creator ' + link('address', x.creator) + '</span><span>Token ' + link('token', x.token) + '</span></div>' +
       '<div class="xacts"><a class="xgo" href="' + tokenUrl(x.token) + '">→ Chart &amp; trade</a><a class="xrep" href="' + report(x.token) + '">Avio report</a></div>' +
     '</article>').join('') + '</div>';
   fillLogos(box, list);
+  list.forEach((x) => tokenInfo(x).then((inf) => {
+    const el = box.querySelector('[data-desc="' + x.token + '"]');
+    if (el && inf && inf.description) el.textContent = inf.description;
+  }));
 }
 
 async function init() {
