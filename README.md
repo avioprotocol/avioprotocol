@@ -3,8 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://www.avioprotocol.xyz"><img alt="Website" src="https://img.shields.io/badge/website-avioprotocol.xyz-7c3aed?style=flat-square"></a>
-  <a href="docs/launchpad.md"><img alt="Launchpad on Ink" src="https://img.shields.io/badge/launchpad-Ink-7132f5?style=flat-square"></a>
+  <a href="https://www.avioprotocol.xyz/launch"><img alt="Launchpad: live on Ink" src="https://img.shields.io/badge/launchpad-live%20on%20Ink-22c55e?style=flat-square"></a>
+  <a href="https://www.avioprotocol.xyz/token.html?t=0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242"><img alt="$AVIO on Ink" src="https://img.shields.io/badge/%24AVIO-Ink-7c3aed?style=flat-square"></a>
+  <a href="https://github.com/avioprotocol/avioprotocol/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/avioprotocol/avioprotocol/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://www.avioprotocol.xyz"><img alt="Website" src="https://img.shields.io/badge/website-avioprotocol.xyz-7132f5?style=flat-square"></a>
+  <img alt="Uniswap V4" src="https://img.shields.io/badge/Uniswap-V4-ff007a?style=flat-square">
   <a href="https://x.com/avioprotocol"><img alt="X" src="https://img.shields.io/badge/X-@avioprotocol-000000?style=flat-square&logo=x"></a>
   <img alt="MCP" src="https://img.shields.io/badge/MCP-Streamable%20HTTP-a78bfa?style=flat-square">
   <img alt="Tools" src="https://img.shields.io/badge/tools-14%20read--only-8b5cf6?style=flat-square">
@@ -14,8 +17,10 @@
 </p>
 
 <p align="center">
-  <b><a href="https://www.avioprotocol.xyz">Website</a></b> ·
-  <b><a href="docs/launchpad.md">Launchpad</a></b> ·
+  <b><a href="https://www.avioprotocol.xyz/launch">Launch a token</a></b> ·
+  <b><a href="https://www.avioprotocol.xyz/explore">Explore</a></b> ·
+  <b><a href="https://www.avioprotocol.xyz/token.html?t=0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242">$AVIO</a></b> ·
+  <b><a href="docs/launchpad.md">Launchpad docs</a></b> ·
   <b><a href="docs/getting-started.md">Avio MCP</a></b> ·
   <b><a href="docs/tools.md">Tools</a></b> ·
   <b><a href="docs/README.md">Docs</a></b> ·
@@ -31,28 +36,44 @@ has **no owner**. Creators pick a **1–10% trading fee** and earn it in **ETH**
 Every launch comes with a live **Avio report** — supply, holders, admin powers and an Avio Score — powered by the
 same read-only tools your AI can use through the **Avio MCP** endpoint on five chains.
 
-> **Status:** the launchpad is **live on Ink** at `0xB19Ef1a7Da2892452dC769FE27742e5814B46000` and open to everyone at
-> [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch). The contracts are tested (22 tests on an Ink mainnet fork with the live
-> Uniswap V4) but **not audited**. Avio Search and the MCP endpoint are live.
+> **Live on Ink.** The launchpad is open to everyone at [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch), and the
+> official **$AVIO** was launched from it. The contracts are open source and tested (22 tests on an Ink mainnet fork with the live
+> Uniswap V4) but **not audited yet** — use small amounts.
 
 <table>
   <tr>
-    <td><img src="docs/images/site-hero.jpg" alt="Home: Launch on Ink"></td>
-    <td><img src="docs/images/site-launch.jpg" alt="Launch page"></td>
+    <td><img src="docs/images/site-hero.jpg" alt="Home: Launch on Ink. Locked for good."></td>
+    <td><img src="docs/images/site-launch.jpg" alt="Launch page: name, symbol, logo, description, fee"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/site-token.jpg" alt="Token page: market cap, candles, trades and Buy/Sell"></td>
+    <td><img src="docs/images/site-explore.jpg" alt="Explore: every launch, live from the chain"></td>
   </tr>
 </table>
+
+## Contracts on Ink
+
+| | Address |
+|---|---|
+| **Avio Launchpad** | [`0xB19Ef1a7Da2892452dC769FE27742e5814B46000`](https://explorer.inkonchain.com/address/0xB19Ef1a7Da2892452dC769FE27742e5814B46000) |
+| **$AVIO** (official) | [`0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242`](https://explorer.inkonchain.com/token/0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242) |
+| Uniswap V4 PoolManager | [`0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32`](https://explorer.inkonchain.com/address/0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32) |
+| Uniswap Universal Router (trades) | [`0x112908dac86e20e7241b0927479ea3bf935d1fa0`](https://explorer.inkonchain.com/address/0x112908dac86e20e7241b0927479ea3bf935d1fa0) |
+
+Only trust the $AVIO address above, as posted by [@avioprotocol](https://x.com/avioprotocol) and on the website.
 
 ## Launchpad
 
 | | |
 |---|---|
-| **Launch** | Name, symbol, logo, trading fee and an optional first buy — one signature, no ETH to deposit |
+| **Launch** | Name, symbol, logo, description and links, trading fee and an optional first buy — one signature, no ETH to deposit; launch fee 0.00025 ETH |
 | **Liquidity** | Uniswap V4 pool on Ink; every token starts at a **2 ETH market cap**; the whole supply as single-sided liquidity, held by the launchpad, which cannot withdraw it |
 | **Token** | Plain ERC-20, 1,000,000,000 supply, no owner: no mint, pause, blacklist, tax or upgrade |
 | **Creator fee** | The pool's fee, 1%–10% on buys and sells, fixed forever; 0.4% to the platform, the rest to the creator, paid in ETH |
-| **Logo** | Stored on-chain with the launch (PNG, JPEG, WebP or GIF) |
-| **Pages** | [Launch](https://www.avioprotocol.xyz/launch) · [Explore](https://www.avioprotocol.xyz/explore) · [Portfolio](https://www.avioprotocol.xyz/portfolio) · a token page per launch with candles, trades and Buy/Sell |
-| **Wallets** | Every browser wallet (EIP-6963), and wallet apps on phones |
+| **Logo & info** | Logo, description and Website / X / Telegram links stored on-chain with the launch |
+| **Token page** | Market cap, candle chart, every trade and a Buy/Sell panel through Uniswap's Universal Router |
+| **Pages** | [Launch](https://www.avioprotocol.xyz/launch) · [Explore](https://www.avioprotocol.xyz/explore) · [Portfolio](https://www.avioprotocol.xyz/portfolio) (holdings, creator fees, Collect to ETH) |
+| **Wallets** | Browser wallets, WalletConnect for phones and email sign-in, through [Privy](https://www.privy.io) |
 
 Guide: [docs/launchpad.md](docs/launchpad.md) · Contracts, tests and deploy script: [launchpad/](launchpad/)
 
@@ -188,7 +209,7 @@ Deploy to Vercel in one click-through, or use the Dockerfile: [docs/deploy.md](d
 
 ## Security
 
-The launchpad is **not audited yet**: do not use real funds before an audit. Avio never holds keys and the MCP tools
+The launchpad is live but **not audited yet**: use small amounts, and check any token's page and Avio report before you buy. Avio never holds keys and the MCP tools
 cannot send transactions; you sign everything in your own wallet.
 Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
@@ -215,19 +236,6 @@ Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Website: [www.avioprotocol.xyz](https://www.avioprotocol.xyz)
 - X / Twitter: [@avioprotocol](https://x.com/avioprotocol)
 - Email: [hello@avioprotocol.xyz](mailto:hello@avioprotocol.xyz)
-
-## $AVIO
-
-The official $AVIO token is on **Ink**, launched from the Avio Launchpad like any other token (whole supply in the
-Uniswap V4 pool, liquidity locked forever, no owner):
-
-| | |
-|---|---|
-| Contract | `0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242` |
-| Token page | [avioprotocol.xyz/token?t=…](https://www.avioprotocol.xyz/token.html?t=0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242) |
-| Explorer | [explorer.inkonchain.com](https://explorer.inkonchain.com/token/0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242) |
-
-Only trust this address, as posted by [@avioprotocol](https://x.com/avioprotocol) and on the website.
 
 ## Third-party
 
