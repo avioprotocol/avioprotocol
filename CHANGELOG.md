@@ -13,6 +13,7 @@
 - Launchpad moved to **Uniswap V4**: a plain ERC-20 token (no tax); the creator fee is the pool's LP fee; the whole supply and the pool ETH are a full-range position the launchpad holds and cannot withdraw; the launchpad is the pools' hook (beforeInitialize) so nobody can open a launch pool first; `collectFees` turns fees into ETH and pays 0.4% to the platform. Deploy script mines the hook address. 19 tests on an Ink mainnet fork. Website reads pool state from the launchpad and adds Collect on Portfolio.
 
 ### Added
+- Official $AVIO on Ink: `0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242`, launched from the Avio Launchpad (0xB19E…6000). Shown on the home page and in the footer with a copy button, a link to its token page and the Ink explorer.
 - Connect wallet opens Privy with wallets first (detected browser wallets, MetaMask, OKX, Coinbase, Rainbow, Uniswap, Zerion, WalletConnect) and email below; if Privy cannot load, the built-in wallet list opens instead.
 - Privy sign-in in the Connect wallet dialog ("Email or social login"): loaded only when chosen or when reconnecting, it hands the site an EIP-1193 provider (the person's own wallet, or an embedded wallet Privy creates for people without one) on Ink. Login methods are set in the Privy dashboard.
 - Token description and links: the launch form takes a description and Website, X and Telegram links, emitted on-chain in a `TokenInfo` event and shown on the token page and in Explore as plain text. `launch()` gains an `info` argument, so the launchpad must be redeployed.

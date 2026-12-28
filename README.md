@@ -215,6 +215,19 @@ Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 - X / Twitter: [@avioprotocol](https://x.com/avioprotocol)
 - Email: [hello@avioprotocol.xyz](mailto:hello@avioprotocol.xyz)
 
+## $AVIO
+
+The official $AVIO token is on **Ink**, launched from the Avio Launchpad like any other token (whole supply in the
+Uniswap V4 pool, liquidity locked forever, no owner):
+
+| | |
+|---|---|
+| Contract | `0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242` |
+| Token page | [avioprotocol.xyz/token?t=…](https://www.avioprotocol.xyz/token.html?t=0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242) |
+| Explorer | [explorer.inkonchain.com](https://explorer.inkonchain.com/token/0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242) |
+
+Only trust this address, as posted by [@avioprotocol](https://x.com/avioprotocol) and on the website.
+
 ## Third-party
 
 Charts use [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0).

@@ -278,6 +278,7 @@
     el.className = 'cp';
     el.innerHTML = '<span>' + esc(label) + '</span><button type="button"' + (val ? ' data-copy="' + esc(val) + '"' : ' disabled') +
       ' aria-label="Copy ' + esc(label) + '"><code>' + esc(shown) + '</code><i>' + (val ? 'Copy' : '—') + '</i></button>' +
+      (kind === 'token' && val ? '<a class="cpx" href="token.html?t=' + esc(val) + '">Chart &amp; trade →</a> ' : '') +
       (explorer ? '<a class="cpx" href="' + esc(explorer) + '" target="_blank" rel="noopener">View on explorer ↗</a>' : '');
     if (!val) el.className += ' soon';
   });

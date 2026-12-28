@@ -8,9 +8,9 @@ window.AVIO = {
   github: 'https://github.com/avioprotocol/avioprotocol',
   email: 'hello@avioprotocol.xyz',
   // official token contract addresses; leave empty to hide the token fields on the site
-  tokenCA: '',
-  tokenChain: '',
-  tokenExplorer: '',
+  tokenCA: '0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242',
+  tokenChain: 'Ink',
+  tokenExplorer: 'https://explorer.inkonchain.com/token/0x05fFb35C32D69a69fC27F5b6D70F70f3cc5F9242',
   tokenBaseCA: '',
   tokenBaseExplorer: '',
   // Avio Launchpad on Ink: set the contract address once it is deployed
