@@ -3,10 +3,11 @@
 ## Launchpad
 
 **Which chain does the launchpad use?**
-Ink (chain 57073), with Uniswap V2 pools. You need ETH on Ink for the pool, the launch fee and gas.
+Ink (chain 57073), with Uniswap V4 pools. You need ETH on Ink for the pool, the launch fee and gas.
 
 **Can the creator pull the liquidity?**
-No. Every LP token is burned in the launch transaction, and the token has no owner.
+No. The liquidity is a Uniswap V4 position held by the launchpad, which has no function to remove it, and the token
+has no owner.
 
 **How do creator fees work?**
 The creator picks 1%–10% on buys and sells. 0.4% goes to the platform, the rest to the creator, paid in ETH.

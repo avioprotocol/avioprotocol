@@ -1,9 +1,9 @@
 # Avio Launchpad
 
-Launch a token on **Ink** and open its Uniswap V2 pool in **one transaction**. The LP tokens are burned on the spot,
-the token has no owner, and the creator earns a trading fee in ETH on every buy and sell.
+Launch a token on **Ink** and open its **Uniswap V4** pool in **one transaction**. The liquidity is locked forever,
+the token has no owner, and the creator earns the pool's trading fee, paid in ETH, on every buy and sell.
 
-> **Status:** the contracts are written and tested (27 tests on a fork of Ink mainnet) but **not audited and not
+> **Status:** the contracts are written and tested (19 tests on a fork of Ink mainnet with the live Uniswap V4) but **not audited and not
 > deployed yet**. Until they are, [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch) shows
 > "Not deployed yet".
 
@@ -26,29 +26,29 @@ You pay: **launch fee + pool ETH + creator buy + gas**, all in ETH on Ink.
 | | |
 |---|---|
 | Supply | 1,000,000,000, 18 decimals, all placed in the pool |
-| Liquidity | Uniswap V2 pool; every LP token sent to `0x…dEaD` |
-| Owner | None: no mint, pause, blacklist or upgrade |
+| Liquidity | Uniswap V4 full-range position held by the launchpad, which has no function to remove it |
+| Owner | None: a plain ERC-20 with no mint, pause, blacklist, tax or upgrade |
 | Logo | Stored on Ink in the launch transaction; can never change |
-| Trading fee | Fixed at launch, 1%–10% |
+| Trading fee | The pool's fee, fixed at launch, 1%–10% |
 | Report | A live [Avio Search](https://www.avioprotocol.xyz/search) report |
 
 ## Creator fees
 
-- Taken on **buys and sells through the launch pool**; wallet-to-wallet transfers are free.
+- Taken by the **Uniswap V4 pool** on every buy and sell. The token has no tax: wallet transfers are free and
+  trading apps need no special settings.
 - **0.4% of every trade goes to the platform**, the rest of the fee to the creator. Example: a 5% fee pays the
   creator 4.6% and the platform 0.4%.
-- Fees collect as tokens in the token contract. On sells, once they reach 0.05% of supply, up to 0.2% of supply is
-  swapped to ETH and sent to the creator and the platform.
-- If a wallet refuses ETH, its share waits in the token contract. Claim it on
-  [Portfolio](https://www.avioprotocol.xyz/portfolio).
-- Trading apps must support fee-on-transfer tokens (the pool receives the amount minus the fee).
+- Fees build up in the pool. Anyone can press **Collect** on [Portfolio](https://www.avioprotocol.xyz/portfolio):
+  the fees are collected, the token part is sold for ETH (at most 0.2% of supply at a time) and the ETH is sent to
+  the creator and the platform.
+- If a wallet refuses ETH, its share waits in the launchpad. Claim it on Portfolio.
 
 ## Explore and Portfolio
 
 - [**Explore**](https://www.avioprotocol.xyz/explore): every launch with its logo, market cap, pool ETH, fee and
   age; search by name, symbol or address.
 - [**Portfolio**](https://www.avioprotocol.xyz/portfolio): a wallet's launchpad tokens valued at the pool price
-  after the sell fee, the tokens it launched, fees earned and a **Claim** button for waiting ETH.
+  after the sell fee, the tokens it launched, fees paid out, **Collect** for each token and **Claim** for waiting ETH.
 
 ## What the launchpad owner can change
 
@@ -73,6 +73,6 @@ function launch(
     uint256 feeBps,      // 100 (1%) to 1000 (10%)
     uint256 devBuyEth,   // optional first buy
     bytes calldata logo  // PNG, JPEG, WebP or GIF, max 24,000 bytes, or empty
-) external payable returns (address token, address pair);
+) external payable returns (address token);
 // msg.value = launch fee + pool ETH + devBuyEth
 ```

@@ -3,37 +3,49 @@ pragma solidity 0.8.28;
 
 import {Script, console2} from "forge-std/Script.sol";
 import {AvioLaunchpad} from "../src/AvioLaunchpad.sol";
-import {IUniswapV2Factory, IWETH} from "../src/interfaces/IUniswapV2.sol";
+import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 
-/// Deploys AvioLaunchpad. Settings come from environment variables:
-///   OWNER          (required) wallet that can change the fee settings
-///   FEE_RECIPIENT  (default: OWNER) where launch fees go
+/// Deploys AvioLaunchpad (Uniswap V4). The launchpad is also its pools' hook, so its address must carry the
+/// beforeInitialize permission in its lowest 14 bits; the script mines a CREATE2 salt for that.
+/// Settings come from environment variables:
+///   OWNER          (required) wallet that can change the fee settings (prefer a multisig)
+///   FEE_RECIPIENT  (default: OWNER) where launch fees and the 0.4% platform share go
 ///   LAUNCH_FEE     (default: 0.001 ether, max 0.05 ether)
 ///   MIN_LIQUIDITY  (default: 0.01 ether, max 10 ether)
-///   DEX_FACTORY    (default on Ink mainnet: Uniswap V2 factory)
-///   WETH           (default: 0x4200…0006, WETH on Ink)
+///   POOL_MANAGER   (default on Ink mainnet: Uniswap V4 PoolManager)
 /// Sign with your own wallet, e.g. `--account deployer` (a cast keystore). Never put a private key in a file.
 contract Deploy is Script {
-    address constant INK_UNISWAP_V2_FACTORY = 0xfe57A6BA1951F69aE2Ed4abe23e0f095DF500C04;
-    address constant INK_WETH = 0x4200000000000000000000000000000000000006;
+    address constant INK_POOL_MANAGER = 0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32;
+    uint160 constant FLAG_MASK = (1 << 14) - 1;
+    uint160 constant BEFORE_INITIALIZE_FLAG = 1 << 13;
 
     function run() external returns (AvioLaunchpad pad) {
         address owner = vm.envAddress("OWNER");
         address recipient = vm.envOr("FEE_RECIPIENT", owner);
         uint256 fee = vm.envOr("LAUNCH_FEE", uint256(0.001 ether));
         uint256 minLiq = vm.envOr("MIN_LIQUIDITY", uint256(0.01 ether));
-        address factory = vm.envOr("DEX_FACTORY", block.chainid == 57073 ? INK_UNISWAP_V2_FACTORY : address(0));
-        address weth = vm.envOr("WETH", INK_WETH);
-        require(factory != address(0), "Set DEX_FACTORY: no Uniswap V2 factory is known for this chain");
-        require(factory.code.length > 0 && weth.code.length > 0, "DEX_FACTORY or WETH has no code on this chain");
+        address pm = vm.envOr("POOL_MANAGER", block.chainid == 57073 ? INK_POOL_MANAGER : address(0));
+        require(pm != address(0) && pm.code.length > 0, "Set POOL_MANAGER: no Uniswap V4 PoolManager known here");
+
+        bytes memory args = abi.encode(IPoolManager(pm), owner, recipient, fee, minLiq);
+        bytes32 initHash = keccak256(abi.encodePacked(type(AvioLaunchpad).creationCode, args));
+        bytes32 salt;
+        address predicted;
+        for (uint256 i; i < 1_000_000; ++i) {
+            salt = bytes32(i);
+            predicted = vm.computeCreate2Address(salt, initHash);
+            if (uint160(predicted) & FLAG_MASK == BEFORE_INITIALIZE_FLAG && predicted.code.length == 0) break;
+        }
+        require(uint160(predicted) & FLAG_MASK == BEFORE_INITIALIZE_FLAG, "no salt found");
 
         vm.startBroadcast();
-        pad = new AvioLaunchpad(IUniswapV2Factory(factory), IWETH(weth), owner, recipient, fee, minLiq);
+        pad = new AvioLaunchpad{salt: salt}(IPoolManager(pm), owner, recipient, fee, minLiq);
         vm.stopBroadcast();
+        require(address(pad) == predicted, "unexpected address");
 
         console2.log("AvioLaunchpad", address(pad));
+        console2.log("salt", uint256(salt));
         console2.log("chain", block.chainid);
         console2.log("owner", owner);
-        console2.log("launch fee (wei)", fee);
     }
 }

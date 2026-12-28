@@ -6,7 +6,7 @@
   var here = location.pathname.split('/').pop() || 'index.html';
 
   var MENU = [
-    { t: 'Launch', h: 'launch.html', d: 'Launch a token on Ink with its Uniswap V2 pool in one transaction, LP burned.', l: [
+    { t: 'Launch', h: 'launch.html', d: 'Launch a token on Ink with its Uniswap V4 pool in one transaction, liquidity locked.', l: [
       ['launch.html', 'Launch a token', 'Token, logo and pool in one transaction'],
       ['explore.html', 'Explore', 'Every launch, with market cap and Avio report'],
       ['portfolio.html', 'Portfolio', 'Your launchpad tokens, valued live']] },
@@ -23,7 +23,7 @@
       ['clients.html#claude', 'Claude', 'Claude apps and Claude Code'],
       ['clients.html#editors', 'Cursor, VS Code & more', 'Any client that speaks MCP']] },
     { t: 'Security', h: 'security.html', d: 'What nobody can do after a launch, and what is still to come.', l: [
-      ['security.html#launch', 'Launch safety', 'LP burned, no owner, fixed fee'],
+      ['security.html#launch', 'Launch safety', 'Liquidity locked, no owner, fixed fee'],
       ['security.html#audit', 'Status', 'Not audited yet: read this first'],
       ['security.html#keys', 'Zero custody', 'You sign every transaction']] },
     { t: 'Build', h: 'build.html', d: 'What is live, what is next, and the raw API.', l: [
@@ -216,7 +216,7 @@
       '<div class="cols">' + MENU.map(function (m) {
         return '<div><span>' + m.t + '</span>' + m.l.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div>';
       }).join('') + '</div></div>' +
-      '<div class="base"><span>© ' + new Date().getFullYear() + ' Avio Protocol</span><span>Launch on Ink · LP burned · you sign every transaction</span></div>';
+      '<div class="base"><span>© ' + new Date().getFullYear() + ' Avio Protocol</span><span>Launch on Ink · liquidity locked · you sign every transaction</span></div>';
   }
 
   /* ---------- copy fields: endpoint + token CA ---------- */

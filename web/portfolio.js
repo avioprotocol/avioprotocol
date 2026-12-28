@@ -1,7 +1,7 @@
 // Portfolio page: launchpad tokens held by a wallet, valued at each pool's price.
 import { isAddress, getAddress } from 'viem';
 import { getWallet } from './lib.js';
-import { PAD, SUPPLY, pct, feeTokenAbi, pub, $, esc, short, eth, tok, report, link, errText, allLaunches, withMarket, balancesOf, avatar, fillLogos, ago,
+import { PAD, SUPPLY, pct, padAbi, ethValue, pub, $, esc, short, eth, tok, report, link, errText, allLaunches, withMarket, balancesOf, avatar, fillLogos, ago,
   connect, getAccount, onAccountChange, eagerConnect } from './lib.js';
 
 let launches = null;
@@ -18,7 +18,7 @@ async function show(addr) {
     if (!launches) launches = await withMarket(await allLaunches());
     const bals = await balancesOf(launches, addr);
     // value at the pool price, after the token's sell fee
-    const held = launches.map((l, i) => ({ ...l, bal: bals[i], value: l.tRes > 0n ? (bals[i] * l.eRes * BigInt(10000 - l.feeBps)) / (l.tRes * 10000n) : 0n }))
+    const held = launches.map((l, i) => ({ ...l, bal: bals[i], value: (ethValue(bals[i], l.sqrtP) * BigInt(10000 - l.feeBps)) / 10000n }))
       .filter((x) => x.bal > 0n).sort((a, b) => (b.value > a.value ? 1 : b.value < a.value ? -1 : 0));
     const total = held.reduce((s, x) => s + x.value, 0n);
     $('pval').textContent = eth(total) + ' ETH';
@@ -32,26 +32,25 @@ async function show(addr) {
       : '<p class="st">No Avio Launchpad tokens in this wallet.</p>';
     const mine = launches.filter((l) => l.creator.toLowerCase() === addr.toLowerCase());
     $('pmade').textContent = mine.length;
-    // fee earnings: ETH paid out so far, plus any ETH waiting to be claimed
-    const fees = mine.length ? await pub.multicall({ allowFailure: true, contracts: mine.flatMap((l) => [
-      { address: l.token, abi: feeTokenAbi, functionName: 'creatorEthPaid' },
-      { address: l.token, abi: feeTokenAbi, functionName: 'pendingEth', args: [addr] }]) }) : [];
+    // fee earnings: ETH paid out per token, plus any ETH waiting for this wallet to claim
+    const fees = mine.length ? await pub.multicall({ allowFailure: true, contracts: mine.map((l) => ({ address: PAD, abi: padAbi, functionName: 'creatorEthPaid', args: [l.token] })) }) : [];
+    const pending = await pub.readContract({ address: PAD, abi: padAbi, functionName: 'pendingEth', args: [addr] }).catch(() => 0n);
+    const me = getAccount() && getAccount().toLowerCase() === addr.toLowerCase();
     let earned = 0n;
-    $('pmine').innerHTML = mine.length
+    $('pmine').innerHTML = (pending > 0n ? '<p class="pend1">' + eth(pending) + ' ETH is waiting for this wallet' + (me ? ' <button type="button" class="lconn" data-claim="1">Claim</button>' : ' — connect it to claim') + '</p>' : '') + (mine.length
       ? '<div class="lpcards">' + mine.map((x, i) => {
-          const paid = fees[i * 2].status === 'success' ? fees[i * 2].result : 0n;
-          const pending = fees[i * 2 + 1].status === 'success' ? fees[i * 2 + 1].result : 0n;
-          earned += paid; // creatorEthPaid already includes ETH still waiting to be claimed
-          const me = getAccount() && getAccount().toLowerCase() === addr.toLowerCase();
+          const paid = fees[i].status === 'success' ? fees[i].result : 0n;
+          earned += paid;
           return '<div class="lpcard pcard">' + avatar(x, x.symbol, 44) +
             '<span class="nm"><b>' + esc(x.name) + '</b><em>$' + esc(x.symbol) + ' · ' + pct(x.feeBps) + ' fee</em></span>' +
-            '<span class="mc">' + eth(paid) + ' ETH<small>fees earned · <a href="' + report(x.token) + '">report</a></small></span>' +
-            (pending > 0n ? '<span class="pend">' + eth(pending) + ' ETH waiting' + (me ? ' <button type="button" class="lconn" data-claim="' + x.token + '">Claim</button>' : '') + '</span>' : '') +
+            '<span class="mc">' + eth(paid) + ' ETH<small>fees paid · <a href="' + report(x.token) + '">report</a></small></span>' +
+            '<span class="pend">Fees build up in the pool <button type="button" class="lconn" data-collect="' + x.token + '">Collect to ETH</button></span>' +
             '</div>';
         }).join('') + '</div>'
-      : '<p class="st">This wallet has not launched a token yet. <a href="launch.html">Launch one →</a></p>';
+      : '<p class="st">This wallet has not launched a token yet. <a href="launch.html">Launch one →</a></p>');
     $('pearn').textContent = mine.length ? eth(earned) + ' ETH' : '—';
-    $('pmine').querySelectorAll('[data-claim]').forEach((b) => b.addEventListener('click', () => claim(b, addr)));
+    $('pmine').querySelectorAll('[data-collect]').forEach((b) => b.addEventListener('click', () => send(b, 'collectFees', [b.dataset.collect], addr)));
+    $('pmine').querySelectorAll('[data-claim]').forEach((b) => b.addEventListener('click', () => send(b, 'claimEth', [], addr)));
     fillLogos($('phold'), held);
     fillLogos($('pmine'), mine);
   } catch (err) {
@@ -59,16 +58,18 @@ async function show(addr) {
   }
 }
 
-async function claim(btn, addr) {
+async function send(btn, fn, args, addr) {
+  const label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Confirm in wallet…';
   try {
+    if (!getAccount()) await connect();
     const wallet = getWallet();
-    const { request } = await pub.simulateContract({ address: btn.dataset.claim, abi: feeTokenAbi, functionName: 'claimEth', account: getAccount() });
+    const { request } = await pub.simulateContract({ address: PAD, abi: padAbi, functionName: fn, args, account: getAccount() });
     const hash = await wallet.writeContract(request);
-    btn.textContent = 'Claiming…';
+    btn.textContent = 'Waiting for Ink…';
     await pub.waitForTransactionReceipt({ hash });
     show(addr);
-  } catch (err) { btn.disabled = false; btn.textContent = 'Claim'; alert(errText(err)); }
+  } catch (err) { btn.disabled = false; btn.textContent = label; alert(errText(err)); }
 }
 
 async function init() {

@@ -13,15 +13,21 @@ export const PLATFORM_FEE_BPS = 40;
 export const pct = (bps) => (Number(bps) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '%';
 
 const launchTuple = { type: 'tuple[]', components: [
-  { name: 'token', type: 'address' }, { name: 'pair', type: 'address' }, { name: 'creator', type: 'address' },
+  { name: 'token', type: 'address' }, { name: 'creator', type: 'address' },
   { name: 'launchedAt', type: 'uint64' }, { name: 'launchBlock', type: 'uint64' }, { name: 'hasLogo', type: 'bool' }, { name: 'feeBps', type: 'uint16' }] };
 export const padAbi = [
-  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'feeBps', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'logo', type: 'bytes' }], outputs: [{ name: 'token', type: 'address' }, { name: 'pair', type: 'address' }] },
+  { type: 'function', name: 'launch', stateMutability: 'payable', inputs: [{ name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'feeBps', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'logo', type: 'bytes' }], outputs: [{ name: 'token', type: 'address' }] },
   { type: 'function', name: 'launchFee', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'minLiquidity', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'launchCount', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'recentLaunches', stateMutability: 'view', inputs: [{ name: 'offset', type: 'uint256' }, { name: 'limit', type: 'uint256' }], outputs: [launchTuple] },
-  { type: 'event', name: 'Launched', inputs: [{ name: 'token', type: 'address', indexed: true }, { name: 'pair', type: 'address', indexed: true }, { name: 'creator', type: 'address', indexed: true }, { name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'liquidityEth', type: 'uint256' }, { name: 'lpBurned', type: 'uint256' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'devBuyTokens', type: 'uint256' }] },
+  { type: 'function', name: 'poolState', stateMutability: 'view', inputs: [{ name: 'token', type: 'address' }], outputs: [{ name: 'sqrtPriceX96', type: 'uint160' }, { name: 'liquidity', type: 'uint128' }, { name: 'ethInPool', type: 'uint256' }, { name: 'tokensInPool', type: 'uint256' }] },
+  { type: 'function', name: 'creatorEthPaid', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'pendingEth', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'heldTokenFees', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'collectFees', stateMutability: 'nonpayable', inputs: [{ name: 'token', type: 'address' }], outputs: [{ type: 'uint256' }, { type: 'uint256' }] },
+  { type: 'function', name: 'claimEth', stateMutability: 'nonpayable', inputs: [], outputs: [] },
+  { type: 'event', name: 'Launched', inputs: [{ name: 'token', type: 'address', indexed: true }, { name: 'creator', type: 'address', indexed: true }, { name: 'feeBps', type: 'uint256' }, { name: 'name', type: 'string' }, { name: 'symbol', type: 'string' }, { name: 'liquidityEth', type: 'uint256' }, { name: 'liquidity', type: 'uint128' }, { name: 'devBuyEth', type: 'uint256' }, { name: 'devBuyTokens', type: 'uint256' }] },
 ];
 const logoEvent = parseAbiItem('event TokenLogo(address indexed token, bytes logo)');
 const erc20Abi = [
@@ -29,15 +35,9 @@ const erc20Abi = [
   { type: 'function', name: 'symbol', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] },
   { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
 ];
-export const feeTokenAbi = [
-  { type: 'function', name: 'creatorEthPaid', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
-  { type: 'function', name: 'pendingEth', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
-  { type: 'function', name: 'claimEth', stateMutability: 'nonpayable', inputs: [], outputs: [] },
-];
-const pairAbi = [
-  { type: 'function', name: 'getReserves', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint112' }, { type: 'uint112' }, { type: 'uint32' }] },
-  { type: 'function', name: 'token0', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
-];
+const Q192 = 1n << 192n;
+/** ETH value of `amount` tokens at the pool price (sqrtPriceX96 = tokens per ETH, as a Q64.96 root). */
+export const ethValue = (amount, sqrtP) => (sqrtP > 0n ? (amount * Q192) / (sqrtP * sqrtP) : 0n);
 
 export const pub = createPublicClient({ chain: CHAIN, transport: http(), batch: { multicall: true } });
 
@@ -106,20 +106,18 @@ export async function allLaunches(max = 500) {
   return out;
 }
 
-/** Adds name, symbol, reserves, price and market cap to each launch (multicall). */
+/** Adds name, symbol, pool ETH, price and market cap to each launch (multicall). */
 export async function withMarket(launches) {
   const calls = launches.flatMap((l) => [
     { address: l.token, abi: erc20Abi, functionName: 'name' },
     { address: l.token, abi: erc20Abi, functionName: 'symbol' },
-    { address: l.pair, abi: pairAbi, functionName: 'getReserves' },
-    { address: l.pair, abi: pairAbi, functionName: 'token0' },
+    { address: PAD, abi: padAbi, functionName: 'poolState', args: [l.token] },
   ]);
   const res = calls.length ? await pub.multicall({ contracts: calls, allowFailure: true }) : [];
   return launches.map((l, i) => {
-    const [n, s, r, t0] = res.slice(i * 4, i * 4 + 4).map((x) => (x.status === 'success' ? x.result : null));
-    const tokenIs0 = t0 && t0.toLowerCase() === l.token.toLowerCase();
-    const tRes = r ? (tokenIs0 ? r[0] : r[1]) : 0n, eRes = r ? (tokenIs0 ? r[1] : r[0]) : 0n;
-    return { ...l, name: n || '?', symbol: s || '?', tRes, eRes, mcap: tRes > 0n ? (eRes * SUPPLY) / tRes : 0n };
+    const [n, s, st] = res.slice(i * 3, i * 3 + 3).map((x) => (x.status === 'success' ? x.result : null));
+    const sqrtP = st ? st[0] : 0n;
+    return { ...l, name: n || '?', symbol: s || '?', sqrtP, eRes: st ? st[2] : 0n, tRes: st ? st[3] : 0n, mcap: ethValue(SUPPLY, sqrtP) };
   });
 }
 

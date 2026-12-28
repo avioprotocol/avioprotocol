@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Avio Protocol — Launch on Ink, liquidity locked for good</title>
-<meta name="description" content="Avio Launchpad: create a token with a logo and its Uniswap V2 pool on Ink in one transaction. LP burned, no owner, and a 1–10% creator fee paid in ETH. Every launch comes with an Avio report.">
+<meta name="description" content="Avio Launchpad: create a token with a logo and its Uniswap V4 pool on Ink in one transaction. Liquidity locked forever, no owner, and a 1–10% creator fee paid in ETH. Every launch comes with an Avio report.">
 <meta name="theme-color" content="#050407">
 <link rel="canonical" href="https://www.avioprotocol.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.avioprotocol.xyz/">
 <meta property="og:site_name" content="Avio Protocol">
 <meta property="og:title" content="Avio Protocol — Launch on Ink, liquidity locked for good">
-<meta property="og:description" content="Token, logo and Uniswap V2 pool in one transaction on Ink. LP burned, no owner, creator fees in ETH.">
+<meta property="og:description" content="Token, logo and Uniswap V4 pool in one transaction on Ink. Liquidity locked forever, no owner, creator fees in ETH.">
 <meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:card" content="summary">
@@ -39,9 +39,9 @@
   <section class="ch ch0" data-name="Intro">
     <p class="k"><em>00</em> · Launchpad · Ink</p>
     <h1 class="h">Launch on Ink.<br><span class="g">Locked for good.</span></h1>
-    <p class="t">Create a token, give it a logo and open its Uniswap V2 pool in one transaction. No code, no owner keys, and the LP tokens are burned on the spot.</p>
+    <p class="t">Create a token, give it a logo and open its Uniswap V4 pool in one transaction. No code, no owner keys, and the liquidity is locked forever.</p>
     <div class="ask">
-      <div class="pr"><span id="prompt" data-prompts='["$ORB · 1 ETH pool · 5% fee · LP burned","$ROCKET · logo on-chain · 1,000,000,000 supply","$NOVA · 0.5 ETH pool · creator buy 0.1 ETH","$WAVE · 2.5% fee · you earn 2.1% in ETH"]'></span></div>
+      <div class="pr"><span id="prompt" data-prompts='["$ORB · 1 ETH pool · 5% fee · liquidity locked","$ROCKET · logo on-chain · 1,000,000,000 supply","$NOVA · 0.5 ETH pool · creator buy 0.1 ETH","$WAVE · 2.5% fee · you earn 2.1% in ETH"]'></span></div>
       <a href="launch.html">Launch</a>
     </div>
     <p class="lpstat" data-lp-status></p>
@@ -51,21 +51,21 @@
     <p class="k"><em>01</em> · Create</p>
     <h2 class="h">Make it yours.<br><span class="g">Ship it in one go.</span></h2>
     <p class="t">Pick a name, a symbol and a logo, choose how much ETH opens the pool, and sign once — one transaction. The token, its pool and its logo all land on Ink together.</p>
-    <div class="chips"><span>1,000,000,000 supply</span><span>Logo stored on-chain</span><span>Uniswap V2 pool</span><span>Optional creator buy</span></div>
+    <div class="chips"><span>1,000,000,000 supply</span><span>Logo stored on-chain</span><span>Uniswap V4 pool</span><span>Optional creator buy</span></div>
   </section>
 
   <section class="ch" data-name="Earn">
     <p class="k"><em>02</em> · Earn</p>
     <h2 class="h">Earn from every trade.<br><span class="g">Paid in ETH.</span></h2>
-    <p class="t">Set a trading fee from 1% to 10% on buys and sells. You keep all of it except 0.4% for the platform, swapped to ETH and sent to your wallet automatically. The fee is fixed forever, so holders know what they pay.</p>
-    <div class="chips"><span>1% – 10% fee</span><span>Creator share in ETH</span><span>0.4% platform</span><span>Free wallet transfers</span></div>
+    <p class="t">Set a trading fee from 1% to 10% on buys and sells. The pool takes it on every trade; you keep all of it except 0.4% for the platform, paid out in ETH whenever fees are collected. The fee is fixed forever, so holders know what they pay.</p>
+    <div class="chips"><span>1% – 10% fee</span><span>Creator share in ETH</span><span>0.4% platform</span><span>Plain ERC-20 token</span></div>
   </section>
 
   <section class="ch" data-name="Lock">
     <p class="k"><em>03</em> · Lock</p>
     <h2 class="h">No rug.<br><span class="g">Nothing to pull.</span></h2>
-    <p class="t">The whole supply goes into the pool and every LP token is burned in the launch transaction. The token has no owner: no mint, no pause, no blacklist, no upgrade. Not even the launchpad can touch it.</p>
-    <div class="chips"><span>LP burned to 0x…dEaD</span><span>No owner</span><span>No mint</span><span>Launchpad holds nothing</span></div>
+    <p class="t">The whole supply goes into a Uniswap V4 pool that the launchpad holds and can never withdraw. The token has no owner: no mint, no pause, no blacklist, no upgrade. Not even the launchpad can touch it.</p>
+    <div class="chips"><span>Liquidity locked forever</span><span>No owner</span><span>No mint</span><span>Pool guarded by a hook</span></div>
   </section>
 
   <section class="ch" data-name="Check">

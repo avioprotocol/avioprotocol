@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Launch — Avio Protocol</title>
-<meta name="description" content="Launch a token on Ink with its Uniswap V2 pool in one transaction. The whole supply goes into the pool and the LP tokens are burned.">
+<meta name="description" content="Launch a token on Ink with its Uniswap V4 pool in one transaction. The whole supply goes into the pool and the liquidity is locked forever.">
 <meta name="theme-color" content="#050407">
 <link rel="canonical" href="https://www.avioprotocol.xyz/launch">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avio Protocol">
 <meta property="og:title" content="Launch — Avio Protocol">
-<meta property="og:description" content="Launch a token on Ink with its Uniswap V2 pool in one transaction. LP tokens burned, no owner, no mint.">
+<meta property="og:description" content="Launch a token on Ink with its Uniswap V4 pool in one transaction. Liquidity locked forever, no owner, no mint.">
 <meta property="og:url" content="https://www.avioprotocol.xyz/launch">
 <meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:card" content="summary">
@@ -30,7 +30,7 @@
 <header class="hero rv">
   <p class="k">Launchpad · Ink</p>
   <h1 class="h">Launch on Ink.<br><span class="g">Liquidity locked for good.</span></h1>
-  <p>Create a token and open its Uniswap V2 pool in one transaction. The whole supply goes into the pool, the LP tokens are burned, and the token has no owner. You sign everything in your own wallet.</p>
+  <p>Create a token and open its Uniswap V4 pool in one transaction. The whole supply goes into the pool, the liquidity is locked forever, and the token has no owner. You sign everything in your own wallet.</p>
 </header>
 
 <section class="lst rv" aria-label="Launchpad status">
@@ -81,10 +81,10 @@
   <h2>Nobody can change it afterwards.</h2>
   <div class="grid">
     <article class="card"><span class="tag">Token</span><h3>No owner</h3><p>Fixed supply of 1,000,000,000. No mint, pause, blacklist or upgrade, and the fee can never change. Not even the launchpad can touch it.</p></article>
-    <article class="card"><span class="tag">Pool</span><h3>LP burned</h3><p>Every LP token goes to <code>0x…dEaD</code> in the launch transaction. The liquidity can never be pulled.</p></article>
-    <article class="card"><span class="tag">Fees</span><h3>1% to 10%, in ETH</h3><p>The creator picks a trading fee on buys and sells, fixed forever. 0.4% of it goes to the platform, the rest to the creator, paid in ETH. Wallet-to-wallet transfers are free.</p></article>
+    <article class="card"><span class="tag">Pool</span><h3>Liquidity locked</h3><p>The Uniswap V4 position is held by the launchpad contract, which has no function to remove it. The liquidity can never be pulled.</p></article>
+    <article class="card"><span class="tag">Fees</span><h3>1% to 10%, in ETH</h3><p>The creator picks the pool's trading fee, fixed forever. 0.4% of it goes to the platform, the rest to the creator, paid in ETH. The token itself has no tax: wallet transfers are free.</p></article>
     <article class="card"><span class="tag">Creator</span><h3>Fair start</h3><p>The creator gets no free tokens. An optional buy pays the pool price and the trading fee, and is capped at about 20% of supply.</p></article>
-    <article class="card"><span class="tag">Launchpad</span><h3>Holds nothing</h3><p>Every wei goes to the pool, the creator buy or the launch fee. The owner can only change the fee (max 0.05 ETH) and the minimum pool.</p></article>
+    <article class="card"><span class="tag">Launchpad</span><h3>Cannot take funds</h3><p>The launchpad holds the locked liquidity, with no function to withdraw it. The owner can only change the launch fee (max 0.05 ETH) and the minimum pool.</p></article>
     <article class="card"><span class="tag">Check</span><h3>Avio report</h3><p>Every launch links to its Avio Search report: supply, holders, admin powers and the Avio Score.</p></article>
     <article class="card"><span class="tag am">Keep in mind</span><h3>Not audited</h3><p>The contracts are open source and tested on a fork of Ink mainnet, but have not been audited yet. New tokens are risky.</p></article>
   </div>

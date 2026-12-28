@@ -1,78 +1,79 @@
-# Avio Launchpad (Ink)
+# Avio Launchpad (Ink · Uniswap V4)
 
-Launch a token on [Ink](https://inkonchain.com) and open its Uniswap V2 pool in **one transaction**.
-The pool's LP tokens are sent to the dead address, so the liquidity can never be pulled.
+Launch a token on [Ink](https://inkonchain.com) and open its **Uniswap V4** pool in **one transaction**.
+The whole supply and the creator's ETH go in as full-range liquidity that the launchpad holds and has **no function
+to withdraw**, so it is locked forever. The creator's trading fee is the pool's fee, paid out in ETH.
 
 > **Status: not audited. Do not deploy to mainnet with real funds before an independent audit.**
-> The contracts are tested against a fork of Ink mainnet (see below), not yet deployed anywhere.
+> The contracts are tested against a fork of Ink mainnet and its live Uniswap V4 PoolManager, not yet deployed.
 
-This is a separate product from the Avio MCP server: the server is read-only and holds nothing,
-while a launchpad moves funds. Keep the two apart in how you describe them.
+This is a separate product from the Avio MCP server: the server is read-only and holds nothing, while a launchpad
+moves funds. Keep the two apart in how you describe them.
 
 ## How a launch works
 
 `launch(name, symbol, feeBps, devBuyEth, logo)` with `msg.value = launch fee + pool ETH + devBuyEth`:
 
-1. Deploys a `LaunchToken`: 1,000,000,000 tokens, 18 decimals, all minted to the launchpad, with the
-   creator's trading fee (`feeBps`, 100 = 1% to 1000 = 10%) fixed forever.
-2. Creates the token/WETH pair on Uniswap V2 (or reuses an empty pair someone created in advance).
-3. Puts **the whole supply** and the pool ETH into the pair; the LP tokens go to `0x…dEaD`.
-4. Tells the token where its pool is, which switches the trading fee on.
-5. Optional creator buy: spends `devBuyEth` buying from the new pool at its own price, capped at a
-   quarter of the pool ETH (just under 20% of supply).
-6. Pays the launch fee to the fee recipient.
-7. If a logo was given, emits it in a `TokenLogo(token, logo)` event. Logos are PNG, JPEG, WebP or GIF
-   (checked by their first bytes; SVG is refused), at most 24,000 bytes. The website crops and shrinks
-   images to 256×256 before sending, and reads them back from the event at the launch's block.
+1. Deploys a `LaunchToken`: a plain ERC-20, 1,000,000,000 tokens, 18 decimals, all minted to the launchpad.
+2. Opens the ETH/token Uniswap V4 pool with the creator's fee (`feeBps`, 100 = 1% to 1000 = 10%) as its LP fee,
+   tick spacing 200, priced so that the pool ETH pairs with the whole supply.
+3. Adds the whole supply and the pool ETH as one full-range position owned by the launchpad. Rounding dust in
+   tokens is burned; dust in ETH goes back to the creator.
+4. Optional creator buy: swaps `devBuyEth` into the new pool (it pays the pool fee like any buy), capped at a
+   quarter of the pool ETH.
+5. Pays the launch fee to the fee recipient, records the launch, and emits the logo in a `TokenLogo(token, logo)`
+   event if one was given (PNG, JPEG, WebP or GIF by their first bytes, max 24,000 bytes; SVG is refused).
 
-The launchpad keeps no tokens, ETH or WETH between transactions.
+## Locked liquidity and the hook
 
-## Trading fee
+- Uniswap V4 has no LP tokens: positions belong to the address that created them. The launchpad owns every launch
+  position and has **no code path that removes liquidity**; the only `modifyLiquidity` call with a non-zero change
+  is the one that adds it at launch.
+- The launchpad is also the pools' **hook**, with only the `beforeInitialize` permission. Uniswap skips a hook when
+  the hook itself initializes a pool, so only the launchpad can open a pool with this hook; anyone else is refused.
+  That stops anyone from opening a token's pool early at a price of their choosing.
+- Because of that permission, the launchpad's address must end in specific bits. `script/Deploy.s.sol` mines a
+  CREATE2 salt for it.
 
-- Taken on **buys and sells through the launch pool** only; wallet-to-wallet transfers are free.
-- The creator picks 1% to 10% at launch; it can never change. **0.4 percentage points go to the platform**
-  (the launchpad's fee recipient), the rest to the creator. Example: 5% → creator 4.6%, platform 0.4%.
-- Fees are collected as tokens in the token contract. On a sell, once they reach 0.05% of supply, up to
-  0.2% of supply is swapped to ETH in the pool (via a small `FeeReceiver`, because Uniswap V2 will not
-  send swap output to the token itself) and the ETH is sent to the creator and the platform.
-- A recipient that refuses ETH never blocks trading: its share waits in `pendingEth` for `claimEth()`.
-- Routers must use their fee-on-transfer swap functions (the pair receives the amount minus the fee).
+## Creator fees
+
+- The fee is the pool's LP fee, taken by Uniswap on every buy and sell; it can never change. The token has no tax,
+  so wallet-to-wallet transfers are free and trading apps need no special settings.
+- Fees build up on the locked position. `collectFees(token)` — callable by anyone — collects them, sells the
+  token part for ETH (at most 0.2% of supply per call; the rest waits in `heldTokenFees`) and pays
+  **0.4 percentage points of the fee to the platform** and the rest to the creator, in ETH.
+  Example: a 5% fee pays the creator 4.6% and the platform 0.4%.
+- A recipient that refuses ETH never blocks a collection: its share waits in `pendingEth` for `claimEth()`.
 
 ## What nobody can do afterwards
 
 | | Launched token | Pool | Launchpad owner |
 |---|---|---|---|
 | Mint more tokens | no | — | no |
-| Pause or blacklist | no | — | no |
-| Change the trading fee | no (fixed at launch) | — | no |
-| Upgrade the code | no | — | no |
-| Withdraw the liquidity | — | no (LP burned) | no |
+| Pause, blacklist or tax transfers | no | — | no |
+| Change the trading fee | — | no (fixed in the pool key) | no |
+| Withdraw the liquidity | — | no (no function exists) | no |
 | Change the launch fee | — | — | yes, max 0.05 ETH |
 | Change the minimum pool ETH | — | — | yes, max 10 ETH |
 | Change the fee recipient | — | — | yes |
-
-The token has no owner. Paste any launched token into [Avio Search](https://www.avioprotocol.xyz/search) to check it yourself.
 
 ## Addresses used on Ink mainnet (chain 57073)
 
 | Contract | Address | Source |
 |---|---|---|
-| Uniswap V2 factory | `0xfe57A6BA1951F69aE2Ed4abe23e0f095DF500C04` | Uniswap's `sdk-core` address list, checked on-chain (90 pairs, `UNI-V2`) |
-| WETH | `0x4200000000000000000000000000000000000006` | OP Stack predeploy |
-
-Uniswap lists no V2 router on Ink, so the launchpad talks to the factory and pair directly.
-No Uniswap V2 deployment is known on Ink Sepolia: test on a local fork of Ink mainnet instead (below).
+| Uniswap V4 PoolManager | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` | Uniswap's `sdk-core` address list, checked on-chain |
+| CREATE2 deployer | `0x4e59b44847b379578588920cA78FbF26c0B4956C` | used by `forge script` to place the hook address |
 
 ## Website
 
-The pages live on the main site: `/launch` (launch with a logo), `/explore` (every launch) and
-`/portfolio` (a wallet's launchpad tokens, valued at pool prices). Sources are in `web/` in the repo root,
-bundled into `public/js/lp/` with `npm run build:web`. After deploying, put the launchpad address in `launchpad.address` in
-`public/js/config.js`; until then the page shows "Not deployed yet" and the form stays closed.
+The pages live on the main site: `/launch` (launch with a logo), `/explore` (every launch) and `/portfolio`
+(a wallet's tokens valued at pool prices, fees earned, **Collect** and **Claim**). Sources are in `web/` in the
+repo root, bundled into `public/js/lp/` with `npm run build:web`. After deploying, put the launchpad address in
+`launchpad.address` and set `launchpad.locked` to `false` in `public/js/config.js`.
 
 > Ink mainnet note: the well-known test wallets (Foundry/Anvil accounts and `makeAddr` names) carry EIP-7702
-> "sweeper" code on Ink that forwards any ETH they receive. The tests clear that code on the fork. Never use
-> a test key, or any key that has been shared, as the owner, fee recipient or creator.
+> "sweeper" code on Ink that forwards any ETH they receive. The tests clear that code on the fork. Never use a test
+> key, or any key that has been shared, as the owner, fee recipient or creator.
 
 ## Develop
 
@@ -81,25 +82,23 @@ Requires [Foundry](https://book.getfoundry.sh/getting-started/installation) and 
 ```bash
 npm ci
 forge build
-forge test            # runs against a fork of Ink mainnet via the public RPC
+forge test            # runs against a fork of Ink mainnet via the public RPC (slow: it reads the live PoolManager)
 ```
 
-`INK_RPC_URL` overrides the RPC used by the tests.
+`INK_RPC_URL` overrides the RPC used by the tests. `lib/` vendors forge-std and only the MIT-licensed Uniswap V4
+interfaces, types and libraries the launchpad uses (see `lib/UNISWAP-V4-VENDORED.md`).
 
-### Tests (27, all on an Ink mainnet fork)
+### Tests (19, all on an Ink mainnet fork with the real Uniswap V4)
 
-- the pool holds the whole supply and the pool ETH; all LP is burned; the launchpad keeps nothing
-- creator buy gets the pool price and stays under 20% of supply
-- traders can buy and sell through the real pair
-- the token has no `mint`, `owner`, `pause`, `burn`, `blacklist` or `upgradeTo`
-- a pre-created pair with a WETH donation is reused; the attacker gets no LP
-- the fee recipient cannot re-enter; a recipient that rejects ETH makes the launch revert
-- input checks, capped owner settings, two-step ownership transfer, launch listing
-- logos: emitted and flagged; PNG, JPEG, GIF and WebP accepted; SVG, junk and oversize refused
-- fuzzed accounting: every wei ends up in the pool or with the creator
-- fees: 1%–10% bounds; buy and sell fees; free wallet transfers; ETH split 0.4% to the platform;
-  the swap threshold and cap; a creator or platform refusing ETH (kept for `claimEth`); a re-entering
-  creator; fuzzed trades conserve every token
+- launch: full-range pool holds the pool ETH and the supply; dust burned; the launchpad keeps no ETH or tokens
+- the token is plain: no mint, owner, pause, burn, blacklist or upgrade; wallet transfers move the full amount
+- creator buy stays under 20% of supply
+- nobody can open a launch pool first (hook), and nobody can pull the liquidity
+- exact-in buys and sells, exact-out buys
+- `collectFees`: anyone can call it; ETH split 0.4% to the platform; token sales capped per call
+- a creator or platform refusing ETH (kept for `claimEth`), and a creator re-entering `collectFees`
+- input checks, fee bounds, logos, capped owner settings, two-step ownership, launch listing
+- fuzzed trades then collection: every wei paid out, only waiting fee tokens held
 
 ## Try it locally (no real funds)
 

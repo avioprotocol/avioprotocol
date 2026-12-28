@@ -24,14 +24,14 @@
 
 ---
 
-**Avio Protocol** is a token launchpad on **Ink**, checked by Avio. Create a token with a logo and open its Uniswap V2
-pool in **one transaction**: the whole supply goes into the pool, the LP tokens are burned on the spot, and the token
+**Avio Protocol** is a token launchpad on **Ink**, checked by Avio. Create a token with a logo and open its Uniswap V4
+pool in **one transaction**: the whole supply goes into the pool, the liquidity is locked forever, and the token
 has **no owner**. Creators pick a **1–10% trading fee** and earn it in **ETH** on every buy and sell.
 
 Every launch comes with a live **Avio report** — supply, holders, admin powers and an Avio Score — powered by the
 same read-only tools your AI can use through the **Avio MCP** endpoint on five chains.
 
-> **Status:** the launchpad contracts are tested (27 tests on an Ink mainnet fork) but **not audited and not deployed
+> **Status:** the launchpad contracts are tested (19 tests on an Ink mainnet fork with the live Uniswap V4) but **not audited and not deployed
 > yet**. The website shows "Opening soon" until they are. Avio Search and the MCP endpoint are live.
 
 <table>
@@ -46,9 +46,9 @@ same read-only tools your AI can use through the **Avio MCP** endpoint on five c
 | | |
 |---|---|
 | **Launch** | Name, symbol, logo, pool ETH, trading fee and an optional first buy — one signature |
-| **Liquidity** | Uniswap V2 pool on Ink; every LP token burned to `0x…dEaD` |
-| **Token** | 1,000,000,000 supply, no owner: no mint, pause, blacklist or upgrade |
-| **Creator fee** | 1%–10% on buys and sells, fixed forever; 0.4% to the platform, the rest to the creator, paid in ETH |
+| **Liquidity** | Uniswap V4 pool on Ink; full-range position held by the launchpad, which cannot withdraw it |
+| **Token** | Plain ERC-20, 1,000,000,000 supply, no owner: no mint, pause, blacklist, tax or upgrade |
+| **Creator fee** | The pool's fee, 1%–10% on buys and sells, fixed forever; 0.4% to the platform, the rest to the creator, paid in ETH |
 | **Logo** | Stored on-chain with the launch (PNG, JPEG, WebP or GIF) |
 | **Pages** | [Launch](https://www.avioprotocol.xyz/launch) · [Explore](https://www.avioprotocol.xyz/explore) · [Portfolio](https://www.avioprotocol.xyz/portfolio) |
 | **Wallets** | Every browser wallet (EIP-6963), and wallet apps on phones |

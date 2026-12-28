@@ -458,3 +458,5 @@ code,pre{font-family:var(--mono)}
 .llock>p:not(.k){max-width:52ch;color:var(--ink2);margin:0}
 .llock a:not(.btn){color:var(--acc2)}
 .llock .act{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.pend1{margin:0 0 14px;font:400 13px var(--mono);color:#fcd34d;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pend1 .lconn{padding:6px 10px}
+.pcard .pend{color:var(--ink2)}

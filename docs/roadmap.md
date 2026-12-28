@@ -2,10 +2,10 @@
 
 ## Launchpad
 
-- [x] Launchpad contracts: token, logo and Uniswap V2 pool in one transaction, LP burned, no owner
+- [x] Launchpad contracts on Uniswap V4: token, logo and pool in one transaction, liquidity locked, no owner
 - [x] Creator trading fee 1%–10%, 0.4% to the platform, paid in ETH, with claims
 - [x] Launch, Explore and Portfolio pages, with wallet connect for every browser wallet
-- [x] 27 tests on a fork of Ink mainnet
+- [x] 19 tests on a fork of Ink mainnet with the live Uniswap V4
 - [ ] **Independent audit**
 - [ ] **Deploy on Ink mainnet** and open the launch page
 - [ ] **Buy and sell on token pages**, with the fee shown before you sign

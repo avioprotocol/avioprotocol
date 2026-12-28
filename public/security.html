@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Security — Avio Protocol</title>
-<meta name="description" content="How the Avio Launchpad keeps launches safe: LP burned, no owner, fixed fees, capped admin powers, and you sign every transaction.">
+<meta name="description" content="How the Avio Launchpad keeps launches safe: liquidity locked, no owner, fixed fees, capped admin powers, and you sign every transaction.">
 <meta name="theme-color" content="#050407">
 <link rel="canonical" href="https://www.avioprotocol.xyz/security">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avio Protocol">
 <meta property="og:title" content="Security — Avio Protocol">
-<meta property="og:description" content="How the Avio Launchpad keeps launches safe: LP burned, no owner, fixed fees, capped admin powers, and you sign every transaction.">
+<meta property="og:description" content="How the Avio Launchpad keeps launches safe: liquidity locked, no owner, fixed fees, capped admin powers, and you sign every transaction.">
 <meta property="og:url" content="https://www.avioprotocol.xyz/security">
 <meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:card" content="summary">
@@ -37,14 +37,14 @@
   <p class="k"><em>01</em> · Launch safety</p>
   <h2>What nobody can do after a launch.</h2>
   <p>These limits are written into the launchpad and token contracts. They apply to every token.</p>
-  <div class="grid"><article class="card"><span class="tag">Liquidity</span><h3>No rug pull</h3><p>The whole supply and the pool ETH go into Uniswap V2, and every LP token is burned in the launch transaction.</p></article><article class="card"><span class="tag">Token</span><h3>No owner</h3><p>No mint, pause, blacklist or upgrade. The trading fee is fixed at launch and can never change.</p></article><article class="card"><span class="tag">Creator</span><h3>Fair start</h3><p>No free allocation. An optional first buy pays the pool price and is capped at about 20% of supply.</p></article><article class="card"><span class="tag">Launchpad</span><h3>Holds nothing</h3><p>Every wei goes to the pool, the creator buy or the launch fee. The owner can only change the launch fee (max 0.05 ETH), the minimum pool (max 10 ETH) and the fee recipient.</p></article><article class="card"><span class="tag">Logos</span><h3>Images only</h3><p>Logos are PNG, JPEG, WebP or GIF, checked by the contract. SVG, which can carry scripts, is refused.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag">Liquidity</span><h3>No rug pull</h3><p>The whole supply and the pool ETH go into a Uniswap V4 position that the launchpad holds and has no function to withdraw.</p></article><article class="card"><span class="tag">Pool</span><h3>Nobody opens it first</h3><p>The launchpad is also the pools' hook and refuses any pool it did not create itself, so nobody can open a launch pool early at a price of their choosing.</p></article><article class="card"><span class="tag">Token</span><h3>No owner</h3><p>No mint, pause, blacklist or upgrade. The trading fee is fixed at launch and can never change.</p></article><article class="card"><span class="tag">Creator</span><h3>Fair start</h3><p>No free allocation. An optional first buy pays the pool price and is capped at about 20% of supply.</p></article><article class="card"><span class="tag">Launchpad</span><h3>Cannot take funds</h3><p>It holds the locked liquidity, with no function to withdraw it, and fees waiting to be collected for their creators. The owner can only change the launch fee (max 0.05 ETH), the minimum pool (max 10 ETH) and the fee recipient.</p></article><article class="card"><span class="tag">Logos</span><h3>Images only</h3><p>Logos are PNG, JPEG, WebP or GIF, checked by the contract. SVG, which can carry scripts, is refused.</p></article></div>
 </section>
 
 <section class="sec rv" id="audit">
   <p class="k"><em>02</em> · Status</p>
   <h2>Read this before you launch.</h2>
   <p>Honest about what is done and what is not.</p>
-  <div class="grid"><article class="card"><span class="tag am">Keep in mind</span><h3>Not audited yet</h3><p>The contracts are open source and pass 27 tests on a fork of Ink mainnet, but no independent audit has been done.</p></article><article class="card"><span class="tag am">Keep in mind</span><h3>Fee tokens are taxed</h3><p>Buys and sells pay the token's trading fee. Some trading apps need special settings for tokens like this.</p></article><article class="card"><span class="tag am">Keep in mind</span><h3>New tokens are risky</h3><p>A launch can lose all its value. The Avio report shows facts, not advice.</p></article><article class="card"><span class="tag am">Keep in mind</span><h3>Guard your keys</h3><p>Never use a key that was ever shared or published. On Ink, well-known test wallets carry code that drains any ETH sent to them.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag am">Keep in mind</span><h3>Not audited yet</h3><p>The contracts are open source and pass 19 tests on a fork of Ink mainnet with the real Uniswap V4, but no independent audit has been done.</p></article><article class="card"><span class="tag am">Keep in mind</span><h3>Fees are collected, not streamed</h3><p>Creator fees build up in the pool until someone presses Collect. Turning the token part into ETH sells it in the pool, a little at a time.</p></article><article class="card"><span class="tag am">Keep in mind</span><h3>New tokens are risky</h3><p>A launch can lose all its value. The Avio report shows facts, not advice.</p></article><article class="card"><span class="tag am">Keep in mind</span><h3>Guard your keys</h3><p>Never use a key that was ever shared or published. On Ink, well-known test wallets carry code that drains any ETH sent to them.</p></article></div>
 </section>
 
 <section class="sec rv" id="keys">

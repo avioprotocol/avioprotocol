@@ -25,15 +25,17 @@ function readForm() {
 
 function updateSummary() {
   const f = readForm();
-  const gross = f.dev > 0n && f.pool > 0n ? (f.dev * 997n * SUPPLY) / (f.pool * 1000n + f.dev * 997n) : 0n;
   const feeOk = f.feeBps >= 100 && f.feeBps <= 1000;
-  const devTokens = feeOk ? gross - (gross * BigInt(f.feeBps)) / 10000n : gross;
+  // full-range liquidity prices like x*y=k; the pool fee comes off the ETH going in
+  const net = feeOk ? f.dev - (f.dev * BigInt(f.feeBps)) / 10000n : f.dev;
+  const devTokens = net > 0n && f.pool > 0n ? (net * SUPPLY) / (f.pool + net) : 0n;
   $('lfeeval').textContent = feeOk ? pct(f.feeBps) : '—';
   $('lfeesplit').textContent = feeOk ? 'You get ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ' of every buy and sell, platform ' + pct(PLATFORM_FEE_BPS) + '. Paid in ETH.' : '';
   const devPct = devTokens > 0n ? Number((devTokens * 10000n) / SUPPLY) / 100 : 0;
   const total = fee + f.pool + f.dev;
   $('lsum').innerHTML =
     row('Supply', '1,000,000,000 ' + esc(f.symbol || 'tokens') + ' — all of it goes into the pool') +
+    row('Pool', 'Uniswap V4 · liquidity locked forever') +
     row('Starting market cap', f.pool > 0n ? eth(f.pool) + ' ETH' : '—') +
     row('Starting price', f.pool > 0n ? (Number(formatEther(f.pool)) / 1e9).toExponential(3) + ' ETH per token' : '—') +
     row('Trading fee', feeOk ? pct(f.feeBps) + ' per buy and sell · you ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ', platform ' + pct(PLATFORM_FEE_BPS) : '—') +
@@ -120,8 +122,8 @@ async function launchToken(e) {
     const a = ev.args;
     const logoImg = logoBytes ? '<img class="lpimg" src="' + URL.createObjectURL(new Blob([logoBytes])) + '" alt="">' : '';
     out.innerHTML = '<div class="lres"><span class="tag">Launched</span><h3>' + logoImg + esc(a.name) + ' <em>$' + esc(a.symbol) + '</em></h3>' +
-      row('Token', link('token', a.token, a.token)) + row('Pool', link('address', a.pair, a.pair)) +
-      row('Pool ETH', eth(a.liquidityEth) + ' ETH') + row('LP tokens', 'burned to 0x…dEaD') +
+      row('Token', link('token', a.token, a.token)) +
+      row('Pool ETH', eth(a.liquidityEth) + ' ETH') + row('Liquidity', 'locked forever in Uniswap V4') +
       row('Trading fee', pct(f.feeBps) + ' · you earn ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ' in ETH') +
       (a.devBuyTokens > 0n ? row('You bought', tok(a.devBuyTokens) + ' $' + esc(a.symbol)) : '') +
       row('Transaction', link('tx', hash, short(hash))) +

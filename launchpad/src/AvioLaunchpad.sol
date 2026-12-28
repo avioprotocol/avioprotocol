@@ -3,36 +3,55 @@ pragma solidity 0.8.28;
 
 import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
+import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
+import {IUnlockCallback} from "@uniswap/v4-core/src/interfaces/callback/IUnlockCallback.sol";
+import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
+import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
+import {PoolId} from "@uniswap/v4-core/src/types/PoolId.sol";
+import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
+import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
+import {ModifyLiquidityParams, SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
+import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
+import {SqrtPriceMath} from "@uniswap/v4-core/src/libraries/SqrtPriceMath.sol";
+import {LiquidityAmounts} from "@uniswap/v4-periphery/src/libraries/LiquidityAmounts.sol";
 import {LaunchToken} from "./LaunchToken.sol";
-import {IUniswapV2Factory, IUniswapV2Pair, IWETH} from "./interfaces/IUniswapV2.sol";
 
-/// @title AvioLaunchpad
-/// @notice Launches a fixed-supply ERC-20 and, in the same transaction, opens a
-///         Uniswap V2 pool against WETH with the creator's ETH. The LP tokens are
-///         sent to the dead address, so the liquidity can never be withdrawn.
-/// @dev The launchpad never holds funds between transactions: every wei it receives
-///      goes to the pool, the optional creator buy or the launch fee. The owner can
-///      only change the launch fee, the fee recipient and the minimum liquidity,
-///      each within hard caps, and has no power over launched tokens or pools.
-contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
+/// @title AvioLaunchpad (Uniswap V4)
+/// @notice Launches a fixed-supply ERC-20 and, in the same transaction, opens a Uniswap V4 ETH/token pool
+///         with the creator's ETH and the whole supply as full-range liquidity. The launchpad owns that
+///         liquidity and has no function to remove it, so it is locked forever.
+/// @dev The creator's trading fee (1%-10%) is the pool's LP fee. Fees accrue to the locked position;
+///      collectFees() (callable by anyone) turns them into ETH and pays 0.4 percentage points of the fee
+///      to the platform and the rest to the creator. The launchpad is also the pools' hook, with only the
+///      beforeInitialize permission: nobody else can create a pool with this hook, so nobody can open a
+///      launch pool before the launch, at a price of their choosing.
+contract AvioLaunchpad is Ownable2Step, ReentrancyGuard, IUnlockCallback {
+    using Math for uint256;
+
     /// @notice Supply of every launched token: 1,000,000,000 with 18 decimals.
     uint256 public constant TOKEN_SUPPLY = 1_000_000_000 ether;
-    /// @notice Highest launch fee the owner can ever set.
     uint256 public constant MAX_LAUNCH_FEE = 0.05 ether;
-    /// @notice Highest minimum liquidity the owner can ever require.
     uint256 public constant MAX_MIN_LIQUIDITY = 10 ether;
-    /// @notice The creator buy is capped at a quarter of the pool's ETH (about 20% of supply).
+    /// @notice The creator buy is capped at a quarter of the pool ETH.
     uint256 public constant MAX_DEV_BUY_DIVISOR = 4;
-    /// @notice Lowest and highest trading fee a creator can choose: 1% and 10%.
+    uint256 public constant MAX_LOGO_BYTES = 24_000;
+    /// @notice Trading fee range, in basis points: 1% to 10%.
     uint256 public constant MIN_TRADE_FEE_BPS = 100;
     uint256 public constant MAX_TRADE_FEE_BPS = 1_000;
-    /// @notice Largest logo accepted, in bytes. The page shrinks images to 256x256 first.
-    uint256 public constant MAX_LOGO_BYTES = 24_000;
-    /// @notice Where LP tokens go: nobody holds the key to this address.
+    /// @notice Platform share of every trade, in basis points (0.4%), taken out of the trading fee.
+    uint256 public constant PLATFORM_FEE_BPS = 40;
+    /// @notice At most 0.2% of supply in collected token fees is sold for ETH per collection.
+    uint256 public constant FEE_SELL_MAX_DIVISOR = 500;
+    int24 public constant TICK_SPACING = 200;
+    int24 public constant TICK_LOWER = -887_200; // full range for a 200 tick spacing
+    int24 public constant TICK_UPPER = 887_200;
     address public constant DEAD = 0x000000000000000000000000000000000000dEaD;
+    uint256 private constant SEND_GAS = 30_000;
+    bytes32 private constant POOLS_SLOT = bytes32(uint256(6)); // Uniswap V4 PoolManager storage layout
+    uint256 private constant LIQUIDITY_OFFSET = 3;
 
-    IUniswapV2Factory public immutable dexFactory;
-    IWETH public immutable weth;
+    IPoolManager public immutable poolManager;
 
     uint256 public launchFee;
     uint256 public minLiquidity;
@@ -40,7 +59,6 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
 
     struct Launch {
         address token;
-        address pair;
         address creator;
         uint64 launchedAt;
         uint64 launchBlock;
@@ -51,98 +69,237 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
     Launch[] private _launches;
     /// @notice Index + 1 of a token in the launch list; 0 means "not launched here".
     mapping(address token => uint256) public launchIndexPlusOne;
+    /// @notice ETH paid out per token, for the website.
+    mapping(address token => uint256) public creatorEthPaid;
+    mapping(address token => uint256) public platformEthPaid;
+    /// @notice Token fees collected but not yet sold for ETH (sales are capped per collection).
+    mapping(address token => uint256) public heldTokenFees;
+    /// @notice ETH a recipient refused to accept; claim it with claimEth().
+    mapping(address => uint256) public pendingEth;
 
     event Launched(
         address indexed token,
-        address indexed pair,
         address indexed creator,
+        uint256 feeBps,
         string name,
         string symbol,
         uint256 liquidityEth,
-        uint256 lpBurned,
+        uint128 liquidity,
         uint256 devBuyEth,
         uint256 devBuyTokens
     );
-    /// @notice The token's logo image (PNG, JPEG, WebP or GIF bytes), stored in the launch transaction's log.
     event TokenLogo(address indexed token, bytes logo);
+    event FeesCollected(address indexed token, uint256 creatorEth, uint256 platformEth, uint256 tokensSold);
+    event EthClaimed(address indexed to, uint256 amount);
     event LaunchFeeSet(uint256 fee);
     event MinLiquiditySet(uint256 minLiquidity);
     event FeeRecipientSet(address recipient);
 
     error BadName();
     error BadSymbol();
+    error BadLogo();
+    error BadTradeFee();
     error NotEnoughEth();
     error LiquidityTooLow();
     error DevBuyTooLarge();
     error FeeTooHigh();
     error MinLiquidityTooHigh();
     error ZeroAddress();
-    error PoolNotEmpty();
     error FeeTransferFailed();
     error TransferFailed();
-    error BadLogo();
-    error BadTradeFee();
+    error NotPoolManager();
+    error OnlyLaunchpadPools();
+    error UnknownToken();
+    error NothingToClaim();
+    error ClaimFailed();
+    error EthRejected();
 
-    constructor(
-        IUniswapV2Factory dexFactory_,
-        IWETH weth_,
-        address owner_,
-        address feeRecipient_,
-        uint256 launchFee_,
-        uint256 minLiquidity_
-    ) Ownable(owner_) {
-        if (address(dexFactory_) == address(0) || address(weth_) == address(0) || feeRecipient_ == address(0)) {
-            revert ZeroAddress();
-        }
+    enum Action {
+        Launch,
+        Collect
+    }
+
+    modifier onlyPoolManager() {
+        if (msg.sender != address(poolManager)) revert NotPoolManager();
+        _;
+    }
+
+    constructor(IPoolManager poolManager_, address owner_, address feeRecipient_, uint256 launchFee_, uint256 minLiquidity_)
+        Ownable(owner_)
+    {
+        if (address(poolManager_) == address(0) || feeRecipient_ == address(0)) revert ZeroAddress();
         if (launchFee_ > MAX_LAUNCH_FEE) revert FeeTooHigh();
         if (minLiquidity_ > MAX_MIN_LIQUIDITY) revert MinLiquidityTooHigh();
-        dexFactory = dexFactory_;
-        weth = weth_;
+        poolManager = poolManager_;
         feeRecipient = feeRecipient_;
         launchFee = launchFee_;
         minLiquidity = minLiquidity_;
     }
 
+    /// @dev ETH only arrives from the PoolManager (takes of ETH).
+    receive() external payable {
+        if (msg.sender != address(poolManager)) revert EthRejected();
+    }
+
+    // ---------- launch ----------
+
     /// @notice Launch a token and its pool.
-    /// @param name Token name, 1 to 32 bytes.
-    /// @param symbol Token symbol, 1 to 12 bytes.
     /// @param feeBps Trading fee on buys and sells, 100 (1%) to 1000 (10%). 40 (0.4%) of it goes to the platform.
     /// @param devBuyEth ETH the creator spends buying from the new pool right after it opens (0 for none).
     /// @param logo Image bytes (PNG, JPEG, WebP or GIF, at most MAX_LOGO_BYTES), or empty for no logo.
-    /// @dev msg.value = launchFee + pool ETH + devBuyEth. Everything above the fee and the buy goes to the pool.
+    /// @dev msg.value = launchFee + pool ETH + devBuyEth.
     function launch(string calldata name, string calldata symbol, uint256 feeBps, uint256 devBuyEth, bytes calldata logo)
         external
         payable
         nonReentrant
-        returns (address token, address pair)
+        returns (address token)
     {
         uint256 liquidityEth = _checkLaunch(name, symbol, devBuyEth);
         _checkLogo(logo);
         if (feeBps < MIN_TRADE_FEE_BPS || feeBps > MAX_TRADE_FEE_BPS) revert BadTradeFee();
 
-        // 1. The token: whole supply minted to this contract.
-        token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender, weth, feeBps));
+        token = address(new LaunchToken(name, symbol, TOKEN_SUPPLY, msg.sender));
+        (uint128 liquidity, uint256 devBuyTokens) = abi.decode(
+            poolManager.unlock(abi.encode(Action.Launch, abi.encode(token, feeBps, liquidityEth, devBuyEth, msg.sender))),
+            (uint128, uint256)
+        );
 
-        // 2-3. The pool, its liquidity, and the LP tokens burned.
-        uint256 lpBurned;
-        (pair, lpBurned) = _openPool(token, liquidityEth);
-        // Fees start now: the pool holds the liquidity, so the token can find it.
-        LaunchToken(payable(token)).setPair(pair);
-
-        // 4. Optional creator buy, at the pool's own price (the trading fee applies to it too).
-        uint256 devBuyTokens;
-        if (devBuyEth != 0) devBuyTokens = _buy(token, pair, devBuyEth, msg.sender);
-
-        // 5. Fee.
-        _payFee();
-
+        _payLaunchFee();
         _launches.push(
-            Launch(token, pair, msg.sender, uint64(block.timestamp), uint64(block.number), logo.length != 0, uint16(feeBps))
+            Launch(token, msg.sender, uint64(block.timestamp), uint64(block.number), logo.length != 0, uint16(feeBps))
         );
         launchIndexPlusOne[token] = _launches.length;
+        emit Launched(token, msg.sender, feeBps, name, symbol, liquidityEth, liquidity, devBuyEth, devBuyTokens);
         if (logo.length != 0) emit TokenLogo(token, logo);
-        emit Launched(token, pair, msg.sender, name, symbol, liquidityEth, lpBurned, devBuyEth, devBuyTokens);
     }
+
+    // ---------- fees ----------
+
+    /// @notice Collect a token's trading fees, turn them into ETH and pay the creator and the platform.
+    ///         Anyone can call it; the ETH always goes to the creator and the fee recipient.
+    function collectFees(address token) external nonReentrant returns (uint256 creatorEth, uint256 platformEth) {
+        uint256 idx = launchIndexPlusOne[token];
+        if (idx == 0) revert UnknownToken();
+        Launch memory l = _launches[idx - 1];
+        (uint256 ethOut, uint256 sold) =
+            abi.decode(poolManager.unlock(abi.encode(Action.Collect, abi.encode(token, uint256(l.feeBps)))), (uint256, uint256));
+        if (ethOut == 0) return (0, 0);
+        platformEth = (ethOut * PLATFORM_FEE_BPS) / l.feeBps;
+        creatorEth = ethOut - platformEth;
+        platformEthPaid[token] += platformEth;
+        creatorEthPaid[token] += creatorEth;
+        _sendEth(feeRecipient, platformEth);
+        _sendEth(l.creator, creatorEth);
+        emit FeesCollected(token, creatorEth, platformEth, sold);
+    }
+
+    /// @notice Withdraw ETH that could not be sent to you automatically.
+    function claimEth() external nonReentrant {
+        uint256 amount = pendingEth[msg.sender];
+        if (amount == 0) revert NothingToClaim();
+        pendingEth[msg.sender] = 0;
+        (bool ok,) = msg.sender.call{value: amount}("");
+        if (!ok) revert ClaimFailed();
+        emit EthClaimed(msg.sender, amount);
+    }
+
+    // ---------- Uniswap V4 ----------
+
+    function unlockCallback(bytes calldata data) external onlyPoolManager returns (bytes memory) {
+        (Action action, bytes memory args) = abi.decode(data, (Action, bytes));
+        if (action == Action.Launch) {
+            (address token, uint256 feeBps, uint256 liquidityEth, uint256 devBuyEth, address creator) =
+                abi.decode(args, (address, uint256, uint256, uint256, address));
+            return _launchInPool(token, feeBps, liquidityEth, devBuyEth, creator);
+        }
+        (address t, uint256 f) = abi.decode(args, (address, uint256));
+        return _collectInPool(t, f);
+    }
+
+    /// @notice Hook: the only permission is beforeInitialize. The PoolManager skips the hook when the
+    ///         launchpad itself initializes a pool, so every other caller ends up here and is refused.
+    function beforeInitialize(address, PoolKey calldata, uint160) external view onlyPoolManager returns (bytes4) {
+        revert OnlyLaunchpadPools();
+    }
+
+    function _launchInPool(address token, uint256 feeBps, uint256 liquidityEth, uint256 devBuyEth, address creator)
+        private
+        returns (bytes memory)
+    {
+        PoolKey memory key = poolKey(token, feeBps);
+        // price = tokens per ETH, as a Q64.96 square root
+        uint160 sqrtPriceX96 = uint160(Math.sqrt(TOKEN_SUPPLY.mulDiv(uint256(1) << 192, liquidityEth)));
+        poolManager.initialize(key, sqrtPriceX96);
+
+        uint128 liquidity = LiquidityAmounts.getLiquidityForAmounts(
+            sqrtPriceX96,
+            TickMath.getSqrtPriceAtTick(TICK_LOWER),
+            TickMath.getSqrtPriceAtTick(TICK_UPPER),
+            liquidityEth,
+            TOKEN_SUPPLY
+        );
+        (BalanceDelta delta,) = poolManager.modifyLiquidity(
+            key, ModifyLiquidityParams(TICK_LOWER, TICK_UPPER, int256(uint256(liquidity)), bytes32(0)), ""
+        );
+        uint256 ethIn = uint256(uint128(-delta.amount0()));
+        uint256 tokensIn = uint256(uint128(-delta.amount1()));
+        poolManager.settle{value: ethIn}();
+        _settleToken(token, tokensIn);
+
+        // rounding dust: tokens that did not fit are burned, ETH that did not fit goes back to the creator
+        uint256 tokenDust = TOKEN_SUPPLY - tokensIn;
+        if (tokenDust != 0 && !LaunchToken(token).transfer(DEAD, tokenDust)) revert TransferFailed();
+
+        uint256 devBuyTokens;
+        if (devBuyEth != 0) {
+            BalanceDelta d = poolManager.swap(
+                key, SwapParams(true, -int256(devBuyEth), TickMath.MIN_SQRT_PRICE + 1), ""
+            );
+            poolManager.settle{value: uint256(uint128(-d.amount0()))}();
+            devBuyTokens = uint256(uint128(d.amount1()));
+            poolManager.take(key.currency1, creator, devBuyTokens);
+        }
+        uint256 ethDust = liquidityEth - ethIn;
+        if (ethDust != 0) _sendEth(creator, ethDust);
+        return abi.encode(liquidity, devBuyTokens);
+    }
+
+    function _collectInPool(address token, uint256 feeBps) private returns (bytes memory) {
+        PoolKey memory key = poolKey(token, feeBps);
+        // a zero-liquidity change on the locked position returns the fees it earned
+        (BalanceDelta fees,) =
+            poolManager.modifyLiquidity(key, ModifyLiquidityParams(TICK_LOWER, TICK_UPPER, 0, bytes32(0)), "");
+        uint256 ethFees = uint256(uint128(fees.amount0()));
+        uint256 tokenFees = uint256(uint128(fees.amount1()));
+
+        uint256 available = tokenFees + heldTokenFees[token];
+        uint256 cap = TOKEN_SUPPLY / FEE_SELL_MAX_DIVISOR;
+        uint256 sell = available < cap ? available : cap;
+        uint256 ethOut;
+        if (sell != 0) {
+            BalanceDelta d = poolManager.swap(key, SwapParams(false, -int256(sell), TickMath.MAX_SQRT_PRICE - 1), "");
+            ethOut = uint256(uint128(d.amount0()));
+        }
+        // settle the token side: fees in, sale out
+        if (tokenFees > sell) {
+            poolManager.take(key.currency1, address(this), tokenFees - sell);
+        } else if (sell > tokenFees) {
+            _settleToken(token, sell - tokenFees);
+        }
+        heldTokenFees[token] = available - sell;
+        uint256 ethTotal = ethFees + ethOut;
+        if (ethTotal != 0) poolManager.take(key.currency0, address(this), ethTotal);
+        return abi.encode(ethTotal, sell);
+    }
+
+    function _settleToken(address token, uint256 amount) private {
+        Currency c = Currency.wrap(token);
+        poolManager.sync(c);
+        if (!LaunchToken(token).transfer(address(poolManager), amount)) revert TransferFailed();
+        poolManager.settle();
+    }
+
+    // ---------- checks and payouts ----------
 
     function _checkLaunch(string calldata name, string calldata symbol, uint256 devBuyEth)
         private
@@ -173,39 +330,54 @@ contract AvioLaunchpad is Ownable2Step, ReentrancyGuard {
         if (!(png || jpg || gif || webp)) revert BadLogo();
     }
 
-    /// @dev Someone may have created the empty pair in advance (its address is predictable),
-    ///      so reuse it: without tokens in it, it cannot have been priced.
-    function _openPool(address token, uint256 liquidityEth) private returns (address pair, uint256 lpBurned) {
-        pair = dexFactory.getPair(token, address(weth));
-        if (pair == address(0)) pair = dexFactory.createPair(token, address(weth));
-        if (IUniswapV2Pair(pair).totalSupply() != 0) revert PoolNotEmpty();
-        if (!LaunchToken(payable(token)).transfer(pair, TOKEN_SUPPLY)) revert TransferFailed();
-        weth.deposit{value: liquidityEth}();
-        if (!weth.transfer(pair, liquidityEth)) revert TransferFailed();
-        lpBurned = IUniswapV2Pair(pair).mint(DEAD);
-    }
-
-    function _payFee() private {
+    function _payLaunchFee() private {
         uint256 fee = launchFee;
         if (fee == 0) return;
         (bool ok,) = feeRecipient.call{value: fee}("");
         if (!ok) revert FeeTransferFailed();
     }
 
-    function _buy(address token, address pair, uint256 ethIn, address to) private returns (uint256 out) {
-        (uint112 r0, uint112 r1,) = IUniswapV2Pair(pair).getReserves();
-        bool tokenIs0 = IUniswapV2Pair(pair).token0() == token;
-        (uint256 reserveIn, uint256 reserveOut) = tokenIs0 ? (uint256(r1), uint256(r0)) : (uint256(r0), uint256(r1));
-        uint256 inWithFee = ethIn * 997;
-        out = (inWithFee * reserveOut) / (reserveIn * 1000 + inWithFee);
-        weth.deposit{value: ethIn}();
-        if (!weth.transfer(pair, ethIn)) revert TransferFailed();
-        uint256 before = LaunchToken(payable(token)).balanceOf(to);
-        IUniswapV2Pair(pair).swap(tokenIs0 ? out : 0, tokenIs0 ? 0 : out, to, "");
-        out = LaunchToken(payable(token)).balanceOf(to) - before;
+    function _sendEth(address to, uint256 amount) private {
+        if (amount == 0) return;
+        (bool ok,) = to.call{value: amount, gas: SEND_GAS}("");
+        if (!ok) pendingEth[to] += amount;
     }
 
     // ---------- views ----------
+
+    /// @notice The Uniswap V4 pool key of a launched token's pool.
+    function poolKey(address token, uint256 feeBps) public view returns (PoolKey memory) {
+        return PoolKey({
+            currency0: Currency.wrap(address(0)),
+            currency1: Currency.wrap(token),
+            fee: uint24(feeBps * 100),
+            tickSpacing: TICK_SPACING,
+            hooks: IHooks(address(this))
+        });
+    }
+
+    /// @notice Live pool state for the website: price, liquidity and the ETH and tokens it holds.
+    function poolState(address token)
+        external
+        view
+        returns (uint160 sqrtPriceX96, uint128 liquidity, uint256 ethInPool, uint256 tokensInPool)
+    {
+        uint256 idx = launchIndexPlusOne[token];
+        if (idx == 0) revert UnknownToken();
+        bytes32 id = PoolId.unwrap(poolIdOf(token));
+        bytes32 stateSlot = keccak256(abi.encodePacked(id, POOLS_SLOT));
+        sqrtPriceX96 = uint160(uint256(poolManager.extsload(stateSlot)));
+        liquidity = uint128(uint256(poolManager.extsload(bytes32(uint256(stateSlot) + LIQUIDITY_OFFSET))));
+        ethInPool = SqrtPriceMath.getAmount0Delta(sqrtPriceX96, TickMath.getSqrtPriceAtTick(TICK_UPPER), liquidity, false);
+        tokensInPool = SqrtPriceMath.getAmount1Delta(TickMath.getSqrtPriceAtTick(TICK_LOWER), sqrtPriceX96, liquidity, false);
+    }
+
+    function poolIdOf(address token) public view returns (PoolId) {
+        uint256 idx = launchIndexPlusOne[token];
+        if (idx == 0) revert UnknownToken();
+        PoolKey memory key = poolKey(token, _launches[idx - 1].feeBps);
+        return PoolId.wrap(keccak256(abi.encode(key)));
+    }
 
     function launchCount() external view returns (uint256) {
         return _launches.length;
