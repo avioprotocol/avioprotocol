@@ -1,4 +1,6 @@
-# Getting started
+# Getting started with Avio MCP
+
+> Looking to launch a token? See [Launchpad](launchpad.md).
 
 Avio Protocol gives your AI a way to read five blockchains — **Robinhood Chain, Base, BNB Chain, Ink and Solana** — through one URL.
 There is no account, no API key and nothing to install.

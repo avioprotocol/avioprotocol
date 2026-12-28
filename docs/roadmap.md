@@ -1,6 +1,20 @@
 # Roadmap
 
-## Live
+## Launchpad
+
+- [x] Launchpad contracts: token, logo and Uniswap V2 pool in one transaction, LP burned, no owner
+- [x] Creator trading fee 1%–10%, 0.4% to the platform, paid in ETH, with claims
+- [x] Launch, Explore and Portfolio pages, with wallet connect for every browser wallet
+- [x] 27 tests on a fork of Ink mainnet
+- [ ] **Independent audit**
+- [ ] **Deploy on Ink mainnet** and open the launch page
+- [ ] **Buy and sell on token pages**, with the fee shown before you sign
+- [ ] **WalletConnect** for wallets on another device
+- [ ] **Price charts** for every launch
+
+## Avio MCP and Search
+
+### Live
 
 - [x] Read the chain: balances, tokens, blocks, transactions, logs, bytecode, storage, contract calls
 - [x] Transaction simulation with revert reasons and fee estimates
@@ -10,9 +24,9 @@
 - [x] Stateless deployment on Vercel
 - [x] Claude skill
 
-## Planned
+### Planned
 
-These are not shipped yet. They move to *Live* only once they work.
+Not shipped yet; they move to *Live* only once they work.
 
 - [ ] **Deploy from a prompt** — describe a token or paste Solidity, review source and fee, sign in your own wallet
 - [ ] **Network status page** — live check that every chain is answering

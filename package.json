@@ -1,7 +1,7 @@
 {
   "name": "avio-protocol",
   "version": "0.1.0",
-  "description": "Avio Protocol: one read-only MCP endpoint between AI and Base, BNB Chain, Robinhood Chain, Ink and Solana",
+  "description": "Avio Protocol: a token launchpad on Ink (LP burned, creator fees in ETH), with Avio Search and a read-only MCP endpoint on five chains.",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

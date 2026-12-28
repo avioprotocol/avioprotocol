@@ -1,9 +1,10 @@
 <p align="center">
-  <a href="https://www.avioprotocol.xyz"><img src="docs/images/banner.jpg" alt="Avio Protocol — one endpoint between AI and every chain" width="100%"></a>
+  <a href="https://www.avioprotocol.xyz"><img src="docs/images/banner.jpg" alt="Avio Protocol — launch on Ink, liquidity locked for good" width="100%"></a>
 </p>
 
 <p align="center">
   <a href="https://www.avioprotocol.xyz"><img alt="Website" src="https://img.shields.io/badge/website-avioprotocol.xyz-7c3aed?style=flat-square"></a>
+  <a href="docs/launchpad.md"><img alt="Launchpad on Ink" src="https://img.shields.io/badge/launchpad-Ink-7132f5?style=flat-square"></a>
   <a href="https://x.com/avioprotocol"><img alt="X" src="https://img.shields.io/badge/X-@avioprotocol-000000?style=flat-square&logo=x"></a>
   <img alt="MCP" src="https://img.shields.io/badge/MCP-Streamable%20HTTP-a78bfa?style=flat-square">
   <img alt="Tools" src="https://img.shields.io/badge/tools-14%20read--only-8b5cf6?style=flat-square">
@@ -14,7 +15,8 @@
 
 <p align="center">
   <b><a href="https://www.avioprotocol.xyz">Website</a></b> ·
-  <b><a href="docs/getting-started.md">Get started</a></b> ·
+  <b><a href="docs/launchpad.md">Launchpad</a></b> ·
+  <b><a href="docs/getting-started.md">Avio MCP</a></b> ·
   <b><a href="docs/tools.md">Tools</a></b> ·
   <b><a href="docs/README.md">Docs</a></b> ·
   <b><a href="https://x.com/avioprotocol">X / Twitter</a></b>
@@ -22,26 +24,50 @@
 
 ---
 
-**Avio Protocol** gives any AI client a single endpoint to five blockchains — **Robinhood Chain, Base, BNB Chain, Ink and Solana**.
-Ask in plain words; your AI queries live chain state, dry-runs transactions before you sign, and checks what a token's
-owner can do. Avio holds **no keys**: every signature stays in your own wallet.
+**Avio Protocol** is a token launchpad on **Ink**, checked by Avio. Create a token with a logo and open its Uniswap V2
+pool in **one transaction**: the whole supply goes into the pool, the LP tokens are burned on the spot, and the token
+has **no owner**. Creators pick a **1–10% trading fee** and earn it in **ETH** on every buy and sell.
+
+Every launch comes with a live **Avio report** — supply, holders, admin powers and an Avio Score — powered by the
+same read-only tools your AI can use through the **Avio MCP** endpoint on five chains.
+
+> **Status:** the launchpad contracts are tested (27 tests on an Ink mainnet fork) but **not audited and not deployed
+> yet**. The website shows "Opening soon" until they are. Avio Search and the MCP endpoint are live.
+
+<table>
+  <tr>
+    <td><img src="docs/images/site-hero.jpg" alt="Home: Launch on Ink"></td>
+    <td><img src="docs/images/site-launch.jpg" alt="Launch page"></td>
+  </tr>
+</table>
+
+## Launchpad
+
+| | |
+|---|---|
+| **Launch** | Name, symbol, logo, pool ETH, trading fee and an optional first buy — one signature |
+| **Liquidity** | Uniswap V2 pool on Ink; every LP token burned to `0x…dEaD` |
+| **Token** | 1,000,000,000 supply, no owner: no mint, pause, blacklist or upgrade |
+| **Creator fee** | 1%–10% on buys and sells, fixed forever; 0.4% to the platform, the rest to the creator, paid in ETH |
+| **Logo** | Stored on-chain with the launch (PNG, JPEG, WebP or GIF) |
+| **Pages** | [Launch](https://www.avioprotocol.xyz/launch) · [Explore](https://www.avioprotocol.xyz/explore) · [Portfolio](https://www.avioprotocol.xyz/portfolio) |
+| **Wallets** | Every browser wallet (EIP-6963), and wallet apps on phones |
+
+Guide: [docs/launchpad.md](docs/launchpad.md) · Contracts, tests and deploy script: [launchpad/](launchpad/)
+
+## Avio MCP
+
+One endpoint gives any AI client live access to **Robinhood Chain, Base, BNB Chain, Ink and Solana**: read chain state,
+dry-run transactions before you sign, and check what a token's owner can do. It holds **no keys**.
 
 ```
 https://www.avioprotocol.xyz/mcp
 ```
 
-No account. No API key. Nothing to install.
+No account. No API key. Nothing to install. Or paste any contract into [Search](https://www.avioprotocol.xyz/search)
+for the same report in your browser.
 
-## Highlights
-
-- **Read the chain** — balances, tokens, blocks, transactions, event logs, storage and contract calls, live from a node.
-- **Simulate before you sign** — success or the exact revert reason, gas and fee, on current state.
-- **Know a token before you buy** — mint, pause, blacklist, fee, limit and upgrade powers, following proxies to the real code.
-- **Works with your AI** — Claude, Claude Code, ChatGPT, Cursor, VS Code, Zed: anything that speaks MCP.
-- **Zero custody** — no wallet on the server, no tool can send, nothing is stored.
-- **Search page** — paste any contract, wallet or tx hash at [avioprotocol.xyz/search](https://www.avioprotocol.xyz/search) for a live report with holders and a rule-based Avio Score.
-
-## Quick start
+### Quick start
 
 **Claude Code**
 
@@ -69,13 +95,13 @@ Then ask:
 > *Can the owner of this token on Base mint more or freeze my balance?*
 > *Would sending 50 USDC from my wallet go through right now, and what would it cost?*
 
-## See it work
+### See it work
 
 <p align="center"><img src="docs/images/demo-audit.png" alt="audit_admin_powers on USDC (Base), real output" width="820"></p>
 
 <sub>A real call to <code>audit_admin_powers</code> on USDC (Base): Avio follows the proxy to the implementation and finds the mint, pause, blacklist and upgrade functions.</sub>
 
-## Tools
+### Tools
 
 | Tool | What it does |
 |---|---|
@@ -96,7 +122,7 @@ Then ask:
 
 Full reference with parameters and **real mainnet output**: [docs/tools.md](docs/tools.md).
 
-## Networks
+### Networks
 
 | Network | id | Chain ID | Gas |
 |---|---|---|---|
@@ -105,17 +131,6 @@ Full reference with parameters and **real mainnet output**: [docs/tools.md](docs
 | BNB Chain | `bnb` | 56 | BNB |
 | Ink | `ink` | 57073 | ETH |
 | Solana | `solana` | — | SOL |
-
-## Launchpad (in development)
-
-[`launchpad/`](launchpad/) holds the Avio Launchpad contracts for Ink: launch a fixed-supply token and open its
-Uniswap V2 pool in one transaction, with the LP tokens burned. Tested on a fork of Ink mainnet, **not audited
-and not deployed**. It is separate from the read-only MCP server.
-
-The website pages are [`/launch`](https://www.avioprotocol.xyz/launch) (with an on-chain logo),
-[`/explore`](https://www.avioprotocol.xyz/explore) and [`/portfolio`](https://www.avioprotocol.xyz/portfolio)
-(sources in [`web/`](web/), bundled with `npm run build:web`). They show "Not deployed yet" until
-`launchpad.address` is set in `public/js/config.js`.
 
 ## Claude skill
 
@@ -126,21 +141,18 @@ simulate before suggesting a signature, check a token before recommending it, an
 
 <table>
   <tr>
-    <td><img src="docs/images/site-hero.jpg" alt="Home"></td>
-    <td><img src="docs/images/site-live.jpg" alt="Live chapter"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/site-connect.jpg" alt="Connect chapter"></td>
-    <td><img src="docs/images/site-tools.jpg" alt="Tools page"></td>
+    <td><img src="docs/images/site-earn.jpg" alt="Earn chapter"></td>
+    <td><img src="docs/images/site-lock.jpg" alt="Lock chapter"></td>
   </tr>
 </table>
 
 <p align="center"><img src="docs/images/site-mobile.jpg" alt="Mobile" width="260"></p>
 
-A dependency-free site in [`public/`](public): a scroll-driven particle scene that forms the Avio logo, and setup guides
-for every major AI client. Live at **[www.avioprotocol.xyz](https://www.avioprotocol.xyz)**.
+A dependency-free site in [`public/`](public): a scroll-driven particle scene that forms the Avio logo, the
+launchpad pages (sources in [`web/`](web/), bundled with `npm run build:web`) and Avio Search. Live at
+**[www.avioprotocol.xyz](https://www.avioprotocol.xyz)**.
 
-## How it works
+## How Avio MCP works
 
 <p align="center"><img src="docs/images/architecture.png" alt="Architecture" width="900"></p>
 
@@ -161,6 +173,7 @@ Deploy to Vercel in one click-through, or use the Dockerfile: [docs/deploy.md](d
 
 ## Documentation
 
+[Launchpad](docs/launchpad.md) ·
 [Getting started](docs/getting-started.md) ·
 [Connect clients](docs/connect-clients.md) ·
 [Tools](docs/tools.md) ·
@@ -174,7 +187,8 @@ Deploy to Vercel in one click-through, or use the Dockerfile: [docs/deploy.md](d
 
 ## Security
 
-Avio never holds keys and cannot send transactions. Simulations are snapshots; always verify in your wallet.
+The launchpad is **not audited yet**: do not use real funds before an audit. Avio never holds keys and the MCP tools
+cannot send transactions; you sign everything in your own wallet.
 Report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 ## Contributing

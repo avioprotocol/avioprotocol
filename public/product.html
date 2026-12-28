@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Product — Avio Protocol</title>
-<meta name="description" content="How Avio Protocol turns plain-language questions into live blockchain queries.">
+<meta name="description" content="Avio Launchpad: launch a token with a logo and its Uniswap V2 pool on Ink in one transaction, earn a 1–10% creator fee in ETH, and check any token with Avio.">
 <meta name="theme-color" content="#050407">
 <link rel="canonical" href="https://www.avioprotocol.xyz/product">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avio Protocol">
 <meta property="og:title" content="Product — Avio Protocol">
-<meta property="og:description" content="How Avio Protocol turns plain-language questions into live blockchain queries.">
+<meta property="og:description" content="Avio Launchpad: launch a token with a logo and its Uniswap V2 pool on Ink in one transaction, earn a 1–10% creator fee in ETH, and check any token with Avio.">
 <meta property="og:url" content="https://www.avioprotocol.xyz/product">
 <meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:card" content="summary">
@@ -29,32 +29,46 @@
 <main class="wrap">
 <header class="hero rv">
   <p class="k">Product</p>
-  <h1 class="h">One gateway.<br><span class="g">Every answer from the chain.</span></h1>
-  <p>Avio turns plain-language questions from your AI into live blockchain queries, and hands structured results straight back.</p>
+  <h1 class="h">A launchpad on Ink.<br><span class="g">Checked by Avio.</span></h1>
+  <p>Launch a token and its pool in one transaction, earn from every trade, and see every launch through a live Avio report.</p>
 </header>
 
 <section class="sec rv" id="how">
-  <p class="k"><em>01</em> · How it works</p>
-  <h2>A question goes in. Chain data comes out.</h2>
-  <p>Avio is a small, stateless server that speaks MCP — the open standard AI apps use to call tools. It sits between your AI and public blockchain nodes.</p>
-  <div class="grid"><article class="card"><span class="tag">Step 1</span><h3>Connect</h3><p>Add one URL to your AI client as an MCP server. No account, no API key, nothing to install.</p></article><article class="card"><span class="tag">Step 2</span><h3>Ask</h3><p>Ask in plain words. Your AI picks the right tool and Avio queries a live node on the network you named.</p></article><article class="card"><span class="tag">Step 3</span><h3>Decide</h3><p>Answers come back as structured data your AI can explain. Before you sign anything, a dry-run shows whether it would succeed — the signature stays with you.</p></article></div>
+  <p class="k"><em>01</em> · How a launch works</p>
+  <h2>Four fields. One signature.</h2>
+  <p>No code and no setup. The launchpad contract does everything in a single transaction that you sign in your own wallet.</p>
+  <div class="grid"><article class="card"><span class="tag">Step 1</span><h3>Connect a wallet</h3><p>Any browser wallet, or open the site in your wallet app on a phone. The page adds the Ink network for you.</p></article><article class="card"><span class="tag">Step 2</span><h3>Describe your token</h3><p>Name, symbol, a logo, the ETH that opens the pool, your trading fee, and an optional first buy.</p></article><article class="card"><span class="tag">Step 3</span><h3>Sign once</h3><p>The token, its Uniswap V2 pool and its logo are created together. The LP tokens are burned in the same transaction.</p></article><article class="card"><span class="tag">Step 4</span><h3>Watch it trade</h3><p>Your token shows up on Explore with an Avio report. Track fees and holdings in Portfolio.</p></article></div>
+</section>
+
+<section class="sec rv" id="fees">
+  <p class="k"><em>02</em> · Creator fees</p>
+  <h2>Earn from every trade, in ETH.</h2>
+  <p>Each token carries a trading fee chosen by its creator and fixed forever.</p>
+  <div class="grid"><article class="card"><span class="tag">Fee</span><h3>1% to 10%</h3><p>Taken on buys and sells through the launch pool. Wallet-to-wallet transfers are free.</p></article><article class="card"><span class="tag">Split</span><h3>Creator keeps the rest</h3><p>0.4% of every trade goes to the platform; everything else in the fee goes to the creator. A 5% fee pays the creator 4.6%.</p></article><article class="card"><span class="tag">Payout</span><h3>Paid in ETH</h3><p>Collected fees are swapped to ETH on sells and sent to the creator automatically. If a wallet refuses ETH, it waits to be claimed in Portfolio.</p></article><article class="card"><span class="tag">Fixed</span><h3>Never changes</h3><p>Nobody can raise the fee after launch — not the creator, not the launchpad.</p></article></div>
+</section>
+
+<section class="sec rv" id="token">
+  <p class="k"><em>03</em> · Every token</p>
+  <h2>What every launch gets.</h2>
+  <p>The same guarantees for every token, written into the contracts.</p>
+  <div class="grid"><article class="card"><span class="tag">Supply</span><h3>1,000,000,000</h3><p>Fixed supply, 18 decimals, all of it placed in the pool at launch.</p></article><article class="card"><span class="tag">Liquidity</span><h3>LP burned</h3><p>Every LP token goes to 0x…dEaD. The liquidity can never be pulled.</p></article><article class="card"><span class="tag">Control</span><h3>No owner</h3><p>No mint, pause, blacklist or upgrade. The token has no admin at all.</p></article><article class="card"><span class="tag">Logo</span><h3>On-chain</h3><p>The logo is stored on Ink with the launch, in PNG, JPEG, WebP or GIF, and can never be swapped.</p></article><article class="card"><span class="tag">Report</span><h3>Avio report</h3><p>Supply, holders, admin powers and an Avio Score, read live from the chain.</p></article></div>
 </section>
 
 <section class="sec rv" id="tools">
-  <p class="k"><em>02</em> · Tools</p>
-  <h2>14 tools. None of them can sign or send.</h2>
-  <p>Your AI chooses among these on its own. The example prompts show the kind of question each one answers.</p>
+  <p class="k"><em>04</em> · Avio MCP</p>
+  <h2>The checks behind every report: 14 tools.</h2>
+  <p>Avio reports come from the same read-only tools your AI can call through the Avio MCP endpoint. None of them can sign or send.</p>
   <table class="tbl"><thead><tr><th>Tool</th><th>What it does</th><th>Try asking</th></tr></thead><tbody><tr><td><code>list_networks</code></td><td>Lists the five networks Avio can reach, with chain ID, native currency and explorer.</td><td>“Which networks can you reach?”</td></tr><tr><td><code>get_balance</code></td><td>Native balance of any address: ETH, BNB or SOL.</td><td>“How much ETH is in this wallet on Base?”</td></tr><tr><td><code>get_token_balance</code></td><td>ERC-20 or SPL token balance of a holder, with symbol and decimals.</td><td>“How much USDC does 0x9f…a21 hold on Base?”</td></tr><tr><td><code>get_token_info</code></td><td>Name, symbol, supply, burned amount and owner; for Solana, mint and freeze authority.</td><td>“What is the total supply of this token?”</td></tr><tr><td><code>get_block</code></td><td>Latest or given block (or Solana slot): hash, time, age, transactions.</td><td>“What is the latest block on Robinhood Chain?”</td></tr><tr><td><code>get_transaction</code></td><td>A transaction with its status, fee and token transfers.</td><td>“Did this transaction succeed and what did it cost?”</td></tr><tr><td><code>inspect_address</code></td><td>Wallet or contract? Bytecode size and proxy implementation; for Solana, account type.</td><td>“Is this address a wallet or a contract?”</td></tr><tr><td><code>get_logs</code></td><td>Event logs from a contract over up to 2,000 blocks, decoded by event signature.</td><td>“Show the last Transfer events of this token on Ink.”</td></tr><tr><td><code>read_storage</code></td><td>Reads a raw storage slot of a contract.</td><td>“What is in slot 0 of this contract?”</td></tr><tr><td><code>call_contract</code></td><td>Calls a read-only contract function and decodes the result.</td><td>“What does balanceOf return for my address?”</td></tr><tr><td><code>simulate_transaction</code></td><td>Dry-runs a transaction on current state: success or revert reason, gas and fee.</td><td>“Would sending 50 USDC from my wallet go through?”</td></tr><tr><td><code>get_gas_price</code></td><td>Current gas price, or recent priority fees on Solana.</td><td>“How expensive is gas on BNB Chain right now?”</td></tr><tr><td><code>audit_admin_powers</code></td><td>Flags mint, pause, blacklist, fee, limit and upgrade functions and reports the owner.</td><td>“Can the owner freeze or mint this token?”</td></tr><tr><td><code>get_token_holders</code></td><td>Holder count and the largest holders, with burn addresses and contracts flagged.</td><td>“Who are the top holders of this token?”</td></tr></tbody></table>
 </section>
 
 <section class="sec rv" id="networks">
-  <p class="k"><em>03</em> · Networks</p>
-  <h2>Five chains, one runway.</h2>
-  <p>Every network is reached through the same endpoint. Name the chain in your question, or let your AI ask which ones are available.</p>
-  <div class="grid"><article class="card"><span class="tag">EVM</span><h3>Robinhood Chain</h3><p>Chain ID 4663 · ETH · robinhood</p></article><article class="card"><span class="tag">EVM</span><h3>Base</h3><p>Chain ID 8453 · ETH · base</p></article><article class="card"><span class="tag">EVM</span><h3>BNB Chain</h3><p>Chain ID 56 · BNB · bnb</p></article><article class="card"><span class="tag">EVM</span><h3>Ink</h3><p>Chain ID 57073 · ETH · ink</p></article><article class="card"><span class="tag">SVM</span><h3>Solana</h3><p>Mainnet · SOL · solana</p></article></div>
+  <p class="k"><em>05</em> · Networks</p>
+  <h2>Launch on Ink. Check on five chains.</h2>
+  <p>The launchpad runs on Ink. Search and the Avio MCP endpoint read all five networks.</p>
+  <div class="grid"><article class="card"><span class="tag">EVM</span><h3>Robinhood Chain</h3><p>Chain ID 4663 · ETH · robinhood</p></article><article class="card"><span class="tag">EVM</span><h3>Base</h3><p>Chain ID 8453 · ETH · base</p></article><article class="card"><span class="tag">EVM</span><h3>BNB Chain</h3><p>Chain ID 56 · BNB · bnb</p></article><article class="card"><span class="tag">EVM</span><h3>Ink</h3><p>Chain ID 57073 · ETH · ink · launchpad</p></article><article class="card"><span class="tag">SVM</span><h3>Solana</h3><p>Mainnet · SOL · solana</p></article></div>
 </section>
 
-<nav class="next rv"><a href="clients.html">→ Connect your AI</a><a href="index.html">← Back to home</a></nav>
+<nav class="next rv"><a href="launch.html">→ Launch a token</a><a href="index.html">← Back to home</a></nav>
 </main>
 <footer id="foot"></footer>
 <script src="js/config.js"></script>

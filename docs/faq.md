@@ -1,5 +1,22 @@
 # FAQ
 
+## Launchpad
+
+**Which chain does the launchpad use?**
+Ink (chain 57073), with Uniswap V2 pools. You need ETH on Ink for the pool, the launch fee and gas.
+
+**Can the creator pull the liquidity?**
+No. Every LP token is burned in the launch transaction, and the token has no owner.
+
+**How do creator fees work?**
+The creator picks 1%–10% on buys and sells. 0.4% goes to the platform, the rest to the creator, paid in ETH.
+See [Launchpad](launchpad.md#creator-fees).
+
+**Is it live?**
+Not yet: the contracts are tested but not audited or deployed. The launch page says "Not deployed yet" until then.
+
+## Avio MCP
+
 **Is it free?**
 Yes. There is no account and no API key.
 

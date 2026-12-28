@@ -14,20 +14,20 @@
       ['search.html', 'Search a token', 'Supply, owner, admin powers, risks'],
       ['search.html#wallet', 'Inspect a wallet', 'Balances across five chains'],
       ['search.html#tx', 'Look up a transaction', 'Status, fee and token transfers']] },
-    { t: 'Product', h: 'product.html', d: 'What the gateway does and what your AI can ask it.', l: [
-      ['product.html#how', 'How it works', 'From a question to live chain data'],
-      ['product.html#tools', 'Tools', 'Every tool, with example prompts'],
-      ['product.html#networks', 'Networks', 'Five chains, one endpoint']] },
-    { t: 'Connect', h: 'clients.html', d: 'Setup for the AI apps you already use.', l: [
+    { t: 'Product', h: 'product.html', d: 'How a launch works, what creators earn, and the checks behind every report.', l: [
+      ['product.html#how', 'How it works', 'Four fields, one signature'],
+      ['product.html#fees', 'Creator fees', '1% to 10%, paid in ETH'],
+      ['product.html#tools', 'Avio checks', 'The tools behind every report']] },
+    { t: 'Connect', h: 'clients.html', d: 'Connect a wallet to launch, or your AI to check tokens.', l: [
+      ['clients.html#wallet', 'Wallet', 'Browser wallets and wallet apps'],
       ['clients.html#claude', 'Claude', 'Claude apps and Claude Code'],
-      ['clients.html#editors', 'Cursor & VS Code', 'One small config file'],
-      ['clients.html#others', 'ChatGPT & others', 'Any client that speaks MCP']] },
-    { t: 'Security', h: 'security.html', d: 'What Avio can and cannot do with your assets.', l: [
-      ['security.html#keys', 'Zero custody', 'The server cannot sign or send'],
-      ['security.html#simulate', 'Simulation', 'What a dry-run tells you'],
-      ['security.html#data', 'Your data', 'What is stored: nothing']] },
+      ['clients.html#editors', 'Cursor, VS Code & more', 'Any client that speaks MCP']] },
+    { t: 'Security', h: 'security.html', d: 'What nobody can do after a launch, and what is still to come.', l: [
+      ['security.html#launch', 'Launch safety', 'LP burned, no owner, fixed fee'],
+      ['security.html#audit', 'Status', 'Not audited yet: read this first'],
+      ['security.html#keys', 'Zero custody', 'You sign every transaction']] },
     { t: 'Build', h: 'build.html', d: 'What is live, what is next, and the raw API.', l: [
-      ['build.html#status', 'Status', 'What works today'],
+      ['build.html#status', 'Status', 'Where the launchpad stands'],
       ['build.html#roadmap', 'Roadmap', 'What comes next'],
       ['build.html#developers', 'Developers', 'Call the endpoint from code']] }
   ];
@@ -216,7 +216,7 @@
       '<div class="cols">' + MENU.map(function (m) {
         return '<div><span>' + m.t + '</span>' + m.l.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div>';
       }).join('') + '</div></div>' +
-      '<div class="base"><span>© ' + new Date().getFullYear() + ' Avio Protocol</span><span>Read-only gateway · zero custody · you sign every transaction</span></div>';
+      '<div class="base"><span>© ' + new Date().getFullYear() + ' Avio Protocol</span><span>Launch on Ink · LP burned · you sign every transaction</span></div>';
   }
 
   /* ---------- copy fields: endpoint + token CA ---------- */

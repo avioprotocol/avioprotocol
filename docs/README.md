@@ -4,7 +4,8 @@
 
 | Guide | What you'll find |
 |---|---|
-| [Getting started](getting-started.md) | Connect an AI client and ask your first chain question in a minute |
+| [**Launchpad**](launchpad.md) | Launch a token on Ink: fees, safety, Explore and Portfolio |
+| [Getting started with Avio MCP](getting-started.md) | Connect an AI client and ask your first chain question in a minute |
 | [Connect your AI client](connect-clients.md) | Step-by-step setup for Claude, Claude Code, Cursor, VS Code, ChatGPT, Zed |
 | [Tool reference](tools.md) | All 14 tools with parameters, example prompts and real mainnet output |
 | [Networks](networks.md) | Robinhood Chain, Base, BNB Chain, Ink and Solana: chain IDs, RPCs, limits |
@@ -16,4 +17,4 @@
 | [FAQ](faq.md) | Common questions |
 | [Roadmap](roadmap.md) | What is live and what comes next |
 
-**Endpoint:** `https://www.avioprotocol.xyz/mcp` · **Website:** [www.avioprotocol.xyz](https://www.avioprotocol.xyz) · **X:** [@avioprotocol](https://x.com/avioprotocol)
+**Launch:** [avioprotocol.xyz/launch](https://www.avioprotocol.xyz/launch) · **Endpoint:** `https://www.avioprotocol.xyz/mcp` · **Website:** [www.avioprotocol.xyz](https://www.avioprotocol.xyz) · **X:** [@avioprotocol](https://x.com/avioprotocol)

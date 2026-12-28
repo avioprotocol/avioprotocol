@@ -39,8 +39,8 @@ function updateSummary() {
     row('Trading fee', feeOk ? pct(f.feeBps) + ' per buy and sell · you ' + pct(f.feeBps - PLATFORM_FEE_BPS) + ', platform ' + pct(PLATFORM_FEE_BPS) : '—') +
     row('Creator buy', f.dev > 0n ? '≈ ' + tok(devTokens) + ' tokens (' + devPct.toFixed(2) + '% of supply)' : 'none') +
     row('Logo', logoBytes ? (logoBytes.length / 1000).toFixed(1) + ' KB, stored on-chain' : 'none') +
-    row('Launch fee', eth(fee, 6) + ' ETH') +
-    row('You pay', '<b>' + eth(total, 6) + ' ETH</b> + gas');
+    row('Launch fee', PAD ? eth(fee, 6) + ' ETH' : 'set at deployment') +
+    row('You pay', '<b>' + eth(total, 6) + ' ETH</b>' + (PAD ? '' : ' + launch fee') + ' + gas');
   $('lerr').textContent = f.errs.length && ($('lname').value || $('lpool').value) ? f.errs[0] : '';
   $('lgo').disabled = !PAD || !$('lack').checked || f.errs.length > 0;
   $('lgo').textContent = getAccount() ? '→ Launch token' : '→ Connect wallet';

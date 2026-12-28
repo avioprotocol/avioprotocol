@@ -6,6 +6,7 @@
 - Official token contract addresses, from the website, Search examples and README.
 
 ### Added
+- Site, README and docs now lead with the launchpad: Product (how a launch works, creator fees, what every token gets), Connect (wallet first, then AI clients), Security (launch safety, audit status, zero custody) and Build (status, roadmap, contract interface). New guide: docs/launchpad.md. New banner and screenshots.
 - Home page now leads with the launchpad: launch on Ink, creator fees in ETH, LP burned and no owner, an Avio report for every launch, and a live/opening-soon status. Launch is first in the menu.
 - Connect wallet in the header of every page, in place of the X and GitHub icons (still in the footer and phone menu): lists every installed browser wallet (EIP-6963: MetaMask, Rabby, Coinbase, OKX, Kraken and others), offers wallet-app links on phones, remembers the wallet between pages, and has an account menu with Portfolio and Disconnect. The launchpad pages use this wallet.
 - Trading fee: creators pick 1% to 10% on buys and sells (fixed forever); 0.4% of it goes to the platform, the rest to the creator, paid in ETH. Shown on the launch page before signing, on Explore, and on Portfolio with fees earned and a Claim button for ETH that could not be sent.

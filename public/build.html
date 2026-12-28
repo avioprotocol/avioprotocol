@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Build — Avio Protocol</title>
-<meta name="description" content="What Avio Protocol ships today, the roadmap, and how to call the endpoint from code.">
+<meta name="description" content="What the Avio Launchpad and Avio MCP ship today, the roadmap, and how to call the contracts and the endpoint from code.">
 <meta name="theme-color" content="#050407">
 <link rel="canonical" href="https://www.avioprotocol.xyz/build">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avio Protocol">
 <meta property="og:title" content="Build — Avio Protocol">
-<meta property="og:description" content="What Avio Protocol ships today, the roadmap, and how to call the endpoint from code.">
+<meta property="og:description" content="What the Avio Launchpad and Avio MCP ship today, the roadmap, and how to call the contracts and the endpoint from code.">
 <meta property="og:url" content="https://www.avioprotocol.xyz/build">
 <meta property="og:image" content="https://www.avioprotocol.xyz/img/logo.png">
 <meta name="twitter:card" content="summary">
@@ -29,39 +29,43 @@
 <main class="wrap">
 <header class="hero rv">
   <p class="k">Build</p>
-  <h1 class="h">Live today.<br><span class="g">More on the way.</span></h1>
-  <p>A clear line between what works now and what is still being built — plus how to call the gateway from your own code.</p>
+  <h1 class="h">Built in the open.<br><span class="g">Shipping step by step.</span></h1>
+  <p>A clear line between what works now and what is still being built — plus how to use the launchpad and Avio from your own code.</p>
 </header>
 
 <section class="sec rv" id="status">
   <p class="k"><em>01</em> · Status</p>
-  <h2>What is live today.</h2>
-  <p>Only shipped features are listed here.</p>
-  <div class="grid"><article class="card"><span class="tag">Live</span><h3>Read the chain</h3><p>Balances, tokens, blocks, transactions, logs, bytecode, storage and contract calls.</p></article><article class="card"><span class="tag">Live</span><h3>Simulate transactions</h3><p>Dry-run any transaction and see whether it succeeds, why it reverts and what it costs.</p></article><article class="card"><span class="tag">Live</span><h3>Admin-power check</h3><p>Spot mint, pause, blacklist, fee and upgrade powers in a token before you buy.</p></article><article class="card"><span class="tag">Live</span><h3>Search page</h3><p>Paste any contract, wallet or transaction hash on the Search page for a live report.</p></article><article class="card"><span class="tag">Live</span><h3>Five networks</h3><p>Robinhood Chain, Base, BNB Chain, Ink and Solana.</p></article></div>
+  <h2>Where things stand.</h2>
+  <p>Only shipped features are marked Live.</p>
+  <div class="grid"><article class="card"><span class="tag">Ready</span><h3>Launchpad contracts</h3><p>Token, pool and logo in one transaction, LP burned, 1–10% creator fees in ETH. 27 tests on an Ink mainnet fork.</p></article><article class="card"><span class="tag">Ready</span><h3>Launch, Explore, Portfolio</h3><p>The launchpad pages, with wallet connect, logo upload and fee claims, tested end to end on a fork of Ink.</p></article><article class="card"><span class="tag am">Planned</span><h3>Audit, then Ink mainnet</h3><p>The launchpad opens after an independent audit and deployment. Until then the pages show “Not deployed yet”.</p></article><article class="card"><span class="tag">Live</span><h3>Avio Search & MCP</h3><p>Token reports with holders and an Avio Score, and 14 read-only tools on five networks.</p></article></div>
 </section>
 
 <section class="sec rv" id="roadmap">
   <p class="k"><em>02</em> · Roadmap</p>
   <h2>What comes next.</h2>
   <p>These are planned, not shipped. They move to Status only once they work.</p>
-  <div class="grid"><article class="card"><span class="tag am">Planned</span><h3>Deploy from a prompt</h3><p>Describe a token or paste Solidity; review the source and fee, then sign in your own wallet.</p></article><article class="card"><span class="tag am">Planned</span><h3>Network status</h3><p>A live page showing whether every chain is answering.</p></article><article class="card"><span class="tag am">Planned</span><h3>Agent wallets with limits</h3><p>Session keys with spend caps, allow-listed contracts and an expiry for autonomous agents.</p></article></div>
+  <div class="grid"><article class="card"><span class="tag am">Planned</span><h3>Audit and mainnet launch</h3><p>Independent audit of the launchpad contracts, then deployment on Ink.</p></article><article class="card"><span class="tag am">Planned</span><h3>Buy and sell on token pages</h3><p>Trade any launch straight from its page, with the fee shown before you sign.</p></article><article class="card"><span class="tag am">Planned</span><h3>WalletConnect</h3><p>Scan a QR code with a wallet on another device.</p></article><article class="card"><span class="tag am">Planned</span><h3>Price charts</h3><p>Price and volume history for every launch.</p></article></div>
 </section>
 
 <section class="sec rv" id="developers">
   <p class="k"><em>03</em> · Developers</p>
-  <h2>Call the endpoint directly.</h2>
-  <p>The endpoint is plain JSON-RPC over HTTP (MCP Streamable HTTP, stateless). Use it from any language without an MCP library.</p>
-  <div class="code"><div class="bar"><span>List the tools</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
-  -H &#x27;Content-Type: application/json&#x27; \
-  -H &#x27;Accept: application/json, text/event-stream&#x27; \
-  -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/list&quot;}&#x27;</pre></div><div class="code"><div class="bar"><span>Call a tool</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
+  <h2>Use it from code.</h2>
+  <p>The launchpad is a plain contract on Ink; Avio is JSON-RPC over HTTP.</p>
+  <div class="code"><div class="bar"><span>Launch a token (Solidity interface)</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>function launch(
+    string calldata name,
+    string calldata symbol,
+    uint256 feeBps,      // 100 (1%) to 1000 (10%)
+    uint256 devBuyEth,   // optional first buy, max a quarter of the pool ETH
+    bytes calldata logo  // PNG, JPEG, WebP or GIF, max 24,000 bytes, or empty
+) external payable returns (address token, address pair);
+// msg.value = launch fee + pool ETH + devBuyEth</pre></div><div class="code"><div class="bar"><span>Call an Avio tool</span><button type="button" data-copy="pre"><i>Copy</i></button></div><pre>curl -s {{ENDPOINT}} \
   -H &#x27;Content-Type: application/json&#x27; \
   -H &#x27;Accept: application/json, text/event-stream&#x27; \
   -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;tools/call&quot;,
-       &quot;params&quot;:{&quot;name&quot;:&quot;get_block&quot;,&quot;arguments&quot;:{&quot;network&quot;:&quot;base&quot;}}}&#x27;</pre></div>
+       &quot;params&quot;:{&quot;name&quot;:&quot;get_token_holders&quot;,&quot;arguments&quot;:{&quot;network&quot;:&quot;ink&quot;,&quot;token&quot;:&quot;0x…&quot;}}}&#x27;</pre></div><p class="disc">Source, tests and deploy script: <a href="https://github.com/avioprotocol/avioprotocol/tree/claude/fervent-ptolemy-zzdknh/launchpad" target="_blank" rel="noopener">launchpad/ on GitHub ↗</a></p>
 </section>
 
-<nav class="next rv"><a href="clients.html">→ Connect your AI</a><a href="index.html">← Back to home</a></nav>
+<nav class="next rv"><a href="launch.html">→ Launch a token</a><a href="index.html">← Back to home</a></nav>
 </main>
 <footer id="foot"></footer>
 <script src="js/config.js"></script>
